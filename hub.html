@@ -1763,6 +1763,79 @@ function homeProductLink(q){return wrapEbay('https://www.ebay.com/sch/i.html?_nk
    ============================================================================ */
 const SETS = {
 
+  '2026-topps-chrome-f1': {
+    year: 2026, brand: 'Topps Chrome', line: 'Formula 1', tier: 'Flagship',
+    name: '2026 Topps Chrome Formula 1',
+    released: 'October 15, 2026', baseSize: 200,
+    blurb: "The flagship Chrome release for the 2026 season and the first with Cadillac and Audi on the grid. The 200-card base runs from the 22-car F1 field through F2, F3 and F1 Academy, and the rainbow adds a Full Grid Refractor numbered /22 to match the field. For the first time every hobby box carries an autograph.",
+    config: 'Hobby: 20 packs × 4 cards, 1 autograph per box (MSRP $479.99). First Day Issue boxes add Molten Mercury /15 parallels and a Molten Mercury auto. Mega (6 × 7), Value Blaster (28 cards), Hongbao and LogoFractor boxes carry their own exclusive parallels.',
+    subsets: ['F1 Drivers', 'F2 Drivers', 'F3 Drivers', 'F1 Academy Drivers', 'F1 Cars', 'Grand Prix Winners', 'Grand Prix Driver of the Day', 'F1 Award Winners', 'F1 Legends', 'F1 Duo', 'F1 Team Logo Boxes', 'F1 Team Principals'],
+    baseNote: 'Cards 1–22 are the 2026 F1 grid below; 23–88 cover F2, F3 and F1 Academy (most F3 and every Academy card is marked as a first Topps card); 89–110 repeat the grid as F1 Cars, and the rest are the subsets below. Teams are inferred from the F1 Duo cards (#168–178).',
+    baseDrivers: [
+      [1, 'Lando Norris', 'McLaren'], [2, 'Oscar Piastri', 'McLaren'], [3, 'George Russell', 'Mercedes'], [4, 'Kimi Antonelli', 'Mercedes'], [5, 'Max Verstappen', 'Red Bull'],
+      [6, 'Isack Hadjar', 'Red Bull'], [7, 'Charles Leclerc', 'Ferrari'], [8, 'Lewis Hamilton', 'Ferrari'], [9, 'Alex Albon', 'Williams'], [10, 'Carlos Sainz', 'Williams'],
+      [11, 'Liam Lawson', 'Racing Bulls'], [12, 'Arvid Lindblad', 'Racing Bulls', 'RC'], [13, 'Fernando Alonso', 'Aston Martin'], [14, 'Lance Stroll', 'Aston Martin'], [15, 'Oliver Bearman', 'Haas'],
+      [16, 'Esteban Ocon', 'Haas'], [17, 'Nico Hulkenberg', 'Audi'], [18, 'Gabriel Bortoleto', 'Audi'], [19, 'Pierre Gasly', 'Alpine'], [20, 'Franco Colapinto', 'Alpine'],
+      [21, 'Sergio Perez', 'Cadillac'], [22, 'Valtteri Bottas', 'Cadillac']
+    ],
+    parallels: [
+      ['Refractor', null, '1:3 Hobby'], ['Prism Refractor', null, '1:5 Hobby · Hobby/FDI only'], ['Checker Flag Refractor', null, 'Mega exclusive'], ['B&W RayWave Refractor', null, 'Value Blaster exclusive'],
+      ['Pink Refractor', 250, '1:72 Hobby'], ['Aqua Refractor', 199, '1:77 Hobby'],
+      ['Blue Refractor', 150, '1:102 Hobby'], ['Blue Prism Refractor', 150, '1:38 Hobby'], ['Blue Checker Flag Refractor', 150, '1:24 Mega'],
+      ['Green Refractor', 99, '1:154 Hobby'], ['Green Prism Refractor', 99, '1:58 Hobby'], ['Green RayWave Refractor', 99, '1:71 Blaster'],
+      ['Purple Refractor', 75, '1:204 Hobby'], ['Purple Prism Refractor', 75, '1:76 Hobby'],
+      ['Gold Refractor', 50, '1:305 Hobby'], ['Gold Prism Refractor', 50, '1:114 Hobby'],
+      ['Orange Refractor', 25, '1:611 Hobby'], ['Orange Prism Refractor', 25, '1:228 Hobby'],
+      ['Full Grid Refractor', 22, '1:694 Hobby · new for 2026'], ['Molten Mercury Refractor', 15, '1:7 FDI · First Day Issue only'],
+      ['Black Refractor', 10, '1:1,527 Hobby'], ['Red Refractor', 5, '1:3,053 Hobby'],
+      ['SuperFractor', 1, '1:15,265 Hobby'], ['Printing Plates', 1, '4 plates per card']
+    ],
+    autos: [
+      ['Chrome Autographs', '100 cards, 1:108 Hobby — drivers, F2/F3/Academy prospects, legends and team principals; Aqua /199 down to SuperFractor 1/1, plus Molten Mercury /15 (FDI), Checker Flag (Mega) and RayWave (Blaster) versions'],
+      ['Futuro Chrome Autographs', 'Lindblad, Câmara, Ugochukwu, Countryman — Hobby only, Orange /25 to SuperFractor 1/1'],
+      ['Vuelta 1 Autographs', '22 cards, the full grid, 1:686 Hobby — Purple /75 to SuperFractor 1/1'],
+      ['Podium Triple Autographs', '24 cards (R1–R24), three podium finishers signed on each — Hobby only, Black /10, Red /5, SuperFractor 1/1'],
+      ['F1 Debut Patch Autograph', 'Arvid Lindblad 1/1 — 1:1,090,080 Hobby packs']
+    ],
+    inserts: [
+      ['Helmet Collection', '22 cards · 1:8 Hobby'], ['Speed Wheels', '22 cards · 1:8 Hobby · 1975 design'], ['Dancing in the Rain', '22 cards · 1:8 Hobby'], ['Austin to Mexico City', '22 cards · 1:8 Hobby'],
+      ['Women of the Paddock', '11 cards · 1:14 Hobby'], ['Futuro', '4 cards · case hit'], ['Genesis', '10 cards · case hit'], ['Anime', '9 cards · case hit'],
+      ['Helix', '22 cards · 1:1,388 Hobby · SSP'], ['Abu Dhabi at Night', '22 cards · 1:1,920 Hobby'], ['The Grid', '19 cards · 1:2,400 Hobby · Hobby/FDI only'],
+      ['Helmet Collection Image Variation', '10 cards · 1:3,053 Hobby'], ['The Grail', 'Norris, Verstappen, Piastri · 1:51,909+ Hobby'],
+      ['Home Straight', '25 cards · retail only'], ['Suit Up', '25 cards · retail only'], ['Art du Grand Prix', '5 cards · retail case hit']
+    ],
+    keyCards: ['Arvid Lindblad RC (#12, plus #100 F1 Cars) — the only rookie cards in the set', 'Arvid Lindblad F1 Debut Patch Autograph 1/1', 'Full Grid Refractor /22 — new parallel, numbered to the grid', 'The Grail — Norris, Verstappen, Piastri', 'First Cadillac (#189) and Audi (#187) team cards', 'Colton Herta first Topps card (#29, F2)']
+  },
+
+  '2026-topps-chrome-sapphire-f1': {
+    year: 2026, brand: 'Topps Chrome', line: 'Sapphire Edition', tier: 'Premium parallel set',
+    name: '2026 Topps Chrome Sapphire Formula 1',
+    released: 'November 12, 2026', baseSize: 200,
+    blurb: "The Sapphire treatment of the 2026 Chrome checklist — the same 200 cards in Sapphire blue, with a Sapphire-only ladder that adds a White Sapphire /30, the Padparadscha 1/1, and two Sapphire-exclusive chases: Infinite Sapphire and Sapphire Selections Autographs.",
+    config: 'Hobby: 8 packs × 4 cards, 10 boxes/case, 1 autograph and 3 numbered Sapphire parallels per box. Sold online through a Topps raffle at $1,199.99 a box.',
+    subsets: ['F1 Drivers', 'F2 Drivers', 'F3 Drivers', 'F1 Academy Drivers', 'F1 Cars', 'Grand Prix Winners', 'Grand Prix Driver of the Day', 'F1 Legends', 'F1 Duo', 'F1 Team Logo Boxes', 'F1 Team Principals'],
+    baseNote: 'Mirrors the 200-card 2026 Chrome base set, card for card, in Sapphire blue.',
+    baseDrivers: [
+      [1, 'Lando Norris', 'McLaren'], [2, 'Oscar Piastri', 'McLaren'], [3, 'George Russell', 'Mercedes'], [4, 'Kimi Antonelli', 'Mercedes'], [5, 'Max Verstappen', 'Red Bull'],
+      [6, 'Isack Hadjar', 'Red Bull'], [7, 'Charles Leclerc', 'Ferrari'], [8, 'Lewis Hamilton', 'Ferrari'], [9, 'Alex Albon', 'Williams'], [10, 'Carlos Sainz', 'Williams'],
+      [11, 'Liam Lawson', 'Racing Bulls'], [12, 'Arvid Lindblad', 'Racing Bulls', 'RC'], [13, 'Fernando Alonso', 'Aston Martin'], [14, 'Lance Stroll', 'Aston Martin'], [15, 'Oliver Bearman', 'Haas'],
+      [16, 'Esteban Ocon', 'Haas'], [17, 'Nico Hulkenberg', 'Audi'], [18, 'Gabriel Bortoleto', 'Audi'], [19, 'Pierre Gasly', 'Alpine'], [20, 'Franco Colapinto', 'Alpine'],
+      [21, 'Sergio Perez', 'Cadillac'], [22, 'Valtteri Bottas', 'Cadillac']
+    ],
+    parallels: [
+      ['Blue Sapphire', null, 'Base version'], ['Purple Sapphire', 75, '1:7'], ['Gold Sapphire', 50, '1:10'], ['White Sapphire', 30, '1:17'],
+      ['Orange Sapphire', 25, '1:21'], ['Black Sapphire', 10, '1:52'], ['Red Sapphire', 5, '1:104'], ['Padparadscha Sapphire', 1, '1:521']
+    ],
+    autos: [
+      ['Sapphire Autographs', '100 cards — same signers as Chrome Autographs; Gold /50, White /30, Orange /25, Black /10, Red /5, Padparadscha 1/1'],
+      ['Sapphire Selections Autographs', '11 cards — Albon, Lindblad, Leclerc, Alonso, Colapinto, Antonelli, Norris, Verstappen, Hulkenberg, Bearman, Perez; Orange /25 to Padparadscha 1/1']
+    ],
+    inserts: [
+      ['Infinite Sapphire', '11 cards · 1:80 packs (about one per case) · Padparadscha 1/1']
+    ],
+    keyCards: ['Arvid Lindblad Sapphire RC (#12)', 'Padparadscha Sapphire 1/1 of any base card', 'Infinite Sapphire case hit', 'Sapphire Selections Autographs']
+  },
+
   '2025-topps-lights-out-f1': {
     year: 2025, brand: 'Topps', line: 'Lights Out', tier: 'Online exclusive',
     name: '2025 Topps Lights Out Formula 1',

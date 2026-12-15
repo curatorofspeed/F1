@@ -57,6 +57,44 @@ const LOGO25=[P("LogoFractor"),P("Yellow LogoFractor",75),P("Gold LogoFractor",5
 P("Black LogoFractor",10),P("Red LogoFractor",5),P("Rose Gold LogoFractor",1)];
 const SAPP25=[P("Base Sapphire"),P("Aqua",99),P("Gold",50),P("Orange",25),P("B&W",20),P("Red",5),P("Padparadscha",1)];
 
+/* 2026 Chrome (Oct 2026) — Hobby ladder plus the Hobby Prism, Mega Checker Flag,
+   Value RayWave and FDI Molten Mercury families. Card-level data: tools/data/chrome26.js */
+const fam26=(n,pr)=>[P(n+" Refractor",pr),P(n+" Prism Refractor",pr,"Hobby"),P(n+" Checker Flag Refractor",pr,"Mega")];
+const CHROME26=[P("Base"),P("Refractor"),P("Prism Refractor",0,"Hobby"),P("Checker Flag Refractor",0,"Mega"),
+P("B&W RayWave Refractor",0,"Value"),P("Pink Refractor",250),P("Aqua Refractor",199),...fam26("Blue",150),
+...fam26("Green",99),P("Green RayWave Refractor",99,"Value"),...fam26("Purple",75),P("Purple RayWave Refractor",75,"Value"),
+...fam26("Gold",50),P("Gold RayWave Refractor",50,"Value"),...fam26("Orange",25),P("Orange RayWave Refractor",25,"Value"),
+P("Full Grid Refractor",22),P("Molten Mercury Refractor",15,"FDI"),...fam26("Black",10),P("Black RayWave Refractor",10,"Value"),
+...fam26("Red",5),P("Red RayWave Refractor",5,"Value"),P("SuperFractor",1),P("Printing Plates C/M/Y/K",-4)];
+const INSERT26=[P("Base"),P("Aqua Refractor",199),P("Blue Refractor",150),P("Green Refractor",99),P("Purple Refractor",75),
+P("Gold Refractor",50),P("Orange Refractor",25),P("Black Refractor",10),P("Red Refractor",5),P("SuperFractor",1)];
+const SSP26=[P("Base"),P("SuperFractor",1)];
+const IV26=[P("Image Variation"),P("SuperFractor",1)];
+const CASE26=[P("Base"),P("Black Refractor",10),P("Red Refractor",5),P("SuperFractor",1)];
+const GRAIL26=[P("Base")];
+const retail26=from=>[P("Base"),...[["Blue",150],["Green",99],["Purple",75],["Gold",50],["Orange",25],["Black",10],["Red",5]]
+  .filter(([,pr])=>pr<=from).flatMap(([n,pr])=>[P(n+" Checker Flag Refractor",pr,"Mega"),P(n+" RayWave Refractor",pr,"Value")]),P("SuperFractor",1)];
+const LADDER26={INSERT:INSERT26,SSP:SSP26,IV:IV26,CASE:CASE26,GRAIL:GRAIL26,RETAIL150:retail26(150),RETAIL99:retail26(99)};
+const AUTO26=[P("Base Auto"),P("Aqua Refractor",199,"Hobby"),P("Blue Refractor",150,"Hobby"),P("Green Refractor",99,"Hobby"),
+P("Purple Refractor",75,"Hobby"),P("Gold Refractor",50,"Hobby"),P("Gold Checker Flag Refractor",50,"Mega"),
+P("Orange Refractor",25,"Hobby"),P("Orange Checker Flag Refractor",25,"Mega"),P("Orange RayWave Refractor",25,"Value"),
+P("Molten Mercury Refractor",15,"FDI"),P("Black Refractor",10,"Hobby"),P("Black Checker Flag Refractor",10,"Mega"),
+P("Black RayWave Refractor",10,"Value"),P("Red Refractor",5,"Hobby"),P("Red Checker Flag Refractor",5,"Mega"),
+P("Red RayWave Refractor",5,"Value"),P("SuperFractor",1,"Hobby")];
+const VUELTA26=[P("Base Auto"),P("Purple Refractor",75),P("Gold Refractor",50),P("Orange Refractor",25),P("Black Refractor",10),
+P("Red Refractor",5),P("SuperFractor",1)];
+const FUTAUTO26=[P("Orange Refractor",25),P("Black Refractor",10),P("Red Refractor",5),P("SuperFractor",1)];
+const PODIUM26=[P("Black Refractor",10),P("Red Refractor",5),P("SuperFractor",1)];
+const DPA26=[P("Debut Patch Auto",1)];
+/* Sapphire (Nov 2026). Autograph parallels per checklistinsider's summary — its odds
+   for the auto and base ladders disagree, so treat rungs as provisional. */
+const SAPP26=[P("Blue Sapphire"),P("Purple Sapphire",75),P("Gold Sapphire",50),P("White Sapphire",30),P("Orange Sapphire",25),
+P("Black Sapphire",10),P("Red Sapphire",5),P("Padparadscha Sapphire",1)];
+const SAPPAUTO26=[P("Base Sapphire Auto"),P("Gold Sapphire",50),P("White Sapphire",30),P("Orange Sapphire",25),
+P("Black Sapphire",10),P("Red Sapphire",5),P("Padparadscha Sapphire",1)];
+const SSA26=[P("Orange Sapphire",25),P("Black Sapphire",10),P("Red Sapphire",5),P("Padparadscha Sapphire",1)];
+const INF26=[P("Infinite Sapphire"),P("Padparadscha Sapphire",1)];
+
 /* ---------------- drivers ---------------- */
 const DRIVERS=[
 {
@@ -933,8 +971,8 @@ const DRIVERS=[
   slug:"arvid-lindblad-card-checklist", first:"Arvid", last:"Lindblad", full:"Arvid Lindblad",
   number:41, team:"Racing Bulls", accent:"#6692FF", accentD:"#4767b3",
   key:"lindblad-index-v1",
-  pulse:"RECORD · $1,380 — 2025 Sapphire Auto Black #CAC-LIN /10, PSA 10 (Fanatics, Jun 2026) · 2026 F1 rookie — the RC chase lands in 2026 Chrome",
-  prov:"seeded from Topps official checklists and odds sheets (2024, 2025 verified Jul 2026) plus recorded auction sales — 2024 F3 base #45 and 2025 F2 #23 with the CAC-LIN autograph are all sale-confirmed. He debuts in F1 in 2026: his true RC arrives with 2026 Chrome. Expand via <b>+ Add</b>. Top Values mirrors the F1 Card Index homepage Top 10.",
+  pulse:"RECORD · $1,380 — 2025 Sapphire Auto Black #CAC-LIN /10, PSA 10 (Fanatics, Jun 2026) · 2026 Chrome is out: the only RC in the set (#12, #100) plus the F1 Debut Patch Auto 1/1",
+  prov:"seeded from Topps official checklists and odds sheets (2024, 2025 verified Jul 2026) plus recorded auction sales — 2024 F3 base #45 and 2025 F2 #23 with the CAC-LIN autograph are all sale-confirmed. His F1 rookie cards arrived with 2026 Topps Chrome (Oct 15, 2026): #12 F1 Drivers and #100 F1 Cars are the only RC-logo cards in the 200-card set. 2026 Chrome and Sapphire rows are built from the published checklist (tools/data/chrome26.js). Expand via <b>+ Add</b>. Top Values mirrors the F1 Card Index homepage Top 10.",
   topsales:[
 {card:'2025 Chrome Sapphire F1 Auto Black #CAC-LIN · 01/10',grade:'PSA 10',price:1380,date:'2026-06-14',source:'Fanatics',url:'https://www.fanaticscollect.com/weekly/0d202bb8-6118-11f1-b66b-0a58a9feac02'},
 {card:'2024 Chrome Sapphire F1 #45 Red · /5',grade:'PSA 10',price:1025,date:'2025-12-15',source:'eBay',url:'https://ebay.com/itm/187802248223'},
@@ -963,7 +1001,7 @@ const DRIVERS=[
  note:"Auto Black /10 and Orange /25 confirmed by sales.",cards:[
   C("23","F2 Drivers · Sapphire","Base",SAPP25),
   C("CAC-LIN","Chrome Autograph · Sapphire","Auto",[P("Base Sapphire"),P("Orange",25),P("Black",10)])]},
-{set:"Other Topps — expand via + Add",q:"Topps Lindblad",meta:"2026 Chrome RC incoming · Turbo Attax · Topps Now",cards:[
+{set:"Other Topps — expand via + Add",q:"Topps Lindblad",meta:"Turbo Attax · Topps Now",cards:[
   C("—","2026 Topps Chrome F1 rookie cards — add on release","Base",[P("Base")],1),
   C("—","Turbo Attax base + LE variants","Base",[P("Base")]),
   C("—","Topps Now F2/F3 moment cards","Base",[P("Base")])]}
@@ -2073,6 +2111,50 @@ const DRIVERS=[
   ]
 }
 ];
+
+/* ---------------- 2026 Chrome + Sapphire, built from the card-level checklist ---------------- */
+const K26=require('./data/chrome26.js');
+const norm26=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/ł/g,'l').toLowerCase().trim();
+function chrome26For(d){
+  const me=norm26(d.first+' '+d.last), is=n=>norm26(n)===me;
+  const team=K26.TEAM_OF[Object.keys(K26.TEAM_OF).find(is)]||'';
+  const base=[], sapp=[], extra=[];
+  for(const [no,name,flag] of K26.BASE){
+    const sub=K26.subsetOf(no);
+    let label=null;
+    if(sub==='F1 Duo'){ const pair=name.split(' & '); if(pair.some(is)) label='F1 Duo · with '+pair.find(n=>!is(n)).split(' ').slice(-1)[0]; }
+    else if(is(name)) label=sub+((sub==='F1 Drivers'||sub==='F1 Cars')&&team?' · '+team:'')+(flag==='1st'?' · 1st Topps card':'');
+    if(!label) continue;
+    base.push(C(String(no),label,'Base',CHROME26,flag==='RC'));
+    sapp.push(C(String(no),label+' · Sapphire','Base',SAPP26,flag==='RC'));
+  }
+  for(const s of K26.INSERTS) for(const [code,name] of s.cards) if(is(name))
+    extra.push(C(code,s.set,'Insert',LADDER26[s.ladder]));
+  const autos=[];
+  for(const [code,name] of K26.CAC) if(is(name)){ autos.push(C(code,'Chrome Autograph','Auto',AUTO26)); sapp.push(C(code,'Sapphire Autograph','Auto',SAPPAUTO26)); }
+  for(const [code,name] of K26.FUTURO_AUTO) if(is(name)) autos.push(C(code,'Futuro Chrome Autograph · Hobby','Auto',FUTAUTO26));
+  for(const [code,name] of K26.VUELTA) if(is(name)) autos.push(C(code,'Vuelta 1 Autograph · Hobby','Auto',VUELTA26));
+  for(const [code,names] of K26.PODIUM) if(names.some(is))
+    autos.push(C(code,'Podium Triple Autograph · with '+names.filter(n=>!is(n)).map(n=>n.split(' ').slice(-1)[0]).join(' & '),'Auto',PODIUM26));
+  for(const [code,name] of K26.DEBUT_PATCH) if(is(name)) autos.push(C(code,'F1 Debut Patch Autograph · 1/1 · Hobby','Relic',DPA26));
+  for(const [code,name] of K26.SAPP_SELECTIONS) if(is(name)) sapp.push(C(code,'Sapphire Selections Autograph','Auto',SSA26));
+  for(const [code,name] of K26.INFINITE) if(is(name)) sapp.push(C(code,'Infinite Sapphire · case hit','Insert',INF26));
+  const out=[];
+  const chrome=base.concat(extra,autos);
+  const rc=chrome.some(c=>c.rc);
+  if(chrome.length) out.push({set:"2026 Topps Chrome F1",q:"2026 Topps Chrome F1 "+d.last,
+    meta:"Oct 15, 2026"+(team?" · "+team:"")+(rc?" · rookie card year":"")+" · "+chrome.length+" card"+(chrome.length===1?"":"s"),cards:chrome});
+  if(sapp.length) out.push({set:"2026 Topps Chrome Sapphire F1",q:"2026 Topps Chrome Sapphire "+d.last,
+    meta:"Nov 12, 2026 · Sapphire Edition · "+sapp.length+" card"+(sapp.length===1?"":"s"),cards:sapp});
+  return out;
+}
+for(const d of DRIVERS){
+  const add=chrome26For(d); if(!add.length) continue;
+  // the "add on release" stub has served its purpose
+  d.db.forEach(s=>{ s.cards=s.cards.filter(c=>!/2026 Topps Chrome F1 rookie cards/.test(c.name)); });
+  let at=-1; d.db.forEach((s,i)=>{ if(/^20\d\d/.test(s.set)) at=i; });
+  d.db.splice(at+1,0,...add);
+}
 
 /* ---------------- emit ---------------- */
 const tpl=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');

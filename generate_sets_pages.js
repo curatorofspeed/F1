@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 /* ============================================================================
-   generate_sets_pages.js  —  builds /sets/index.html + /sets/<slug>.html for
-   every set in the SETS object inside index.html. Run: node generate_sets_pages.js
-   Output: ./sets/   (deploy this folder to your repo root)
+   generate_sets_pages.js  —  builds /sets/<slug>.html for sets in the SETS
+   object inside hub.html (the old homepage, which still owns the catalogue).
+
+     node generate_sets_pages.js --only 2026-topps-chrome-f1,2026-topps-chrome-sapphire-f1
+
+   Use --only. The live 2025 pages carry hand-built "The Chase" market panels
+   that a full regeneration would erase, and /sets/index.html is maintained by
+   hand for the same reason. A bare run (no --only) still rebuilds everything.
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +21,7 @@ const EPN_CAMPID     = '5339157397';
 const ADSENSE_CLIENT = '';
 
 const ROOT = __dirname;
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'hub.html'), 'utf8');
 const OUT = path.join(ROOT, 'sets');
 const SITE = 'https://www.f1cardindex.com';
 
@@ -36,6 +41,9 @@ function extractObject(src, marker){
   throw new Error('unbalanced braces in SETS');
 }
 const SETS = eval('(' + extractObject(html, 'const SETS =') + ')');
+const onlyArg = process.argv.indexOf('--only');
+const ONLY = onlyArg > -1 ? String(process.argv[onlyArg + 1] || '').split(',').filter(Boolean) : null;
+if (ONLY) ONLY.forEach(s => { if (!SETS[s]) throw new Error('--only: no set ' + s); });
 const slugs = Object.keys(SETS);
 console.log('Found', slugs.length, 'sets:', slugs.join(', '));
 
@@ -101,6 +109,26 @@ ul.plain li .d{color:var(--muted);font-size:13px}
 .setcard .yr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--gold);letter-spacing:.08em}
 .setcard .nm{font-size:16px;font-weight:700;color:var(--txt);margin:6px 0 4px;line-height:1.25}
 .setcard .sm{font-size:12.5px;color:var(--muted)}
+.gear{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.gear a{color:var(--gold);font-weight:600;white-space:nowrap}
+.gear .gm{font-size:11px}
+.gear .hot{color:#e5484d;font-weight:800;font-size:11px;margin-left:2px}
+
+/* ===== quality floor (impeccable) ===== */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold,#d9b878)!important;outline-offset:2px!important}
+::selection{background:var(--gold,#d9b878);color:#141008}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline-color:CanvasText!important}}
+@media (max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+
+/* ===== site nav (impeccable design) ===== */
+.hd-nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:2px 0}
+.hd-nav a{color:var(--muted,#828c93);text-decoration:none}
+.hd-nav a:hover{color:var(--gold,#d9b878)}
+
+/* brand type (impeccable design) */
+body{font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3{font-family:'Saira Condensed',system-ui,sans-serif}
 `;
 
 function shell(title, desc, canonical, body){
@@ -111,7 +139,20 @@ function shell(title, desc, canonical, body){
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 ${AD_HEAD}
-<style>${CSS}</style></head><body><div class="wrap">${body}</div></body></html>`;
+<style>${CSS}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<nav class="hd-nav" aria-label="Site" data-role="impeccable-nav">
+<a href="/">Market</a>
+<a href="/shop">Shop</a>
+<a href="/sets">Sets</a>
+<a href="/consign">Sell</a>
+</nav>
+${body}</div></body></html>`;
 }
 
 // ---- per-set checklist page -------------------------------------------------
@@ -138,21 +179,22 @@ function setPage(slug, s){
 <div class="eyebrow">◆ ${esc(s.brand)} · ${esc(s.line)}</div>
 <h1>${esc(s.name)}</h1>
 <p class="meta"><b>${esc(s.year)}</b> · ${esc(s.tier)}${s.released ? ' · Released ' + esc(s.released) : ''}${s.baseSize ? ' · ' + esc(s.baseSize) + '-card base' : ''}</p>
-<a class="cta" href="${ebayShop(s.name)}" target="_blank" rel="noopener sponsored">\uD83D\uDED2 Shop ${esc(s.name)} on eBay \u2197</a>
+<a class="cta" href="${ebayShop(s.name)}" target="_blank" rel="noopener sponsored">Shop ${esc(s.name)} on eBay \u2197</a>
 ${s.blurb ? `<p class="blurb">${esc(s.blurb)}</p>` : ''}
 ${s.config ? `<p class="config">${esc(s.config)}</p>` : ''}
 
-${keys ? `<h2>⭐ Key Cards</h2><ul class="key plain">${keys}</ul>` : ''}
+${keys ? `<h2>Key Cards</h2><ul class="key plain">${keys}</ul>` : ''}
 
-${par ? `<h2>🌈 Parallel Ladder</h2><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Odds / Note</th><th></th></tr></thead><tbody>${par}</tbody></table></div>${adSlot()}` : ''}
+${par ? `<h2>Parallel Ladder</h2><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Odds / Note</th><th></th></tr></thead><tbody>${par}</tbody></table></div>
+<p class="gear">🛡️ Protect the chase: <a href="https://amzn.to/4oHSeuK" target="_blank" rel="noopener sponsored">🧤 Sleeves ↗</a> · <a href="https://amzn.to/43OseUU" target="_blank" rel="noopener sponsored">🛡️ Toploaders ↗</a> · <a href="https://amzn.to/4w2IIES" target="_blank" rel="noopener sponsored">🖼️ Mag holders ↗</a> · <a href="https://amzn.to/4xxIJ5c" target="_blank" rel="noopener sponsored">📦 Storage ↗</a> <span class="gm">· Amazon</span></p>${adSlot()}` : ''}
 
-${base ? `<h2>📋 Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
+${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
 ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
 
-${autos ? `<h2>✍️ Autographs</h2><div class="panel"><ul class="plain">${autos}</ul></div>` : ''}
-${inserts ? `<h2>🎴 Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
+${autos ? `<h2>Autographs</h2><div class="panel"><ul class="plain">${autos}</ul></div>` : ''}
+${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
-<div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay affiliate links — we may earn a commission at no extra cost to you.</div>`;
+<div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay or Amazon affiliate links — we may earn a commission at no extra cost to you.</div>`;
   return shell(title, desc, canonical, body);
 }
 
@@ -183,10 +225,7 @@ function indexPage(){
 
 // ---- write ------------------------------------------------------------------
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'index.html'), indexPage());
-let n = 1;
-for(const slug of slugs){
-  fs.writeFileSync(path.join(OUT, slug + '.html'), setPage(slug, SETS[slug]));
-  n++;
-}
-console.log('Wrote sets/index.html + ' + slugs.length + ' checklist pages to ./sets/');
+const targets = ONLY || slugs;
+if (!ONLY) fs.writeFileSync(path.join(OUT, 'index.html'), indexPage());
+for (const slug of targets) fs.writeFileSync(path.join(OUT, slug + '.html'), setPage(slug, SETS[slug]));
+console.log('Wrote ' + (ONLY ? '' : 'sets/index.html + ') + targets.length + ' checklist page(s) to ./sets/: ' + targets.join(', '));

@@ -84,7 +84,7 @@ const exists = slug => fs.existsSync(path.join(root, slug.replace(/^\//, '') + '
 const guides = [
   ['/f1-card-price-guide', 'Price guide'], ['/topps-chrome-f1-guide', 'Topps Chrome guide'],
   ['/kimi-antonelli-rookie-card-guide', 'Antonelli RC guide'], ['/f1-card-market-report', 'Market report'],
-  ['/sets', 'Set checklists'], ['/shop', 'The Index Shop'], ['/consign', 'Sell a card'],
+  ['/sets/2026-topps-chrome-f1', '2026 Chrome checklist'], ['/sets', 'Set checklists'], ['/shop', 'The Index Shop'], ['/consign', 'Sell a card'],
   ['/about', 'About the Index'], ['/methodology', 'Methodology'], ['/contact', 'Contact']
 ].filter(([u]) => exists(u));
 
