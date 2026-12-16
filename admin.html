@@ -150,8 +150,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="ghost" id="ptRecap" type="button">📊 Week Recap</button>
         <button class="ghost" id="ptRecord" type="button">🚨 New Record</button>
         <button class="ghost" id="ptProspect" type="button">🌱 Prospect Watch</button>
+        <button class="ghost" id="ptComp" type="button">⚖️ Live vs Last Sale</button>
         <span style="font-size:12.5px;color:var(--muted);margin-left:10px" id="ptDriverLbl">Driver:</span>
         <select id="ptDriverSel" style="max-width:240px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:13px"></select>
+      </div>
+      <div id="compPick" style="display:none;margin-bottom:10px">
+        <select id="ptCompSel" aria-label="Live lot to post" style="max-width:520px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:13px"></select>
       </div>
       <div id="recordPick" style="display:none;margin-bottom:10px">
         <select id="ptRecordSel" style="max-width:300px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:13px"></select>
@@ -932,7 +936,7 @@ const SOC_PROSPECTS=[
   {id:'goethe',n:'Oliver Goethe',t:'MP F2',c:'#F05A28',ttl:'2024 Chrome Red Refractor /5 PSA 10',p:99.99,d:'2025-12-21',img:'https://i.ebayimg.com/images/g/EYAAAeSw0lVo9tJh/s-l500.jpg'},
   {id:'badoer',n:'Brando Badoer',t:'Rodin F3',c:'#FF8000',ttl:'2025 Chrome 1st Auto Orange /25',p:69,d:'2026-02-14',img:'https://i.ebayimg.com/images/g/Pb8AAeSwqixpgf5x/s-l500.jpg'}
 ];
-let SOC={data:null, ratio:'916', count:5, style:'hero', post:'top', driver:null, prospect:null, recordIdx:0, imgCache:{},
+let SOC={data:null, ratio:'916', count:5, style:'hero', post:'top', driver:null, prospect:null, recordIdx:0, compIdx:0, pairsAll:null, imgCache:{},
   theme:(()=>{try{return localStorage.getItem('f1ci_soc_theme')==='light'?'light':'dark';}catch(e){return 'dark';}})()};
 async function socLoadImg(url){
   if(!url) return null;
@@ -968,7 +972,7 @@ function socFillPicker(){
         +dl.map(d=>'<option value="'+esc(d)+'">'+esc(cap(d))+'</option>').join('');
       SOC.driver=dl.includes(SOC.driver)?SOC.driver:null;
       sel.value=SOC.driver||'';
-      sel.onchange=()=>{ SOC.driver=sel.value||null; socPaint(); };
+      sel.onchange=()=>{ SOC.driver=sel.value||null; SOC.compIdx=0; socPaint(); };
     }
   }
 }
@@ -978,9 +982,10 @@ function socWire(){
     [['cnt5',5],['cnt3',3]].forEach(([id,v])=>$(id).style.cssText=(SOC.count===v)?'border-color:var(--gold);color:var(--gold)':'' );
     [['styList','list'],['styHero','hero']].forEach(([id,v])=>$(id).style.cssText=(SOC.style===v)?'border-color:var(--gold);color:var(--gold)':'' );
     [['thDark','dark'],['thLight','light']].forEach(([id,v])=>$(id).style.cssText=(SOC.theme===v)?'border-color:var(--gold);color:var(--gold)':'' );
-    [['ptTop','top'],['ptEnd','ending'],['ptDriver','driver'],['ptRecap','recap'],['ptRecord','record'],['ptProspect','prospect']].forEach(([id,v])=>$(id).style.cssText=(SOC.post===v)?'border-color:var(--gold);color:var(--gold)':'' );
+    [['ptTop','top'],['ptEnd','ending'],['ptDriver','driver'],['ptRecap','recap'],['ptRecord','record'],['ptProspect','prospect'],['ptComp','comp']].forEach(([id,v])=>$(id).style.cssText=(SOC.post===v)?'border-color:var(--gold);color:var(--gold)':'' );
     // the record dropdown only matters on "All drivers" — a chosen driver IS the pick
     $('recordPick').style.display=(SOC.post==='record'&&!SOC.driver)?'block':'none';
+    if(SOC.post!=='comp') $('compPick').style.display='none';
     // recap is the one market-wide post; the driver select sits it out
     const dsel=$('ptDriverSel');
     if(dsel){ const off=(SOC.post==='recap'); dsel.disabled=off; dsel.style.opacity=off?'.4':'1'; }
@@ -1005,6 +1010,7 @@ function socWire(){
   $('ptRecap').onclick=()=>{SOC.post='recap';paint();};
   $('ptRecord').onclick=()=>{SOC.post='record';paint();};
   $('ptProspect').onclick=()=>{SOC.post='prospect';paint();};
+  $('ptComp').onclick=()=>{SOC.post='comp';SOC.compIdx=0;paint();};
   if($('weekPack')) $('weekPack').onclick=socWeekPack;
   socPaint=paint;
   const rec=(SOC.data&&SOC.data.new_records||[]);
@@ -1051,6 +1057,16 @@ async function socRender(){
   }
   if(SOC.post==='prospect'){ return socRenderProspect(stage,W,H,empty,my); }
   const drv=SOC.driver, DRV=drv?cap(drv):null, LN=drv?socWho({driver_id:drv}).last:null;
+  if(SOC.post==='comp'){
+    empty('Matching live lots to past sales…');
+    const all=await socCompPairs(); if(my!==socToken)return;
+    const pairs=drv?all.filter(x=>x.lot.driver_id===drv):all;
+    socFillCompPick(pairs);
+    socSyncCaption();   // the caption needs the matches, which only exist now
+    if(!pairs.length){ empty(drv?'No live '+DRV+' lot ending soon has a past sale of the same card on file — pick another driver or 🌍 All.':'No live lot ending soon matches a past sale of the same card yet.'); return; }
+    const pr=pairs[Math.min(SOC.compIdx||0,pairs.length-1)];
+    return show([pr.lot,pr.last],()=>socCompSVG(pr,W,H));
+  }
   if(SOC.post==='ending'){
     let rows=(d.ending_soon||[]);
     if(drv) rows=rows.filter(r=>r.driver_id===drv);
@@ -1090,6 +1106,20 @@ async function socRender(){
   return show(rows,()=>SOC.style==='hero'?socHeroSVG(rows,W,H,null,o):socSVG(rows,W,H,o));
 }
 
+/* the lot menu: only shown when there's a choice to make */
+function socFillCompPick(pairs){
+  const box=$('compPick'), sel=$('ptCompSel'); if(!box||!sel) return;
+  box.style.display=pairs.length>1?'block':'none';
+  const sig=pairs.map(x=>x.lot.url||x.lot.title).join('|');
+  if(sel.dataset.sig!==sig){
+    sel.dataset.sig=sig;
+    sel.innerHTML=pairs.map((x,i)=>{ const w=socWho(x.lot);
+      return '<option value="'+i+'">'+esc(w.last+' — '+socFit(socCardTitle(x.lot,w),9,520,1))+' · bid '+socMoney(x.lot.price_usd)+' vs '+socMoney(x.last.price_usd)+'</option>'; }).join('');
+  }
+  SOC.compIdx=Math.min(SOC.compIdx||0,Math.max(0,pairs.length-1));
+  sel.value=String(SOC.compIdx);
+  sel.onchange=()=>{ SOC.compIdx=+sel.value; socRender(); socSyncCaption(); };
+}
 /* the studio always wants sales that actually happened recently; top_sales_7d
    is an ingest-time ops list and only stands in for older admin_stats builds */
 function socRecent(d){
@@ -1387,6 +1417,121 @@ function socRecapSVG(w,top,W,H){
   }
   return socFrame(W,H,T,body,o);
 }
+/* ---------- Live vs last sale: a live lot ending soon, set against the last time this card sold ----------
+   Same-card matching is the homepage's (driver + year + product/parallel words + card # + print run),
+   so the studio and the site's lot pages always agree on what "this card" means. */
+function socSpec(title){
+  const t=String(title||'').replace(/\s+/g,' ').trim();
+  const head=t.split(/\s+-\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|Topps Encased|Pop\b))/i)[0].trim();
+  const year=(t.match(/^(?:19|20)\d{2}\b/)||[''])[0];
+  const num=(head.match(/#([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\/\d])/)||['',''])[1];
+  const ser=head.match(/\(#?(\d{1,4})\s*\/\s*(\d{1,4})\)/)||head.match(/(?:^|\s)#?(\d{1,4})\/(\d{1,4})(?=\s|$|\))/);
+  const hashAt=head.indexOf('#');
+  const line=(hashAt>0?head.slice(year.length,hashAt):head.slice(year.length)).trim();
+  return {year,num,run:ser?+ser[2]:0,serial:ser?ser[1]+'/'+ser[2]:'',line};
+}
+function socCompKey(driverId,title){
+  const c=socSpec(title);
+  if(!driverId||!c.num||!c.year) return '';
+  const words=[...new Set(c.line.toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w&&!/^(f1|formula|one|1|edition|card|cards|the)$/.test(w)))].sort().join(' ');
+  return [driverId,c.year,words,c.num.toLowerCase(),c.run].join('|');
+}
+/* every approved sale, read the way the homepage reads it (public: status=approved only) */
+let socSalesP=null;
+function socLoadSales(){
+  if(socSalesP) return socSalesP;
+  const D=window.F1CI_DATA||{}, U=String(D.supabaseUrl||'').replace(/\/+$/,''), K=D.supabaseAnonKey;
+  socSalesP=(async()=>{
+    if(!U||!K) return [];
+    let out=[];
+    for(let off=0;off<10000;off+=1000){
+      const r=await fetch(U+'/rest/v1/f1_sales?status=eq.approved&driver_id=not.is.null&price_usd=not.is.null&select=driver_id,title,price_usd,sale_date,image_url,grade,url,source&order=sale_date.desc.nullslast&limit=1000&offset='+off,{headers:{apikey:K,Authorization:'Bearer '+K}});
+      if(!r.ok) break;
+      const rows=await r.json(); out=out.concat(rows);
+      if(rows.length<1000) break;
+    }
+    return out;
+  })().catch(()=>{ socSalesP=null; return []; });
+  return socSalesP;
+}
+/* live lots ending soonest that have a past sale of the same card on file */
+async function socCompPairs(){
+  const sales=await socLoadSales(), by={};
+  sales.forEach(s=>{ const k=socCompKey(s.driver_id,s.title); if(k)(by[k]=by[k]||[]).push(s); });
+  const out=[];
+  ((SOC.data&&SOC.data.ending_soon)||[]).forEach(lot=>{
+    const k=socCompKey(lot.driver_id,lot.title);
+    const comps=k?(by[k]||[]).filter(s=>!lot.url||s.url!==lot.url):[];
+    if(!comps.length) return;
+    comps.sort((a,b)=>String(b.sale_date||'').localeCompare(String(a.sale_date||'')));
+    out.push({lot,last:comps[0],comps});
+  });
+  SOC.pairsAll=out;
+  return out;
+}
+function socCompPct(p){ const b=Number(p.lot.price_usd)||0, l=Number(p.last.price_usd)||0; return l>0?Math.round(b/l*100):null; }
+function socCompLine(p){
+  const pct=socCompPct(p);
+  if(pct==null) return '';
+  return pct<100?'Current bid is '+pct+'% of the last sale':pct===100?'Current bid matches the last sale':'Already '+(pct-100)+'% above the last sale';
+}
+function socCompSVG(p,W,H){
+  const T=socT(), lot=p.lot, last=p.last, who=socWho(lot);
+  const o={eyebrow:'Ending soon · '+who.last,title:'Live vs last sale',stamp:'Live on Goldin'};
+  const B=socBox(W,H,o), pct=socCompPct(p);
+  const ls=socSpec(lot.title), ss=socSpec(last.title);
+  const cardTitle=socCardTitle(lot,who).replace(/\s*\(#?\d{1,4}\s*\/\s*\d{1,4}\)\s*$/,'');
+  const lotMeta=[lot.bids!=null?lot.bids+' bids':'',socEnds(lot.sale_date)].filter(Boolean).join(' · ');
+  const lastMeta=[last.source?String(last.source).replace(/^\w/,c=>c.toUpperCase()):'',socDate(last.sale_date)].filter(Boolean).join(' · ');
+  const fill=pct==null?0:Math.min(1,pct/100);
+  let body='';
+  const panel=(x,y,w,h,r,label,priceLabel,price,meta,metaC,opts)=>
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="22" fill="'+T.panel+'" stroke="'+(opts.hl||T.line)+'" stroke-width="2"/>'
+    +socArt(x+14,y+14,w-28,opts.artH,r,who,T,{rx:14,badge:opts.badge,live:opts.live,pad:opts.pad})
+    +sT(x+28,y+14+opts.artH+opts.gap,label,{f:'mono',s:opts.lab,w:700,c:opts.labC,ls:3,up:true})
+    +sT(x+28,y+14+opts.artH+opts.gap+opts.pS+10,price,{f:'mono',s:opts.pS,w:700,c:T.txt})
+    +sT(x+28,y+14+opts.artH+opts.gap+opts.pS+10+opts.mS+14,socFit(meta,opts.mS,w-56,SOC_K.mono),{f:'mono',s:opts.mS,w:600,c:metaC,up:true});
+  if(B.isV){
+    const x=B.x, y=B.y, w=B.w;
+    // the card, named once: both panels are copies of it
+    const tl=socWrap(cardTitle,28,w,SOC_K.sans,2);
+    body+='<circle cx="'+(x+7)+'" cy="'+(y+12)+'" r="7" fill="'+(who.color||T.teal)+'"/>'
+      +sT(x+24,y+19,socFit(who.team||'',22,w-24,SOC_K.mono),{f:'mono',s:22,w:600,c:T.muted,ls:3,up:true})
+      +sT(x,y+82,socFit(who.name,socSizeFor(who.name,w,SOC_K.disp,44,66),w,SOC_K.disp),{f:'disp',s:socSizeFor(who.name,w,SOC_K.disp,44,66),w:800,c:T.txt,up:true})
+      +tl.map((l,j)=>sT(x,y+124+j*36,l,{f:'sans',s:28,c:T.muted})).join('');
+    const py=y+124+tl.length*36+20, pw=(w-24)/2, artH=Math.round(pw*1.12), ph=artH+14+200;
+    body+=panel(x,py,pw,ph,lot,'Live now','',socMoney(lot.price_usd),lotMeta,T.down,{artH,gap:52,lab:20,labC:T.down,pS:62,mS:21,badge:20,live:true,hl:T.down})
+      +panel(x+pw+24,py,pw,ph,last,'Last sale','',socMoney(last.price_usd),lastMeta,T.muted,{artH,gap:52,lab:20,labC:T.muted,pS:62,mS:21,badge:20});
+    // copy numbers, when the titles carry them: these are two different cards of the same issue
+    if(ls.serial||ss.serial) body+=sT(x+w/2,py+ph+38,'Copies '+(ls.serial?'#'+ls.serial:'?')+' (live) and '+(ss.serial?'#'+ss.serial:'?')+' (sold) of the same card',{f:'mono',s:19,w:600,c:T.muted,a:'middle',ls:1,up:true});
+    const my=py+ph+(ls.serial||ss.serial?70:40), mh=B.y+B.h-my;
+    if(pct!=null&&mh>150){
+      body+='<rect x="'+x+'" y="'+my+'" width="'+w+'" height="'+mh+'" rx="22" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +sT(x+32,my+52,'Current bid vs last sale',{f:'mono',s:20,w:600,c:T.muted,ls:3,up:true})
+        +sT(x+w-32,my+Math.round(mh*.52),pct+'%',{f:'mono',s:Math.min(96,Math.round(mh*.42)),w:700,c:T.gold,a:'end'})
+        +sT(x+32,my+Math.round(mh*.52),socFit(socCompLine(p),30,w-64-260,SOC_K.sans),{f:'sans',s:30,w:600,c:T.txt})
+        +'<rect x="'+(x+32)+'" y="'+(my+mh-62)+'" width="'+(w-64)+'" height="16" rx="8" fill="'+T.panel2+'" stroke="'+T.line+'"/>'
+        +'<rect x="'+(x+32)+'" y="'+(my+mh-62)+'" width="'+Math.max(16,Math.round((w-64)*fill))+'" height="16" rx="8" fill="'+T.gold+'"/>'
+        +sT(x+32,my+mh-24,socMoney(0),{f:'mono',s:18,w:600,c:T.muted})
+        +sT(x+w-32,my+mh-24,'Last sale '+socMoney(last.price_usd),{f:'mono',s:18,w:600,c:T.muted,a:'end',up:true});
+    }
+  }else{
+    // feed: the card named once, two panels, the verdict strip
+    const x=B.x, y=B.y, w=B.w;
+    body+=sT(x,y+40,socFit(who.name,socSizeFor(who.name,w*.5,SOC_K.disp,30,44),w*.5,SOC_K.disp),{f:'disp',s:socSizeFor(who.name,w*.5,SOC_K.disp,30,44),w:800,c:T.txt,up:true})
+      +sT(x+w,y+38,socFit(cardTitle,20,w*.48,SOC_K.sans),{f:'sans',s:20,c:T.muted,a:'end'});
+    const py=y+64, pw=(w-20)/2, stripH=pct!=null?96:0, ph=B.h-64-(stripH?stripH+16:0), artH=ph-14-150;
+    body+=panel(x,py,pw,ph,lot,'Live now','',socMoney(lot.price_usd),lotMeta,T.down,{artH,gap:40,lab:16,labC:T.down,pS:46,mS:17,badge:16,live:true,hl:T.down,pad:8})
+      +panel(x+pw+20,py,pw,ph,last,'Last sale','',socMoney(last.price_usd),lastMeta,T.muted,{artH,gap:40,lab:16,labC:T.muted,pS:46,mS:17,badge:16,pad:8});
+    if(stripH){ const sy=py+ph+16;
+      body+='<rect x="'+x+'" y="'+sy+'" width="'+w+'" height="'+stripH+'" rx="18" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +sT(x+26,sy+42,socFit(socCompLine(p),24,w-52-150,SOC_K.sans),{f:'sans',s:24,w:600,c:T.txt})
+        +'<rect x="'+(x+26)+'" y="'+(sy+60)+'" width="'+(w-52-150)+'" height="12" rx="6" fill="'+T.panel2+'" stroke="'+T.line+'"/>'
+        +'<rect x="'+(x+26)+'" y="'+(sy+60)+'" width="'+Math.max(12,Math.round((w-52-150)*fill))+'" height="12" rx="6" fill="'+T.gold+'"/>'
+        +sT(x+w-26,sy+66,pct+'%',{f:'mono',s:52,w:700,c:T.gold,a:'end'}); }
+  }
+  return socFrame(W,H,T,body,o);
+}
 /* ---------- fonts for export: the homepage's own Google Fonts, embedded so the PNG matches the preview ---------- */
 const SOC_FONT_URL='https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Sora:wght@400;600&family=JetBrains+Mono:wght@500;600;700&display=swap';
 let socFontsP=null;
@@ -1500,6 +1645,16 @@ function socCaptionFor(st){
       ? '🌱 '+pro.n+' ('+pro.t+') — '+pro.ttl+' sold for '+socMoney(pro.p)+', his record to date.'+tag+' #F2 #F3'
       : '🌱 PROSPECT WATCH — the biggest F2/F3 card sales on record. Today’s junior is tomorrow’s rookie card.'+tag+' #F2 #F3';
   }
+  if(st.post==='comp'){
+    const all=SOC.pairsAll||[], pairs=drv?all.filter(x=>x.lot.driver_id===drv):all;
+    const x=pairs[Math.min(st.compIdx||0,Math.max(0,pairs.length-1))];
+    if(!x) return '';
+    const w=socWho(x.lot), lg=socGrade(x.last), pct=socCompPct(x);
+    return '⏱ '+w.name+' — '+clip(socCardTitle(x.lot,w),80)+' is live at '+socMoney(x.lot.price_usd)
+      +(x.lot.bids!=null?' ('+x.lot.bids+' bids)':'')+', '+socEnds(x.lot.sale_date).toLowerCase()+'. '
+      +'The last copy sold for '+socMoney(x.last.price_usd)+(lg||x.last.sale_date?' ('+[lg,socDate(x.last.sale_date)].filter(Boolean).join(', ')+')':'')+'. '
+      +(pct!=null&&pct<100?'Where does this one close?':'Already past the last sale.')+' Track it on f1cardindex.com'+tag;
+  }
   if(st.post==='ending'){
     const rows=drv?end.filter(r=>r.driver_id===drv):end;
     if(!rows.length) return '';
@@ -1538,7 +1693,7 @@ function socCaptionFor(st){
 let SOC_CAPSIG='';
 /* ratio is deliberately absent: 9:16 and 1:1 say the same thing, so switching
    format must not throw away a caption you just hand-edited */
-function socCapSig(){ return [SOC.post,SOC.style,SOC.count,SOC.driver,SOC.prospect,SOC.recordIdx].join('|'); }
+function socCapSig(){ return [SOC.post,SOC.style,SOC.count,SOC.driver,SOC.prospect,SOC.recordIdx,SOC.compIdx].join('|'); }
 function socSyncCaption(force){
   const box=$('socCaption'); if(!box) return;
   const sig=socCapSig(), next=socCaptionFor(SOC);
@@ -1584,6 +1739,9 @@ function socPackSpecs(){
   }
   if(rec) L.push({file:'record-916',name:'New record',state:{post:'record',ratio:'916',driver:null,recordIdx:0},
     caption:socCaptionFor({post:'record',driver:null,recordIdx:0})});
+  if((SOC.pairsAll||[]).length){ const x=SOC.pairsAll[0];
+    L.push({file:'live-vs-last-'+x.lot.driver_id+'-916',name:'Live vs last sale — '+socWho(x.lot).last,state:{post:'comp',ratio:'916',driver:null,compIdx:0},
+      caption:socCaptionFor({post:'comp',driver:null,compIdx:0})}); }
   if(end.length) L.push({file:'ending-916',name:'Ending soon',state:{post:'ending',ratio:'916',style:'list',count:5,driver:null},
     caption:socCaptionFor({post:'ending',style:'list',count:5,driver:null})});
   if(best) L.push({file:'driver-'+best.driver_id+'-916',name:'Driver spotlight — '+cap(best.driver_id),state:{post:'driver',ratio:'916',driver:best.driver_id},
@@ -1596,7 +1754,8 @@ function socPackSpecs(){
 }
 async function socWeekPack(){
   const btn=$('weekPack'), msg=$('socMsg'), soc=$('social');
-  const saved={post:SOC.post,ratio:SOC.ratio,style:SOC.style,count:SOC.count,driver:SOC.driver,prospect:SOC.prospect,recordIdx:SOC.recordIdx};
+  const saved={post:SOC.post,ratio:SOC.ratio,style:SOC.style,count:SOC.count,driver:SOC.driver,prospect:SOC.prospect,recordIdx:SOC.recordIdx,compIdx:SOC.compIdx};
+  await socCompPairs();   // the pack lists a live-vs-last post only when a match exists
   const wasOpen=soc?soc.open:true; if(soc) soc.open=true;   // socRender no-ops while collapsed
   const specs=socPackSpecs(), files=[], caps=[], skipped=[];
   btn.disabled=true; const label=btn.textContent;
@@ -1604,7 +1763,7 @@ async function socWeekPack(){
     for(let i=0;i<specs.length;i++){
       const sp=specs[i];
       msg.textContent='Rendering '+(i+1)+' of '+specs.length+' — '+sp.name+'…';
-      Object.assign(SOC,{post:'top',ratio:'916',style:'hero',count:5,driver:null,prospect:null,recordIdx:0},sp.state);
+      Object.assign(SOC,{post:'top',ratio:'916',style:'hero',count:5,driver:null,prospect:null,recordIdx:0,compIdx:0},sp.state);
       await socRender();
       const svg=$('socSVG');
       if(!svg){ skipped.push(sp.name); continue; }
