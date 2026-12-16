@@ -275,6 +275,12 @@ html[data-theme="tron"] .chart .dot{fill:var(--tc,var(--muted))}
 .sd-title{font-size:12px;line-height:1.5;color:var(--muted);margin:16px 0 0;overflow-wrap:anywhere}
 .sd-note{font-size:12px;color:var(--muted);margin:10px 0 0}
 .sd-empty{padding:28px;text-align:center}
+.sd-flag{display:flex;gap:10px;align-items:center;padding:12px 16px;margin:0 0 18px;font-size:13px;border-color:var(--gold)}
+.sd-flag b{font-family:var(--mono)}
+.ld-live{display:inline-flex;align-items:center;gap:7px;color:var(--down);font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.ld-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--down);animation:ldpulse 1.6s var(--ease) infinite}
+@keyframes ldpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.ld-ends{color:var(--down);font-weight:600}
 @media (max-width:900px){.sd{grid-template-columns:minmax(0,1fr);gap:18px}.sd-media{position:static;width:100%}.sd-media .media{aspect-ratio:auto;height:clamp(240px,42vh,420px)}.sd-media .media img{padding:14px}}
 a.srow,a.rec-chip{text-decoration:none;color:inherit}
 a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
@@ -489,13 +495,13 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 }
 /* ---------- refractor foil: pointer-tracked tilt + a chrome sheen, fine pointers only ---------- */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  a.media,#sdArt{perspective:700px}
-  a.media img,#sdArt img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--dur-1) var(--ease)}
-  a.media:hover img,#sdArt:hover img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.04)}
-  a.media::after,#sdArt::after{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:0;z-index:1;
+  a.media,.sd-art{perspective:700px}
+  a.media img,.sd-art img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--dur-1) var(--ease)}
+  a.media:hover img,.sd-art:hover img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.04)}
+  a.media::after,.sd-art::after{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:0;z-index:1;
     background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 46%,rgba(140,225,255,.26) 50%,rgba(255,150,225,.22) 54%,transparent 62%);
     transform:translate(var(--sx,0%),var(--sy,0%));transition:opacity var(--dur-2) var(--ease)}
-  a.media:hover::after,#sdArt:hover::after{opacity:1}
+  a.media:hover::after,.sd-art:hover::after{opacity:1}
 }
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stretch:focus-visible{outline:none}
@@ -699,6 +705,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
       <section data-view="sale" aria-labelledby="h-sale" hidden>
         <a class="back" id="sdBack" href="#sales">&larr; Sales archive</a>
         <div id="sdBody"></div>
+      </section>
+
+      <!-- ===== LIVE LOT DETAIL (#lot/<id>) ===== -->
+      <section data-view="lot" aria-labelledby="h-lot" hidden>
+        <a class="back" id="ldBack" href="#auctions">&larr; Live auctions</a>
+        <div id="ldBody"></div>
       </section>
 
       <!-- ===== LIVE AUCTIONS ===== -->
@@ -918,7 +930,8 @@ function fmtDate(s){
   return s;
 }
 const dateKey=s=>{s=String(s||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):/^\d{4}$/.test(s)?s+'-00-00':'0000';};
-function daysUntil(iso){return Math.ceil((Date.parse(iso+'T23:59:59Z')-Date.now())/864e5);}
+/* calendar days, not 24h blocks: a lot closing Dec 18 is "in 2 days" on Dec 16 */
+function daysUntil(iso){return Math.round((Date.parse(String(iso).slice(0,10)+'T00:00:00Z')-Date.parse(TODAY+'T00:00:00Z'))/864e5);}
 function endsText(iso){
   if(!iso)return '';
   const n=daysUntil(iso);
@@ -1110,7 +1123,8 @@ function headline(d,head){
   return h.length>=8?h:head;
 }
 let currentSale=null,saleFrom='#sales',pendingArt=null;
-const scrollMem={},routeKey=(v,drv,sid)=>v==='driver'?drv:v==='sale'?'sale/'+sid:v;
+const DETAIL={sale:'Sale',lot:'Live lot'};
+const scrollMem={},routeKey=(v,drv,sid)=>v==='driver'?drv:DETAIL[v]?v+'/'+sid:v;
 /* The archive carries each driver's top-10 board. A sale page fetches the driver's full
    approved history (anon can read status=approved rows) so copies, rank and "more" cover
    everything on file -- and those extra sales get pages too. */
@@ -1157,7 +1171,8 @@ function renderSaleDetail(id){
     .concat([c.rookie?'<li class="hl">Rookie</li>':'',c.auto?'<li class="hl">Autograph</li>':'',c.patch?'<li class="hl">Patch</li>':'',c.run===1?'<li class="hl">One of one</li>':'']).join('');
 
   box.innerHTML='<div class="sd" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
-    '<div class="card sd-media"><div class="media" id="sdArt">'+tileHtml(d,!!s.img)+
+    (saleNotice===id?'<p class="card sd-flag"><span class="ld-live" style="color:var(--gold)">Ended</span><span>This auction has closed \u2014 this is the result on the Index: <b>'+money(s.price)+'</b>.</span></p>':'')+
+    '<div class="card sd-media"><div class="media sd-art" id="sdArt">'+tileHtml(d,!!s.img)+
       (s.img?'<img src="'+esc(s.img)+'" alt="'+esc(d.name+' — '+c.head)+'" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'')+
       (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</div></div>'+
     '<div class="sd-info">'+
@@ -1217,10 +1232,101 @@ function saleCard(s){
     '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>'+
     '<div class="sale-f"><span class="sale-p">'+money(s.price)+'</span><span class="sale-m">'+esc(s.source)+(s.source&&s.date?'<br>':'')+esc(fmtDate(s.date))+'</span></div></div></article>';
 }
+/* ---------- every live lot gets a page too (#lot/<id>) ----------
+   Same id recipe as a sale (driver + hash of the source URL), so when a lot closes and the
+   radar records the result, an old #lot/ link lands on that sale's page. */
+const lotId=a=>a.lot_id||(a.lot_id=a.driver_id+'-'+hash36(a.url||(a.title+'|'+a.ends_on)));
+const lotHref=a=>'#lot/'+lotId(a);
+let saleNotice=null;
+function lotEnds(a){
+  if(!a.ends_on)return '';
+  const n=daysUntil(a.ends_on);
+  return (n<=0?'Ends today':n===1?'Ends tomorrow':'Ends in '+n+' days')+' \u00b7 '+fmtDate(a.ends_on);
+}
+function renderLotDetail(id){
+  const box=$('#ldBody');
+  $('#crumb').textContent='Live lot';
+  const a=DATA.auctions.find(x=>lotId(x)===id);
+  if(!a){
+    if(DATA.live!=='loading'){
+      /* closed and already recorded as a sale: show the result instead of a dead end */
+      if(findSale(id)){saleNotice=id;location.replace('#sale/'+id);return;}
+      const drv=id.slice(0,id.lastIndexOf('-'));
+      if(byId[drv]&&!DRV_EXTRA[drv]&&!ARCHIVE_FULL){
+        loadDriverSales(drv).then(()=>{if(current==='lot'&&currentSale===id)renderLotDetail(id);});
+      }
+    }
+    const loading=DATA.live==='loading';
+    box.innerHTML='<div class="card sd-empty"'+(loading?' aria-busy="true"':'')+'>'+
+      '<h1 id="h-lot" tabindex="-1">'+(loading?'Loading this lot\u2026':'This auction has ended')+'</h1>'+
+      (loading?'':'<p class="lede" style="margin:10px auto 18px">Its result lands on the Index once the radar records the final price and it\u2019s approved.</p><a class="btn" href="#auctions">Browse live auctions</a>')+'</div>';
+    document.title=(loading?'Loading lot':'Auction ended')+' \u00b7 F1 Card Index';
+    return;
+  }
+  const d=byId[a.driver_id], s={d,card:a.title,grade:gradeOf(a.title,a.grade),price:Number(a.current_bid)||0,url:a.url,img:a.image_url};
+  const c=cardSpec(s), href=a.url?wrapEbay(a.url):'', src=normSource(a.source)||'Goldin';
+  const cl=D.checklistPages[d.id], ln=lastName(d.name);
+  const spec=[c.year,c.num?'#'+c.num:'',c.run===1?'1/1':c.serial?c.serial:'',s.grade].filter(Boolean).map(x=>'<li>'+esc(x)+'</li>')
+    .concat([c.rookie?'<li class="hl">Rookie</li>':'',c.auto?'<li class="hl">Autograph</li>':'',c.patch?'<li class="hl">Patch</li>':'',c.run===1?'<li class="hl">One of one</li>':'']).join('');
+  const bids=Number(a.bids)||0;
+  box.innerHTML='<div class="sd" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+    '<div class="card sd-media"><div class="media sd-art" id="ldArt">'+tileHtml(d,!!s.img)+
+      (s.img?'<img src="'+esc(s.img)+'" alt="'+esc(d.name+' \u2014 '+c.head)+'" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'')+
+      (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'<span class="badge r hot">Live</span></div></div>'+
+    '<div class="sd-info">'+
+      '<a class="team-pill" href="'+boardHref(d.id)+'"><span class="dot"></span>'+esc(d.name)+' \u00b7 '+esc(d.team)+'</a>'+
+      '<h1 id="h-lot" tabindex="-1">'+esc(headline(d,c.head))+'</h1>'+
+      (spec?'<ul class="sd-spec" aria-label="Card details">'+spec+'</ul>':'')+
+      '<div class="card sd-price"><span class="ld-live">Live on '+esc(src)+'</span>'+
+        '<span class="label" style="margin-top:6px">Current bid</span><span class="sd-p">'+money(s.price)+'</span>'+
+        '<span class="sd-when">'+bids+' bid'+(bids===1?'':'s')+(a.ends_on?' \u00b7 <span class="ld-ends">'+esc(lotEnds(a))+'</span>':'')+'</span></div>'+
+      '<ul class="sd-ctx" id="ldCtx" hidden></ul>'+
+      '<div class="btn-row">'+
+        (href?'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on '+esc(src)+' &nearr;</a>':'')+
+        '<a class="btn ghost" href="'+boardHref(d.id)+'">'+esc(ln)+' board &rarr;</a>'+
+        (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
+      '</div>'+
+      (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.title||'').trim())+'</p>':'')+
+      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, so the bid above can trail the live one \u2014 '+esc(src)+' has the current bid and the exact closing time.</p>'+
+    '</div></div><div id="ldRest"></div>';
+  document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
+  fillLotContext(a,s);
+  refade(box);
+  if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='lot'&&currentSale===id)fillLotContext(a,s);});
+}
+/* what the Index knows that the auction page doesn't: what this exact card has sold for */
+function fillLotContext(a,s){
+  const d=s.d, ln=lastName(d.name);
+  const key=compKey(d,a.title);
+  const sold=allDriverSales(d);
+  const comps=key?sold.filter(x=>compKey(x.d,x.card)===key).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date))):[];
+  const others=DATA.auctions.filter(x=>x!==a&&x.driver_id===d.id).sort((x,y)=>String(x.ends_on).localeCompare(String(y.ends_on)));
+  const liveRank=DATA.auctions.filter(x=>x.driver_id===d.id).sort((x,y)=>y.current_bid-x.current_bid).indexOf(a)+1;
+  const recent=sold.filter(x=>x.date&&!comps.includes(x)).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date))).slice(0,8);
+  const ctx=[];
+  if(comps.length){
+    const last=comps[0];
+    ctx.push('Last copy sold for <b>'+money(last.price)+'</b>'+(last.grade?' ('+esc(last.grade)+')':'')+(last.date?' on '+esc(fmtDate(last.date)):''));
+    if(comps.length>1){const ps=comps.map(x=>x.price);ctx.push(comps.length+' copies on file, '+money(Math.min(...ps))+' to '+money(Math.max(...ps)));}
+    if(s.price>0&&last.price>0)ctx.push('Current bid is '+Math.round(s.price/last.price*100)+'% of the last sale');
+  }else ctx.push('No completed sale of this exact card on file yet');
+  if(others.length)ctx.push(liveRank===1?'The top live '+esc(ln)+' lot by current bid':'#'+liveRank+' of '+(others.length+1)+' live '+esc(ln)+' lots by current bid');
+  const ul=$('#ldCtx'), rest=$('#ldRest');
+  if(!ul||!rest)return;
+  ul.innerHTML=ctx.map(x=>'<li>'+x+'</li>').join('');
+  ul.hidden=!ctx.length;
+  rest.innerHTML=
+    (comps.length?'<section class="sec" aria-labelledby="h-ldcomp"><div class="sec-h"><h2 id="h-ldcomp">This card has sold for</h2><span class="label">'+comps.length+' on file</span></div>'+
+      '<div class="grid-cards">'+comps.slice(0,8).map(saleCard).join('')+'</div></section>':'')+
+    (others.length?'<section class="sec" aria-labelledby="h-ldmore"><div class="sec-h"><h2 id="h-ldmore">More live '+esc(ln)+' lots</h2><a class="more" href="#auctions">All live lots &rarr;</a></div>'+
+      '<div class="grid-cards">'+others.slice(0,4).map(auctionCard).join('')+'</div></section>':'')+
+    (recent.length?'<section class="sec" aria-labelledby="h-ldrec"><div class="sec-h"><h2 id="h-ldrec">Recent '+esc(ln)+' sales</h2><a class="more" href="'+boardHref(d.id)+'">Full '+esc(ln)+' board &rarr;</a></div>'+
+      '<div class="grid-cards">'+recent.map(saleCard).join('')+'</div></section>':'');
+}
 function auctionCard(a){
   const d=byId[a.driver_id];
   return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
-    '<a class="media" href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="View auction on Goldin: '+esc(a.title)+'">'+
+    '<a class="media" href="'+lotHref(a)+'" aria-label="'+esc(d.name+': '+String(a.title||'').trim()+' \u2014 live, current bid '+money(a.current_bid))+'">'+
     tileHtml(d,!!a.image_url)+imgHtml(a.image_url)+
     (a.grade?'<span class="badge">'+esc(a.grade)+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
     '<div class="sale-b"><a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
@@ -1765,6 +1871,7 @@ let current=null,currentDriver=null,pendingMorph=null;
 function resolveRoute(){
   const h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase();
   if(h.startsWith('sale/')&&h.length>5)return {v:'sale',drv:null,sid:h.slice(5)};
+  if(h.startsWith('lot/')&&h.length>4)return {v:'lot',drv:null,sid:h.slice(4)};
   const drv=byId[h]?h:null;
   return {drv,sid:null,v:drv?'driver':(VIEWS[h]?h:(current||'overview'))};
 }
@@ -1778,8 +1885,8 @@ function route(){
   const morph=drv&&pendingMorph&&pendingMorph.isConnected?pendingMorph:null;
   pendingMorph=null;
   if(morph)morph.style.viewTransitionName='driver-name';
-  /* the clicked card's art flies into the sale page's hero */
-  const art=v==='sale'&&pendingArt&&pendingArt.isConnected?pendingArt:null;
+  /* the clicked card's art flies into the sale/lot page's hero */
+  const art=DETAIL[v]&&pendingArt&&pendingArt.isConnected?pendingArt:null;
   pendingArt=null;
   if(art)art.style.viewTransitionName='sale-art';
   const vt=document.startViewTransition(()=>{
@@ -1789,49 +1896,56 @@ function route(){
        always apply whatever the URL says *now*, so the last word wins */
     const r=resolveRoute();
     if(r.v!==current||r.drv!==currentDriver||r.sid!==currentSale)applyRoute(r.v,r.drv,first,r.sid);
-    const hero=art&&r.v==='sale'&&document.querySelector('#sdArt img');
+    const hero=art&&DETAIL[r.v]&&document.querySelector('[data-view="'+r.v+'"] .sd-art img');
     if(hero)hero.style.viewTransitionName='sale-art';
     const h1=morph&&r.drv&&document.querySelector('[data-view="driver"] h1');
     if(h1)h1.style.viewTransitionName='driver-name';
   });
   vt.ready.catch(()=>{});   /* skipped transitions (hidden tab, rapid re-navigation) reject ready — the route has still applied */
   vt.finished.finally(()=>{const h1=document.querySelector('[data-view="driver"] h1');if(h1)h1.style.viewTransitionName='';
-    const hero=document.querySelector('#sdArt img');if(hero)hero.style.viewTransitionName='';}).catch(()=>{});
+    $$('.sd-art img').forEach(h=>{h.style.viewTransitionName='';});}).catch(()=>{});
 }
 function applyRoute(v,drv,first,sid){
   if(!first)document.documentElement.classList.add('motion-ready');
   const prev=current, prevSale=currentSale;
   if(prev)scrollMem[routeKey(prev,currentDriver,prevSale)]=window.scrollY;
-  /* the back link on a sale page returns to wherever the visitor came from */
-  if(v==='sale'&&prev&&prev!=='sale'){
-    saleFrom=prev==='driver'?boardHref(currentDriver):'#'+prev;
-    const back=$('#sdBack');
-    back.href=saleFrom;
-    back.innerHTML='&larr; '+esc(prev==='driver'?lastName(byId[currentDriver].name)+' board':VIEWS[prev]);
+  /* a detail page's back link returns to wherever the visitor came from: a list or board,
+     or the other kind of detail page (sale -> live lot -> back to that sale) */
+  if(!(v==='sale'&&sid===saleNotice))saleNotice=null;   /* the "auction ended" note belongs to one redirect only */
+  if(DETAIL[v]&&prev&&prev!==v){
+    const back=$(v==='sale'?'#sdBack':'#ldBack');
+    if(v==='sale'&&prev==='lot'&&sid===saleNotice&&sid===prevSale){
+      /* an ended lot forwarded here: go back to where the lot was opened from, not to the lot again */
+      back.href=$('#ldBack').getAttribute('href');back.innerHTML=$('#ldBack').innerHTML;
+    }else{
+      back.href=prev==='driver'?boardHref(currentDriver):DETAIL[prev]?'#'+prev+'/'+prevSale:'#'+prev;
+      back.innerHTML='&larr; '+esc(prev==='driver'?lastName(byId[currentDriver].name)+' board':DETAIL[prev]||VIEWS[prev]);
+    }
   }
   current=v;currentDriver=drv;currentSale=sid||null;
   if(drv)renderDriverBoard(byId[drv]);
   if(v==='sale')renderSaleDetail(sid);
+  if(v==='lot')renderLotDetail(sid);
   $$('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==v;});
   $$('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(v==='sale'){
-    $$('[data-nav]').filter(a=>a.dataset.nav==='sales').forEach(a=>a.setAttribute('aria-current','page'));
+  if(DETAIL[v]){
+    $$('[data-nav]').filter(a=>a.dataset.nav===(v==='lot'?'auctions':'sales')).forEach(a=>a.setAttribute('aria-current','page'));
   }else if(v==='driver'){
     const nav=$$('[data-nav]').filter(a=>a.dataset.nav==='drivers');
     nav.forEach(a=>a.setAttribute('aria-current','page'));
     $('#crumb').textContent=byId[drv].name;
     document.title=byId[drv].name+' F1 Cards — Prices, Records & Live Auctions | F1 Card Index';
-  }else if(v!=='sale'){
+  }else{
     $('#crumb').textContent=VIEWS[v];
     document.title=v==='overview'
       ? 'F1 Card Index — Live Formula 1 Trading Card Market, Prices & Records'
       : VIEWS[v]+' · F1 Card Index';
   }
   if(!first){
-    /* coming back from a sale page lands where the visitor left the list, focus on the card they opened */
-    const y=prev==='sale'?scrollMem[routeKey(v,drv,sid)]:0;
+    /* coming back from a detail page lands where the visitor left the list, focus on the card they opened */
+    const y=DETAIL[prev]?scrollMem[routeKey(v,drv,sid)]:0;
     window.scrollTo(0,y||0);
-    const opened=prev==='sale'&&prevSale&&$('[data-view="'+v+'"] a[href="#sale/'+prevSale+'"]');
+    const opened=DETAIL[prev]&&prevSale&&$('[data-view="'+v+'"] a[href="#'+prev+'/'+prevSale+'"]');
     const h1=$('[data-view="'+v+'"] h1');
     if(opened)opened.focus({preventScroll:true});else if(h1)h1.focus({preventScroll:true});
   }
@@ -1852,7 +1966,7 @@ function initFoil(){
   };
   document.addEventListener('pointermove',e=>{
     if(!ok.matches||e.pointerType!=='mouse')return;
-    const m=e.target.closest?e.target.closest('a.media,#sdArt'):null;
+    const m=e.target.closest?e.target.closest('a.media,.sd-art'):null;
     if(m!==target){if(target)clear(target);target=m;}
     if(!m)return;
     px=e.clientX;py=e.clientY;
@@ -1864,7 +1978,7 @@ function initMorph(){
   document.addEventListener('click',e=>{
     const a=e.target.closest?e.target.closest('a[href^="#"]'):null;
     if(!a)return;
-    if(a.matches('a.media[href^="#sale/"]')){pendingArt=a.querySelector('img');return;}
+    if(a.matches('a.media[href^="#sale/"],a.media[href^="#lot/"]')){pendingArt=a.querySelector('img');return;}
     const id=decodeURIComponent(a.getAttribute('href').slice(1)).toLowerCase();
     if(!byId[id])return;
     pendingMorph=a.matches('.sale-d')?a:a.querySelector('b');
@@ -1903,6 +2017,7 @@ renderRace();renderCalendar();renderDrivers();renderChecklists();
   renderAll();
   if(currentDriver)renderDriverBoard(byId[currentDriver]);
   if(current==='sale')renderSaleDetail(currentSale);
+  if(current==='lot')renderLotDetail(currentSale);
 })();
 })();
 </script>
