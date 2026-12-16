@@ -153,9 +153,9 @@ ${AD_HEAD}
 <div class="wrap">
 <nav class="hd-nav" aria-label="Site" data-role="impeccable-nav">
 <a href="/">Market</a>
-<a href="/shop">Shop</a>
+<!--MKT <a href="/shop">Shop</a> MKT-->
 <a href="/sets">Sets</a>
-<a href="/consign">Sell</a>
+<!--MKT <a href="/consign">Sell</a> MKT-->
 </nav>
 ${body}</div></body></html>`;
 }

@@ -6,6 +6,8 @@
      node tools/build_v2_data.js
 */
 const fs = require('fs');
+// Marketplace paused — tools/marketplace.py flips this with the rest of the site.
+const MARKET_ON = false;
 const path = require('path');
 
 const root = path.join(__dirname, '..');
@@ -84,7 +86,7 @@ const exists = slug => fs.existsSync(path.join(root, slug.replace(/^\//, '') + '
 const guides = [
   ['/f1-card-price-guide', 'Price guide'], ['/topps-chrome-f1-guide', 'Topps Chrome guide'],
   ['/kimi-antonelli-rookie-card-guide', 'Antonelli RC guide'], ['/f1-card-market-report', 'Market report'],
-  ['/sets/2026-topps-chrome-f1', '2026 Chrome checklist'], ['/sets', 'Set checklists'], ['/shop', 'The Index Shop'], ['/consign', 'Sell a card'],
+  ['/sets/2026-topps-chrome-f1', '2026 Chrome checklist'], ['/sets', 'Set checklists'], ...(MARKET_ON ? [['/shop', 'The Index Shop'], ['/consign', 'Sell a card']] : []),
   ['/about', 'About the Index'], ['/methodology', 'Methodology'], ['/contact', 'Contact']
 ].filter(([u]) => exists(u));
 

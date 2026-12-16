@@ -2,7 +2,45 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/v2", "destination": "/", "permanent": false },
-    { "source": "/v2/(.*)", "destination": "/", "permanent": false }
+    {
+      "source": "/v2",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/v2/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/shop",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/shop.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/consign",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/consign.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/seller",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/seller.html",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }
