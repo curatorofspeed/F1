@@ -885,6 +885,9 @@ function imgHtml(src){
 function refade(el){if(!el)return;el.classList.remove('refade');void el.offsetWidth;el.classList.add('refade');}
 
 /* ---------- data ---------- */
+/* Amazon Associates closed the account (Dec 2026). Gear sections stay hidden
+   while this is false; flip it to bring the amazon_gear catalog back. */
+const AMAZON_ON=false;
 const DATA={sales:[],auctions:[],shop:[],gear:[],records:[],live:'loading',topByDriver:{}};
 
 function cleanTitle(r){
@@ -1564,7 +1567,7 @@ renderRace();renderCalendar();renderDrivers();renderChecklists();
     sbGet('/rest/v1/driver_top10?select=*'),
     sbGet('/rest/v1/live_auctions?select=*'),
     sbRpc('shop_public_listings',{p_driver:null}),
-    sbRpc('amazon_gear',{}),
+    AMAZON_ON?sbRpc('amazon_gear',{}):null,
     sbRpc('recent_records',{})
   ]);
   DATA.gear=Array.isArray(gear)?gear:[];

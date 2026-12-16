@@ -10,6 +10,11 @@
    hand for the same reason. A bare run (no --only) still rebuilds everything.
    ========================================================================== */
 const fs = require('fs');
+
+/* Amazon Associates closed the account (Dec 2026). Keep false unless it's
+   reinstated; true puts the supplies row and the Amazon disclosure back. */
+const AMAZON_ON = false;
+const GEAR_ROW = '<p class="gear">🛡️ Protect the chase: <a href="https://amzn.to/4oHSeuK" target="_blank" rel="noopener sponsored">🧤 Sleeves ↗</a> · <a href="https://amzn.to/43OseUU" target="_blank" rel="noopener sponsored">🛡️ Toploaders ↗</a> · <a href="https://amzn.to/4w2IIES" target="_blank" rel="noopener sponsored">🖼️ Mag holders ↗</a> · <a href="https://amzn.to/4xxIJ5c" target="_blank" rel="noopener sponsored">📦 Storage ↗</a> <span class="gm">· Amazon</span></p>';
 const path = require('path');
 
 /* ---------------- MONETIZATION CONFIG (edit these two, then re-run) --------
@@ -186,7 +191,7 @@ ${s.config ? `<p class="config">${esc(s.config)}</p>` : ''}
 ${keys ? `<h2>Key Cards</h2><ul class="key plain">${keys}</ul>` : ''}
 
 ${par ? `<h2>Parallel Ladder</h2><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Odds / Note</th><th></th></tr></thead><tbody>${par}</tbody></table></div>
-<p class="gear">🛡️ Protect the chase: <a href="https://amzn.to/4oHSeuK" target="_blank" rel="noopener sponsored">🧤 Sleeves ↗</a> · <a href="https://amzn.to/43OseUU" target="_blank" rel="noopener sponsored">🛡️ Toploaders ↗</a> · <a href="https://amzn.to/4w2IIES" target="_blank" rel="noopener sponsored">🖼️ Mag holders ↗</a> · <a href="https://amzn.to/4xxIJ5c" target="_blank" rel="noopener sponsored">📦 Storage ↗</a> <span class="gm">· Amazon</span></p>${adSlot()}` : ''}
+${AMAZON_ON ? GEAR_ROW : ''}${adSlot()}` : ''}
 
 ${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
 ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
@@ -194,7 +199,7 @@ ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
 ${autos ? `<h2>Autographs</h2><div class="panel"><ul class="plain">${autos}</ul></div>` : ''}
 ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
-<div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay or Amazon affiliate links — we may earn a commission at no extra cost to you.</div>`;
+<div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</div>`;
   return shell(title, desc, canonical, body);
 }
 

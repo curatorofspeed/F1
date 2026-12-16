@@ -944,9 +944,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="rec-ticker" id="recTicker" style="display:none"></div>
     <div class="drivers" id="driversBox"></div>
 
-    <!-- ===== COLLECTOR GEAR (Amazon) ===== -->
-    <div class="sec-h" style="margin-top:10px"><h2>Collector Gear</h2><span class="sub">Amazon · affiliate</span></div>
-    <div id="homeGear" style="margin-bottom:8px"></div>
+    <!-- ===== COLLECTOR GEAR (Amazon) — hidden while AMAZON_ON is false ===== -->
+    <div id="homeGearSec" hidden><div class="sec-h" style="margin-top:10px"><h2>Collector Gear</h2><span class="sub">Amazon · affiliate</span></div>
+    <div id="homeGear" style="margin-bottom:8px"></div></div>
 
     <div class="ad-slot" id="adHome" aria-hidden="true"></div>
 
@@ -1155,7 +1155,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <a href="/drivers/ricciardo">Ricciardo cards</a>
     </nav>
     <!-- DRIVER-PAGES-NAV-END -->
-    F1 Card Index surfaces the live Formula 1 trading-card market — auctions ending soon, recent sales, and what's moving around race weekends. Sold and live data come straight from Goldin and eBay in real time; we don't store a price database. Verify comps at <a href="https://www.sportscardinvestor.com" target="_blank" rel="noopener">Sports Card Investor</a> and <a id="footEbay" data-base="https://www.ebay.com/sch/i.html?_nkw=formula+1+card&LH_Sold=1&LH_Complete=1" href="https://www.ebay.com/sch/i.html?_nkw=formula+1+card&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">eBay sold</a>. Some links are affiliate links — if you buy through them we may earn a commission, at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.
+    F1 Card Index surfaces the live Formula 1 trading-card market — auctions ending soon, recent sales, and what's moving around race weekends. Sold and live data come straight from Goldin and eBay in real time; we don't store a price database. Verify comps at <a href="https://www.sportscardinvestor.com" target="_blank" rel="noopener">Sports Card Investor</a> and <a id="footEbay" data-base="https://www.ebay.com/sch/i.html?_nkw=formula+1+card&LH_Sold=1&LH_Complete=1" href="https://www.ebay.com/sch/i.html?_nkw=formula+1+card&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">eBay sold</a>. Some links are affiliate links — if you buy through them we may earn a commission, at no extra cost to you.
     <div class="tools admin-only">
       <button class="btn ghost" id="affBtn">💰 Affiliate Settings</button>
       <button class="btn ghost" id="exportBtn">Export JSON</button>
@@ -1174,6 +1174,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 
 <script>
+/* Amazon Associates closed the account (Dec 2026): every Amazon surface on
+   this page is off while this is false. Flip it to restore them. */
+const AMAZON_ON=false;
 const KEY='f1CardIndex:v1';
 const SEED_VERSION='2026-07-25-junior-records';
 let state={currency:'$',drivers:[],feed:[],lastUpdated:null};
@@ -1710,7 +1713,7 @@ function renderIndex(){
   renderLiveHero();renderHubPulse();renderChecklistHub();
   renderRaceStrip();
   renderDriverGrid();
-  {const hg=$('homeGear');if(hg)hg.innerHTML=amzGearRow();}
+  {const hg=$('homeGear');if(hg&&AMAZON_ON){hg.innerHTML=amzGearRow();$('homeGearSec').hidden=false;}}
   renderPromos();
   setFootEbay();
 }
@@ -2816,6 +2819,7 @@ function amzFallback(cat,team,drv){
   return [];
 }
 function amzGet(cat,opt){
+  if(!AMAZON_ON)return [];
   opt=opt||{};
   const db=amzRows(cat);
   if(db){
@@ -2856,6 +2860,7 @@ function amzGroup(rows,header,icon){
   return '<div class="mff-group"><div class="mff-cat">'+header+'</div>'+body+'</div>';
 }
 async function loadAmzGear(){
+  if(!AMAZON_ON)return;
   if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;
   try{
     const r=await fetch(SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/amazon_gear',{
@@ -2973,7 +2978,7 @@ function renderMoreForFans(d){
           '<span class="mff-go">↗</span></a>';
       }).join('')+'</div>';
   }).filter(Boolean);
-  groups.unshift('<div class="mff-group"><div class="mff-cat">🛒 Collector Gear · Amazon</div>'+amzGearRow(d)+'</div>'+amzFanGroups(d));
+  if(AMAZON_ON)groups.unshift('<div class="mff-group"><div class="mff-cat">🛒 Collector Gear · Amazon</div>'+amzGearRow(d)+'</div>'+amzFanGroups(d));
   const sec=$('mffSection');
   if(!groups.length){if(sec)sec.style.display='none';return;}
   if(sec)sec.style.display='';
@@ -3019,7 +3024,7 @@ function renderGradeCalc(d){
       '<span class="gc-links">'+
         '<a href="'+esc(gridEbay(d.name,false))+'" target="_blank" rel="noopener">raw comps ↗</a>'+
         '<a href="'+esc(psa10Link(d.name))+'" target="_blank" rel="noopener">PSA 10 comps ↗</a>'+
-        '<a href="'+esc(AMZ_GEAR[1].url)+'" target="_blank" rel="noopener sponsored">🛡️ supplies ↗</a>'+
+        (AMAZON_ON?'<a href="'+esc(AMZ_GEAR[1].url)+'" target="_blank" rel="noopener sponsored">🛡️ supplies ↗</a>':'')+
       '</span>'+
     '</div>'+
     '<a class="wn-seller-card wn-slim" href="https://whatnot.com/invite/seller/f1index" target="_blank" rel="noopener sponsored">'+
