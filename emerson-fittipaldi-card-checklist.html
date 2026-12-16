@@ -352,6 +352,9 @@ const passQ=(s,c,p)=>{
 /* ---------- eBay ---------- */
 const EPN="mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339157397&customid=antonelliindex&toolid=10001&mkevt=1";
 const ebay=q=>`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sop=10&${EPN}`;
+/* sale links to eBay listings carry the same EPN tracking as the searches; other sources pass through */
+const epn=u=>{let h='';try{h=new URL(u).hostname;}catch(e){return u;}
+  return /(^|\.)ebay\./i.test(h)&&!/[?&]campid=/.test(u)?u+(u.includes('?')?'&':'?')+EPN:u;};
 const parQ=p=>p.p.replace(/ (Refractor|X-Fractor)$/,"").replace(/^Base.*/,"");
 
 /* ---------- render ---------- */
@@ -491,7 +494,7 @@ function renderTV(){
     <span class="rk">${String(i+1).padStart(2,"0")}</span>
     <span class="t"><b>${t.card}</b><span>${t.grade} · ${t.source} · ${t.date}</span></span>
     <span class="pz">$${Math.round(t.price).toLocaleString()}</span>
-    ${t.url?`<a class="go" href="${t.url}" target="_blank" rel="noopener" aria-label="View sale">↗</a>`:`<span class="go"></span>`}
+    ${t.url?`<a class="go" href="${epn(t.url)}" target="_blank" rel="noopener" aria-label="View sale">↗</a>`:`<span class="go"></span>`}
   </div>`).join("");
 }
 
