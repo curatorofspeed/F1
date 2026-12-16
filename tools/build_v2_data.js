@@ -44,6 +44,15 @@ const checklistPages = new Function('return ' + clMatch[1])();
 if (!Array.isArray(state.drivers) || state.drivers.length < 50) throw new Error('seed produced too few drivers');
 if (!Array.isArray(races) || races.length < 20) throw new Error('RACES looks wrong');
 
+// next season's calendar + champions (tools/data/seasons.js) — see the notes there
+const seasons = require('./data/seasons.js');
+const next = seasons.next || null;
+if (next) {
+  const rs = next.races || [];
+  if (rs.some((r, i) => i && r.date <= rs[i - 1].date)) throw new Error('seasons.js: next.races must be in date order');
+  if (next.testing && rs.length && next.testing.start >= rs[0].date) throw new Error('seasons.js: testing must come before round 1');
+}
+
 const driverPages = fs.readdirSync(path.join(root, 'drivers'))
   .filter(f => f.endsWith('.html')).map(f => f.replace(/\.html$/, '')).sort();
 
@@ -70,7 +79,9 @@ const out = {
     date: r.date, range: r.range, sprint: !!r.sprint, watch: r.watch || []
   })),
   checklistPages,
-  driverPages
+  driverPages,
+  nextSeason: next,
+  champions: seasons.champions || {}
 };
 
 const target = path.join(root, 'index-data.js');
@@ -86,7 +97,7 @@ const exists = slug => fs.existsSync(path.join(root, slug.replace(/^\//, '') + '
 const guides = [
   ['/f1-card-price-guide', 'Price guide'], ['/topps-chrome-f1-guide', 'Topps Chrome guide'],
   ['/kimi-antonelli-rookie-card-guide', 'Antonelli RC guide'], ['/f1-card-market-report', 'Market report'],
-  ['/sets/2026-topps-chrome-f1', '2026 Chrome checklist'], ['/sets', 'Set checklists'], ...(MARKET_ON ? [['/shop', 'The Index Shop'], ['/consign', 'Sell a card']] : []),
+  ['/sets/2026-topps-chrome-f1', '2026 Chrome checklist'], ['/sets', 'Set checklists'], ['/shop', 'The Index Shop', 'market'], ['/consign', 'Sell a card', 'market'],
   ['/about', 'About the Index'], ['/methodology', 'Methodology'], ['/contact', 'Contact']
 ].filter(([u]) => exists(u));
 
@@ -96,7 +107,10 @@ const lists = Object.entries(checklistPages)
   .map(([id, slug]) => [`/${slug}`, `${nameById[id] || id} checklist`])
   .sort((a, b) => a[1].localeCompare(b[1]));
 
-const li = pairs => pairs.map(([u, label]) => `<li><a href="${u}">${label}</a></li>`).join('');
+const li = pairs => pairs.map(([u, label, kind]) => {
+  const item = `<li><a href="${u}">${label}</a></li>`;
+  return kind === 'market' && !MARKET_ON ? `<!--MKT ${item} MKT-->` : item;
+}).join('');
 const block = `<div class="foot-more">
         <div><p class="side-h">Guides &amp; tools</p><ul>${li(guides)}</ul></div>
         <div><p class="side-h">Driver collection checklists</p><ul class="cols">${li(lists)}</ul></div>
@@ -111,4 +125,4 @@ fs.writeFileSync(page, v2Html.slice(0, i0 + start.length) + block + v2Html.slice
 console.log(`v2 footer: ${guides.length} guide links, ${lists.length} checklist links`);
 
 const sales = out.drivers.reduce((a, d) => a + d.top10.length, 0);
-console.log(`index-data.js: ${out.drivers.length} drivers, ${sales} curated top-10 sales, ${out.feed.length} feed sales, ${out.races.length} races, ${Object.keys(checklistPages).length} checklists, ${driverPages.length} driver pages`);
+console.log(`index-data.js: ${out.drivers.length} drivers, ${sales} curated top-10 sales, ${out.feed.length} feed sales, ${out.races.length} races, next season ${next ? next.year + ' (' + next.races.length + ' rounds, ' + next.races.filter(r => r.sprint).length + ' sprints)' : 'none'}, ${Object.keys(checklistPages).length} checklists, ${driverPages.length} driver pages`);

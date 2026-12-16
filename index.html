@@ -305,6 +305,27 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .rec-chip .tag-rec{font:600 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:4px;padding:2px 5px}
 .rec-lab{align-self:center}
 .cal{display:grid;gap:6px}
+/* ---------- off-season: the season in cards + next season's countdown ---------- */
+.sw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.75fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
+.sw-champ{display:inline-flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:12px 0 0}
+.sw-champ::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc,var(--gold))}
+.sw .race-meta b{color:var(--txt);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sw-k{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:12px 0 8px}
+.sw .holders{padding:0}
+.sw .holders ol{margin:0}
+.sw-foot{font-size:12px;color:var(--muted);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border-color:var(--gold)}
+.cd-name{font:800 28px/.95 var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:8px 0 6px;text-wrap:balance}
+.cd-n{text-align:right}
+.cd-v{display:block;font:700 46px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.cal-more{display:grid;gap:6px}
+.cal-more summary{justify-self:start;cursor:pointer;list-style:none;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;margin-top:4px}
+.cal-more summary::-webkit-details-marker{display:none}
+.cal-more summary:hover{color:var(--gold);border-color:var(--muted)}
+.cal-more[open] summary{margin-bottom:2px}
+@media (max-width:1120px){.sw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sw-lb{grid-column:1/-1}}
+@media (max-width:700px){.sw{grid-template-columns:minmax(0,1fr)}.cd-name{font-size:23px}.cd-v{font-size:38px}}
+@media (max-width:540px){.crow .dt{display:grid;justify-items:end;gap:4px}.crow .dt .tag-rec{margin-right:0}}
 .crow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px}
 .crow .rd{font:600 11px var(--mono);color:var(--muted)}
 .crow .nm{font-weight:600;font-size:13px}
@@ -1215,15 +1236,64 @@ function renderOvAuctions(){
 function renderLandmarks(){
   $('#landmarks').innerHTML=DATA.sales.filter(s=>s.img).slice(0,8).map(saleCard).join('');
 }
+/* Which season the homepage is in. Between the current season's last race and the next
+   season's testing it's the off-season: the race card becomes that season's wrap and the
+   calendar counts down to the next one. Testing day flips it back to next-race mode. */
+function seasonState(){
+  const cur=D.races||[], nx=D.nextSeason;
+  if(cur.find(r=>r.date>=TODAY))return {mode:'live',races:cur};
+  const year=cur.length?+cur[cur.length-1].date.slice(0,4):+TODAY.slice(0,4);
+  if(nx&&nx.races&&nx.races.length){
+    const start=(nx.testing&&nx.testing.start)||nx.races[0].date;
+    if(TODAY<start)return {mode:'off',races:nx.races,next:nx,year};
+    if(nx.races.find(r=>r.date>=TODAY))return {mode:'live',races:nx.races};
+    return {mode:'done',races:nx.races,year:nx.year};   /* nobody rolled the data forward: wrap the season that just ended */
+  }
+  return {mode:'done',races:cur,year};
+}
+const daysTo=date=>Math.ceil((Date.parse(date+'T00:00:00Z')-Date.now())/864e5);
+const moneyM=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':moneyShort(n);
+function renderWrap(box,year){
+  const champ=byId[(D.champions||{})[year]];
+  const sales=DATA.sales.filter(s=>dateKey(s.date).startsWith(String(year)));
+  const vol=sales.reduce((a,s)=>a+s.price,0);
+  const by={};
+  sales.forEach(s=>{const b=by[s.d.id]||(by[s.d.id]={d:s.d,n:0,v:0});b.n++;b.v+=s.price;});
+  const lb=Object.values(by).sort((a,b)=>b.v-a.v).slice(0,5);
+  const top=sales.reduce((a,s)=>!a||s.price>a.price?s:a,null);
+  const mine=champ&&by[champ.id];
+  const loading=DATA.live==='loading';
+  box.style.setProperty('--tc',champ?tc(champ.color):'');
+  box.style.setProperty('--tct',champ?tct(champ.color):'');
+  const lede=loading?'Tallying the '+year+' market\u2026':
+    champ&&mine?esc(lastName(champ.name))+' took the title, and the market went with '+(vol?'him: <b>'+mine.n.toLocaleString('en-US')+'</b> sales and <b>'+moneyM(mine.v)+'</b> on the Index, <b>'+Math.round(mine.v/vol*100)+'%</b> of everything that sold this year.':'him.'):
+    sales.length?'<b>'+sales.length.toLocaleString('en-US')+'</b> verified sales and <b>'+moneyM(vol)+'</b> tracked across the season.':'The season is done \u2014 the next one starts below.';
+  box.innerHTML='<div class="sec-h" style="margin:0"><span class="label">The '+year+' season in cards</span><a class="more" href="#sales">Sales archive &rarr;</a></div>'+
+    '<div class="sw">'+
+      '<div>'+(champ?'<p class="sw-champ">'+year+' World Champion</p>':'')+
+        '<h2 class="race-name" id="h-race">'+(champ?esc(lastName(champ.name))+'\u2019s year':'The '+year+' market')+'</h2>'+
+        '<p class="race-meta">'+lede+'</p>'+
+        (champ?'<div class="btn-row"><a class="btn" href="'+boardHref(champ.id)+'">'+esc(lastName(champ.name))+' board &rarr;</a></div>':'')+
+      '</div>'+
+      (top?'<div><p class="sw-k">Sale of the year</p>'+saleCard(top)+'</div>':'<div></div>')+
+      (lb.length?'<div class="sw-lb"><p class="sw-k">Biggest markets of '+year+'</p><div class="holders"><ol>'+lb.map((b,i)=>
+        '<li><a href="'+boardHref(b.d.id)+'" style="--tc:'+tc(b.d.color)+';--tct:'+tct(b.d.color)+'"><span class="rank'+(i<3?' pod p'+(i+1):'')+'">P'+(i+1)+'</span>'+
+        '<span class="abbr">'+esc(b.d.abbr)+'</span><span class="who"><b>'+esc(b.d.name)+'</b><span>'+b.n.toLocaleString('en-US')+' sale'+(b.n===1?'':'s')+'</span></span>'+
+        '<span class="price">'+moneyM(b.v)+'</span></a></li>').join('')+'</ol></div></div>':'')+
+    '</div>'+
+    (sales.length&&!loading?'<p class="sw-foot">'+sales.length.toLocaleString('en-US')+' verified sales \u00b7 '+moneyM(vol)+' tracked in '+year+' \u00b7 from sales on file with a '+year+' date</p>':'');
+}
 function renderRace(){
-  const r=(D.races||[]).find(x=>x.date>=TODAY);
+  const S=seasonState();
   const box=$('#raceCard');
-  if(!r){box.innerHTML='<h2 id="h-race">Season complete</h2><p class="race-meta">The 2026 calendar is done — see you in 2027.</p>';return;}
+  if(S.mode!=='live'){renderWrap(box,S.year);return;}
+  box.style.removeProperty('--tc');box.style.removeProperty('--tct');
+  const r=S.races.find(x=>x.date>=TODAY);
   const n=Math.ceil((Date.parse(r.date+'T00:00:00Z')-Date.now())/864e5);
   const raceWeekend=n<=2;
   const when=raceWeekend?'<span class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="race-live">Lights out this weekend</span>':'In '+n+' days';
   const watch=(r.watch||[]).map(id=>byId[id]).filter(Boolean);
-  box.innerHTML='<div class="sec-h" style="margin:0"><span class="label">Next race · Round '+(D.races.indexOf(r)+1)+'</span><span class="count-up">'+when+'</span></div>'+
+  box.innerHTML='<div class="sec-h" style="margin:0"><span class="label">Next race · Round '+(S.races.indexOf(r)+1)+'</span><span class="count-up">'+when+'</span></div>'+
     '<h2 class="race-name" id="h-race">'+esc(r.name)+'</h2>'+
     '<p class="race-meta">'+esc(r.circuit)+' · '+esc(r.city)+' · '+esc(r.range)+(r.sprint?' · Sprint weekend':'')+'</p>'+
     (watch.length?'<p class="label" style="margin:0 0 8px">Cards to watch</p><div class="chips">'+watch.map(d=>'<a class="chip" href="'+boardHref(d.id)+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'"><span class="dot"></span>'+esc(lastName(d.name))+'</a>').join('')+'</div>':'');
@@ -1292,14 +1362,35 @@ function renderRecords(){
       (isBest?'<span class="tag-rec">Best on file</span>':'')+'</'+tag+'>';
   }).join('');
 }
-function renderCalendar(){
-  const races=D.races||[], next=races.find(r=>r.date>=TODAY);
-  const list=next?races.slice(races.indexOf(next),races.indexOf(next)+6):[];
-  $('#calSub').textContent=next?(races.length-races.indexOf(next))+' rounds left':'season complete';
-  $('#calRows').innerHTML=list.length?list.map(r=>'<article class="card crow'+(r===next?' next':'')+'">'+
+function calRow(r,races,next){
+  return '<article class="card crow'+(r===next?' next':'')+'">'+
     '<span class="rd">R'+(races.indexOf(r)+1)+'</span>'+
     '<span><span class="nm">'+esc(r.name)+'</span><span class="ci" style="display:block">'+esc(r.circuit)+' \u00b7 '+esc(r.city)+(r.sprint?' \u00b7 Sprint':'')+'</span></span>'+
-    '<span class="dt">'+(r===next?'<span class="tag-rec">Next</span>':'')+esc(r.range)+'</span></article>').join(''):
+    '<span class="dt">'+(r===next?'<span class="tag-rec">Next</span>':'')+esc(r.range)+'</span></article>';
+}
+function renderNextSeason(nx){
+  const races=nx.races, r1=races[0], t=nx.testing;
+  const n=daysTo(r1.date), tn=t?daysTo(t.start):0;
+  $('#h-cal').textContent=nx.year+' calendar';
+  $('#calSub').textContent=races.length+' rounds \u00b7 '+races.filter(r=>r.sprint).length+' Sprints';
+  $('#calRows').innerHTML=
+    '<article class="card cd"><div><p class="label" style="margin:0">Lights out \u00b7 Round 1</p>'+
+      '<p class="cd-name">'+esc(r1.name)+'</p>'+
+      '<p class="race-meta" style="margin:0">'+esc(r1.circuit)+' \u00b7 '+esc(r1.city)+' \u00b7 '+esc(r1.range)+', '+nx.year+(r1.sprint?' \u00b7 Sprint weekend':'')+'</p></div>'+
+      '<div class="cd-n"><span class="cd-v">'+n+'</span><span class="label">day'+(n===1?'':'s')+' to go</span></div></article>'+
+    (t?'<article class="card crow"><span class="rd">Test</span><span><span class="nm">'+esc(t.name)+'</span><span class="ci" style="display:block">'+esc(t.circuit)+' \u00b7 '+esc(t.city)+'</span></span>'+
+      '<span class="dt"><span class="tag-rec">In '+tn+' day'+(tn===1?'':'s')+'</span>'+esc(t.range)+'</span></article>':'')+
+    races.slice(0,6).map(r=>calRow(r,races,r1)).join('')+
+    (races.length>6?'<details class="cal-more"><summary>All '+races.length+' rounds</summary>'+races.slice(6).map(r=>calRow(r,races,r1)).join('')+'</details>':'');
+}
+function renderCalendar(){
+  const S=seasonState();
+  if(S.mode==='off'){renderNextSeason(S.next);return;}
+  $('#h-cal').textContent='Season calendar';
+  const races=S.races, next=races.find(r=>r.date>=TODAY);
+  const list=next?races.slice(races.indexOf(next),races.indexOf(next)+6):[];
+  $('#calSub').textContent=next?(races.length-races.indexOf(next))+' rounds left':'season complete';
+  $('#calRows').innerHTML=list.length?list.map(r=>calRow(r,races,next)).join(''):
     '<div class="card empty">The 2026 season is done \u2014 see you next year.</div>';
 }
 
