@@ -366,6 +366,9 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .sw .holders{padding:0}
 .sw .holders ol{margin:0}
 .sw-foot{font-size:12px;color:var(--muted);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.jr .holders .price.none{color:var(--muted);font-weight:500}
+.jr .rank.f3{background:color-mix(in oklab,var(--gold) 22%,transparent);color:var(--gold)}
+.jr-split{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
 .cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border-color:var(--gold)}
 .cd-name{font:800 28px/.95 var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:8px 0 6px;text-wrap:balance}
 .cd-n{text-align:right}
@@ -681,6 +684,8 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
             <div class="shop-mini" id="shopMini"></div>
           </section>
         </div>
+
+        <section class="card pad sec" id="juniorCard" hidden aria-labelledby="h-jr"></section>
 
         <section class="sec" id="gearSec" hidden aria-labelledby="h-gear">
           <div class="sec-h"><h2 id="h-gear">Collector gear</h2><span class="label">Affiliate links</span></div>
@@ -1516,9 +1521,55 @@ function renderWrap(box,year){
     '</div>'+
     (sales.length&&!loading?'<p class="sw-foot">'+sales.length.toLocaleString('en-US')+' verified sales \u00b7 '+moneyM(vol)+' tracked in '+year+' \u00b7 from sales on file with a '+year+' date</p>':'');
 }
+/* Road to F1: the junior (F2/F3) season next to the F1 wrap. Championship order from
+   seasons.js; prices are each driver's best sale on the Index (prospect markets are thin,
+   so a volume ranking would mislead). */
+function renderJuniors(year){
+  const box=$('#juniorCard');
+  const J=year&&(D.juniors||{})[year];
+  const f2=J&&J.f2;
+  if(!f2||!f2.standings||!f2.standings.length){box.hidden=true;box.innerHTML='';return;}
+  const f3=J.f3;
+  const champ=byId[f2.standings[0][0]], second=byId[(f2.standings[1]||[])[0]];
+  const f3c=f3&&f3.standings&&f3.standings.length&&byId[f3.standings[0][0]];
+  const fin=f2.finaleWinner&&byId[f2.finaleWinner];
+  const loading=DATA.live==='loading';
+  const pros=DATA.sales.filter(s=>tierOf(s.d)==='prospect');
+  const yr=pros.filter(s=>dateKey(s.date).startsWith(String(year)));
+  const top=yr.reduce((a,s)=>!a||s.price>a.price?s:a,null);
+  box.hidden=false;
+  box.style.setProperty('--tc',champ?tc(champ.color):'');
+  box.style.setProperty('--tct',champ?tct(champ.color):'');
+  const pts=n=>'<b>'+n+'</b>';
+  let lede=champ?esc(champ.name)+' won the Formula 2 title in '+esc(f2.where)+', '+pts(f2.standings[0][1])+' points to '+(second?esc(lastName(second.name))+'\u2019s ':'')+pts((f2.standings[1]||[])[1])+'.':'';
+  if(f3c)lede+=' '+esc(f3c.name)+' took the F3 crown'+(fin&&fin.id===f3c.id?' and then won the final F2 feature race.':'.');
+  if(!loading&&yr.length)lede+=' On the Index: <b>'+yr.length+'</b> F2 and F3 card sale'+(yr.length===1?'':'s')+' from '+year+' \u2014 a market still finding its prices.';
+  const row=(id,rank,cls,sub)=>{
+    const d=byId[id];if(!d)return '';
+    const best=DATA.topByDriver[id];
+    return '<li><a href="'+boardHref(id)+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'"><span class="rank'+cls+'">'+rank+'</span>'+
+      '<span class="abbr">'+esc(d.abbr)+'</span><span class="who"><b>'+esc(d.name)+'</b><span>'+sub+'</span></span>'+
+      (best?'<span class="price" title="Best sale on the Index">'+moneyShort(best.price)+'</span>':'<span class="price none">No sales yet</span>')+'</a></li>';
+  };
+  const f2rows=f2.standings.slice(0,3).map(([id,p,team],i)=>row(id,'P'+(i+1),' pod p'+(i+1),p+' pts \u00b7 '+esc(team))).join('');
+  const f3row=f3c?row(f3c.id,'F3',' f3','F3 champion \u00b7 '+f3.standings[0][1]+' pts'):'';
+  box.innerHTML='<div class="sec-h" style="margin:0"><span class="label">Road to F1 \u00b7 the '+year+' junior season</span><a class="more" href="#drivers" data-tier-go="prospect">F2 / F3 drivers &rarr;</a></div>'+
+    '<div class="sw jr">'+
+      '<div>'+(champ?'<p class="sw-champ">'+year+' Formula 2 Champion</p>':'')+
+        '<h2 class="race-name" id="h-jr">'+(champ?esc(lastName(champ.name))+'\u2019s title':'The '+year+' junior season')+'</h2>'+
+        '<p class="race-meta">'+lede+'</p>'+
+        (champ?'<div class="btn-row"><a class="btn" href="'+boardHref(champ.id)+'">'+esc(lastName(champ.name))+' board &rarr;</a></div>':'')+
+      '</div>'+
+      (top?'<div><p class="sw-k">Prospect sale of the year</p>'+saleCard(top)+'</div>':'<div><p class="sw-k">Prospect sale of the year</p><p class="race-meta">'+(loading?'Loading sales\u2026':'No '+year+' prospect sales on file yet.')+'</p></div>')+
+      '<div class="sw-lb"><p class="sw-k">F2 final standings \u00b7 best card</p><div class="holders"><ol>'+f2rows+'</ol>'+
+        (f3row?'<ol class="jr-split">'+f3row+'</ol>':'')+'</div></div>'+
+    '</div>'+
+    '<p class="sw-foot">Points: final F2 standings ('+esc(f2.where)+')'+(f3c?' and F3 standings ('+esc(f3.where)+')':'')+'. Prices: each driver\u2019s best sale on the Index, any year.</p>';
+}
 function renderRace(){
   const S=seasonState();
   const box=$('#raceCard');
+  renderJuniors(S.mode!=='live'?S.year:null);
   if(S.mode!=='live'){renderWrap(box,S.year);return;}
   box.style.removeProperty('--tc');box.style.removeProperty('--tct');
   const r=S.races.find(x=>x.date>=TODAY);
@@ -1918,6 +1969,7 @@ function wireControls(){
   onChip($('#auctDrivers'),v=>{AV.driver=v;renderAuctions();});
   $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;renderAuctions();});
   onChip($('#drvTier'),v=>{DV.tier=v;renderDrivers();});
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
   $('#drvQ').addEventListener('input',e=>{DV.q=e.target.value.trim();renderDrivers();});
   onChip($('#clTier'),v=>{CV.tier=v;renderChecklists();});
 }

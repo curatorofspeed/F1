@@ -6,12 +6,29 @@
    Monaco, Abu Dhabi first-time; Montréal, Silverstone, Monza, São Paulo, Lusail
    returning). `date` is race day, the last day of each weekend.
    Champion: 2026 final drivers' standings.
+   Juniors: final F2 standings (racingnews365, 6 Dec 2026, Abu Dhabi finale) and F3
+   (formula1.com, 13 Sep 2026, decided at the Madring). Rows are [driver id, points, team].
+   `extra` rows show under the F2 list (the F3 champion, who also won the F2 finale).
 
    The homepage treats the gap between the current season's last race and the next
    season's testing as the off-season (season wrap + countdown). When the 2027
    season moves into hub.html's RACES, empty `next` and add 2027's champion here. */
 module.exports = {
   champions: { 2026: 'antonelli' },
+  juniors: {
+    2026: {
+      f2: {
+        where: 'Abu Dhabi', date: '2026-12-06',
+        standings: [['dunne', 237, 'Rodin'], ['tsolov', 220, 'Campos'], ['camara', 207, 'Invicta'],
+                    ['mini', 183, 'MP'], ['leon', 166, 'Campos'], ['beganovic', 159, 'DAMS']],
+        finaleWinner: 'ugochukwu'
+      },
+      f3: {
+        where: 'the Madring', date: '2026-09-13',
+        standings: [['ugochukwu', 159, 'Campos'], ['slater', 145, 'Trident']]
+      }
+    }
+  },
   next: {
     year: 2027,
     testing: {

@@ -53,6 +53,20 @@ if (next) {
   if (next.testing && rs.length && next.testing.start >= rs[0].date) throw new Error('seasons.js: testing must come before round 1');
 }
 
+// junior championships: every id must be a site driver and points must be in order
+const juniors = seasons.juniors || {};
+const ids = new Set(state.drivers.map(d => d.id));
+for (const [yr, js] of Object.entries(juniors)) {
+  for (const [series, c] of Object.entries(js)) {
+    if (!c || !Array.isArray(c.standings)) continue;
+    c.standings.forEach(([id], i) => {
+      if (!ids.has(id)) throw new Error('seasons.js: juniors.' + yr + '.' + series + ' has unknown driver ' + id);
+      if (i && c.standings[i - 1][1] < c.standings[i][1]) throw new Error('seasons.js: juniors.' + yr + '.' + series + ' standings out of order');
+    });
+    if (c.finaleWinner && !ids.has(c.finaleWinner)) throw new Error('seasons.js: unknown finaleWinner ' + c.finaleWinner);
+  }
+}
+
 const driverPages = fs.readdirSync(path.join(root, 'drivers'))
   .filter(f => f.endsWith('.html')).map(f => f.replace(/\.html$/, '')).sort();
 
@@ -81,7 +95,8 @@ const out = {
   checklistPages,
   driverPages,
   nextSeason: next,
-  champions: seasons.champions || {}
+  champions: seasons.champions || {},
+  juniors
 };
 
 const target = path.join(root, 'index-data.js');
