@@ -460,6 +460,12 @@ async function rpc(fn, body){
 }
 function qSay(t,err){ const m=$('qMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
 function qLive(r){ const f=r.flags; return Array.isArray(f)?f.includes('live_auction'):String(f||'').includes('live_auction'); }
+/* A live_auction row whose end date has passed is not live any more, but its price is
+   still the last bid the radar saw, not the hammer price (one Hadjar lot sat here at
+   $4,850 after selling for $27,888). The radar's finalize step swaps in the real price
+   and drops the flag; until then the row is "ended", and still can't be approved. */
+const qToday=()=>new Date().toLocaleDateString('en-CA');
+function qEnded(r){ return qLive(r) && !!r.sale_date && String(r.sale_date).slice(0,10) < qToday(); }
 $('qLoad').onclick=async()=>{
   qSay('Loading…');
   try{
@@ -469,14 +475,14 @@ $('qLoad').onclick=async()=>{
 };
 function qPaint(){
   $('qList').innerHTML=qRows.map((r,i)=>{
-    const live=qLive(r);
+    const live=qLive(r), ended=qEnded(r);
     return '<div class="qrow'+(live?' live':'')+'">'
       +'<input type="checkbox" class="qck" data-i="'+i+'">'
       +(r.image_url?'<img src="'+esc(r.image_url)+'" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>🃏</div>\'">':'<div class="noimg">🃏</div>')
       +'<div><div class="qt">'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener" style="color:inherit">':'')+esc(r.title||'(no title)')+(r.url?'</a>':'')
-      +(live?'<span class="qtag">LIVE — not a comp</span>':'')+'</div>'
-      +'<div class="qm"><b>'+money(r.price_usd)+'</b> · '+esc(r.driver_id||'no driver')+(r.sale_date?' · '+esc(r.sale_date):'')+' · '+esc(r.source||'')+'</div></div>'
-      +'<div class="qact"><button style="background:var(--green);color:#052" onclick="qMod(['+i+'],\'approved\')"'+(live?' disabled title="live bid, not a settled price"':'')+'>✓</button>'
+      +(ended?'<span class="qtag">ENDED — final price pending</span>':live?'<span class="qtag">LIVE — not a comp</span>':'')+'</div>'
+      +'<div class="qm">'+(live?'last bid seen <b>'+money(r.price_usd)+'</b>':'<b>'+money(r.price_usd)+'</b>')+' · '+esc(r.driver_id||'no driver')+(r.sale_date?' · '+(ended?'ended ':live?'ends ':'')+esc(r.sale_date):'')+' · '+esc(r.source||'')+'</div></div>'
+      +'<div class="qact"><button style="background:var(--green);color:#052" onclick="qMod(['+i+'],\'approved\')"'+(live?' disabled title="'+(ended?'auction ended — the radar fills in the final price on its next run (every 6h)':'live bid, not a settled price')+'"':'')+'>✓</button>'
       +'<button style="background:var(--red);color:#400" onclick="qMod(['+i+'],\'rejected\')">✕</button></div></div>';
   }).join('')||'';
   qUpd();
@@ -486,8 +492,8 @@ function qPicked(){ return [...document.querySelectorAll('.qck:checked')].map(c=
 function qUpd(){ $('qCount').textContent=qRows.length?qRows.length+' pending · '+qPicked().length+' selected':''; }
 $('qAll').onclick=()=>{ document.querySelectorAll('.qck').forEach(c=>c.checked=true); qUpd(); };
 $('qAppr').onclick=()=>{ const idx=qPicked().filter(i=>!qLive(qRows[i])); const skip=qPicked().length-idx.length;
-  if(!idx.length){ qSay(skip?'Only live auctions selected — those stay pending.':'Nothing selected.',true); return; }
-  qMod(idx,'approved',skip?skip+' live skipped.':''); };
+  if(!idx.length){ qSay(skip?'Only live or awaiting-final-price auctions selected — those stay pending.':'Nothing selected.',true); return; }
+  qMod(idx,'approved',skip?skip+' live / awaiting final price skipped.':''); };
 $('qRej').onclick=()=>{ const idx=qPicked(); if(!idx.length){ qSay('Nothing selected.',true); return; } qMod(idx,'rejected'); };
 async function qMod(idx,action,note){
   const ids=idx.map(i=>String(qRows[i].id));

@@ -941,7 +941,8 @@ function countUp(el,to,fmt){
   let done=false;
   const step=now=>{
     if(done)return;
-    const p=Math.min(1,(now-t0)/dur);
+    /* a rAF timestamp can predate t0 by a frame; unclamped, that painted -44 and $-1.1M */
+    const p=Math.max(0,Math.min(1,(now-t0)/dur));
     el.textContent=fmt(p<1?to*(1-Math.pow(1-p,3)):to);
     if(p<1)requestAnimationFrame(step);else done=true;
   };
