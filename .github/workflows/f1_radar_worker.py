@@ -761,90 +761,120 @@ def upsert(sales: list[Sale]):
 
 
 # ----------------------------------------------------------------------------
-# WATCH-AND-CAPTURE — when a tracked live auction closes, record its final price.
-#   B: read the closed lot's item page.  A (fallback): re-query the keyword search.
-#   The live run logs which method won, so we learn what's actually reliable.
+# WATCH-AND-CAPTURE — when a tracked live auction closes, record its final price
+#   from Goldin's own sold search (see finalize_closed for the history).
 # ----------------------------------------------------------------------------
-_FINAL_PRICE_KEYS = ("sold_price", "final_price", "realized_price", "hammer_price",
-                     "winning_bid", "current_price", "price")
+FINALIZE_PER_RUN = 300   # keeps a backlog catch-up well inside the job's 25-min limit
 
-def _extract_price_from_html(h: str):
-    """Pure: pull a final price out of embedded JSON in the item page HTML."""
-    for key in _FINAL_PRICE_KEYS:
-        m = re.search(r'"%s"\s*:\s*"?([\d][\d,]*(?:\.\d+)?)' % key, h or "")
-        if m:
-            try: return float(m.group(1).replace(",", "")), f"item:{key}"
-            except Exception: pass
-    return None, None
+def _sold_keyword(title: str) -> str:
+    """Goldin's keyword search chokes on grading boilerplate and punctuation; the
+    card part of the title alone finds the lot (verified on 11/11 stuck lots)."""
+    t = re.sub(r"\s+-\s+(PSA|SGC|BGS|CGC|TAG|HGA)\b.*$", "", title or "")
+    return re.sub(r"[()#/,]", " ", t).strip()
 
-def _final_price_from_item(url: str):
-    """B: fetch the item page and extract the final price if it's embedded."""
-    try:
-        h = requests.get(url, headers={"User-Agent": UA}, timeout=20).text
-    except Exception:
-        return None, None
-    return _extract_price_from_html(h)
-
-def _final_price_from_search(driver_id: str, slug: str):
-    """A: re-query the keyword search and match the closed lot by slug (final bid)."""
-    d = next((x for x in DRIVERS if x["id"] == driver_id), None)
-    if not d: return None, None
+def _final_from_sold_search(slug: str, title: str, driver_id: str):
+    """C: find the closed lot in Goldin's own SOLD search (the same lots_v2 query the
+    sold pass uses) and return (lot, method). Title first — precise, one page; then
+    the driver's alias, paged, for titles the keyword search won't match."""
     ad = GoldinAdapter()
-    body = {"search": {"queryType": "Featured", "keyword": d["aliases"][0],
-                       "size": 80, "from": 0, "hasAnalyticsConsent": False}}
-    try:
-        r = requests.post(ad.LOTS_API, json=body, timeout=20,
-                          headers={"User-Agent": UA, "Content-Type": "application/json",
-                                   "Origin": ad.base, "Referer": ad.base + "/"})
-        lots = ((r.json() or {}).get("searchalgolia") or {}).get("lots") or []
-    except Exception:
-        return None, None
-    for lot in lots:
-        if lot.get("meta_slug") == slug and lot.get("current_price") is not None:
-            try: return float(lot["current_price"]), "search"
-            except Exception: return None, None
+    def look(keyword, sold, pages):
+        for page in range(pages):
+            search = {"keyword": keyword, "size": 80, "from": page * 80, "hasAnalyticsConsent": False,
+                      "queryType": "Highest_Bids" if sold else "Featured"}
+            if sold: search["show_only"] = "Sold"
+            try:
+                r = requests.post(ad.LOTS_API, json={"search": search}, timeout=20,
+                                  headers={"User-Agent": UA, "Content-Type": "application/json",
+                                           "Origin": ad.base, "Referer": ad.base + "/"})
+                lots = ((r.json() or {}).get("searchalgolia") or {}).get("lots") or []
+            except Exception:
+                return None
+            hit = next((l for l in lots if l.get("meta_slug") == slug), None)
+            if hit or len(lots) < 80: return hit
+        return None
+    kw = _sold_keyword(title)
+    short = re.sub(r"[()#/,]", " ", (title or "").split(" - ")[0]).strip()   # e.g. "... - Driver Number - PSA 9"
+    for k in dict.fromkeys(x for x in (kw, short) if x):
+        hit = look(k, True, 1)
+        if hit: return hit, "sold-title"
+    d = next((x for x in DRIVERS if x["id"] == driver_id), None)
+    if d:
+        hit = look(d["aliases"][0], True, 5)
+        if hit: return hit, "sold-driver"
+    if kw:                       # not in SOLD: passed / unsold / still running?
+        hit = look(kw, False, 1)
+        if hit: return hit, "any-title"
     return None, None
 
 def finalize_closed():
-    """Find live_auction rows whose end date has passed; record their final price.
-    Preserves status (never un-approves), drops the live flag, tags for review."""
+    """Find live_auction rows whose end date has passed and record the real result
+    from Goldin's sold search. Sold -> final price, live flag dropped, tagged
+    goldin_sold like the sold pass. Closed without a sale -> pending rows are
+    rejected (approved rows are never touched beyond the price/flags). Still open
+    (end extended) -> left alone. Not in the sold search at all -> retried each run
+    for a week, then pending rows are rejected as no_result_found: Goldin's search
+    lists live and sold lots only, so a lot that passed unsold or was withdrawn
+    simply vanishes, and its last-seen bid was never a comp.
+
+    History: until Dec 2026 this read the item page (B) and the 'Featured' search
+    (A). Neither ever returns a closed lot's price, so every ended auction kept its
+    live flag and its last-seen bid — 584 lots by Dec 15, 2026."""
     url = os.environ.get("SUPABASE_URL"); key = os.environ.get("SUPABASE_SERVICE_KEY")
     if not (url and key): return
     headers = {"apikey": key, "Authorization": f"Bearer {key}"}
     today = dt.date.today().isoformat()
-    sel = "source_item_id,url,driver_id,price_usd,flags,sale_date"
-    q = (f"{url}/rest/v1/f1_sales?flags=cs.%7Blive_auction%7D"
-         f"&sale_date=lt.{today}&select={sel}")
+    sel = "source_item_id,title,driver_id,price_usd,flags,sale_date,status"
+    q = (f"{url}/rest/v1/f1_sales?source=eq.goldin&flags=cs.%7Blive_auction%7D"
+         f"&sale_date=lt.{today}&select={sel}&order=sale_date.desc&limit={FINALIZE_PER_RUN}")
     try:
         rows = requests.get(q, headers=headers, timeout=30).json()
     except Exception as e:
         print(f"  [finalize] read error: {str(e)[:80]}"); return
     if not isinstance(rows, list) or not rows:
         print("  [finalize] no closed live auctions yet"); return
-    print(f"  [finalize] {len(rows)} closed auctions to finalize")
-    b = a = miss = 0
+    print(f"  [finalize] {len(rows)} closed auctions to finalize (cap {FINALIZE_PER_RUN}/run)")
+    tally = {"sold": 0, "unsold": 0, "open": 0, "miss": 0, "gave_up": 0}
+    give_up_before = (dt.date.today() - dt.timedelta(days=7)).isoformat()
     for row in rows:
         slug = row["source_item_id"]
-        itemurl = row.get("url") or f"https://goldin.co/item/{slug}"
-        price, method = _final_price_from_item(itemurl)                       # B
-        if price is None:
-            price, method = _final_price_from_search(row.get("driver_id"), slug)  # A
-        if price is None:
-            miss += 1; continue
-        flags = [f for f in (row.get("flags") or []) if f != "live_auction"]
-        flags += ["closing_price_verify", f"finalized:{method}"]
-        patch = {"price_usd": round(price), "price_original": price,
-                 "flags": flags, "sale_type": "auction"}
-        try:
-            requests.patch(
-                f"{url}/rest/v1/f1_sales?source=eq.goldin&source_item_id=eq.{slug}",
-                headers={**headers, "Content-Type": "application/json", "Prefer": "return=minimal"},
-                data=json.dumps(patch), timeout=20)
-        except Exception:
-            pass
-        a += 1 if method == "search" else 0
-        b += 1 if method != "search" else 0
-    print(f"  [finalize] item-page(B): {b}, search(A): {a}, unresolved: {miss}")
+        lot, method = _final_from_sold_search(slug, row.get("title"), row.get("driver_id"))
+        time.sleep(0.4)   # polite
+        keep = [f for f in (row.get("flags") or []) if f != "live_auction" and not f.startswith("finalized:")]
+        if not lot:
+            if (row.get("sale_date") or today) < give_up_before and row.get("status") == "pending":
+                tally["gave_up"] += 1
+                _patch_goldin(url, headers, slug, {"status": "rejected",
+                              "flags": sorted(set(keep + ["no_result_found"]))})
+            else:
+                tally["miss"] += 1
+            continue
+        status = (lot.get("status") or "")
+        if status == "Completed_Sold" and lot.get("current_price") is not None:
+            price = float(lot["current_price"])
+            patch = {"price_usd": round(price), "price_original": price, "sale_type": "auction",
+                     "flags": sorted(set(keep + ["goldin_sold", f"finalized:{method}"]))}
+            if lot.get("number_of_bids"): patch["bids"] = int(lot["number_of_bids"])
+            if lot.get("end_timestamp"): patch["sale_date"] = lot["end_timestamp"][:10]
+            tally["sold"] += 1
+        elif status.startswith("Completed"):
+            patch = {"flags": sorted(set(keep + ["unsold", f"finalized:{method}"]))}
+            if row.get("status") == "pending": patch["status"] = "rejected"
+            tally["unsold"] += 1
+        else:
+            tally["open"] += 1; continue          # extended / still running
+        _patch_goldin(url, headers, slug, patch)
+    print(f"  [finalize] sold: {tally['sold']}, closed unsold: {tally['unsold']}, "
+          f"still open: {tally['open']}, not found yet: {tally['miss']}, "
+          f"rejected after a week unfound: {tally['gave_up']}")
+
+def _patch_goldin(url, headers, slug, patch):
+    try:
+        requests.patch(
+            f"{url}/rest/v1/f1_sales?source=eq.goldin&source_item_id=eq.{slug}",
+            headers={**headers, "Content-Type": "application/json", "Prefer": "return=minimal"},
+            data=json.dumps(patch), timeout=20)
+    except Exception:
+        pass
 
 
 def run(dry: bool, ignore_robots: bool):
@@ -968,13 +998,12 @@ def selftest():
                         ("build_sale matches driver/RC/set", bool(l2))]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [goldin] {label}")
-    # watch-and-capture: final-price extraction from embedded item-page JSON
-    wp, wm = _extract_price_from_html('{"lot":{"status":"Sold","sold_price":79300,"current_price":74000}}')
-    w1 = (wp == 79300.0 and wm == "item:sold_price")   # prefers sold_price over current_price
-    wp2, _ = _extract_price_from_html("<html>no price embedded</html>")
-    w2 = (wp2 is None)
-    for label, cond in [("final-price prefers sold_price", w1),
-                        ("final-price None when absent", w2)]:
+    # watch-and-capture: the sold-search keyword keeps the card, drops the grade
+    k1 = _sold_keyword("2023 Topps Chrome F1 Autographs Red Refractor #CAC-CL Charles Leclerc Signed Card (#2/5) - PSA GEM MT 10 - Pop 2")
+    k2 = _sold_keyword("2021 Max Verstappen Used Pirelli Soft Compound Tire - 25 x 24 x 14")
+    for label, cond in [("sold keyword strips grading + punctuation",
+                         k1 == "2023 Topps Chrome F1 Autographs Red Refractor  CAC-CL Charles Leclerc Signed Card   2 5"),
+                        ("sold keyword keeps non-grade dashes", k2.startswith("2021 Max Verstappen Used Pirelli") and "25 x 24" in k2)]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [watch] {label}")
     print("-"*60)
