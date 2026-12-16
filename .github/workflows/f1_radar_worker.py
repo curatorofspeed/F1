@@ -746,12 +746,25 @@ ADAPTERS = [GoldinAdapter(), EbayBrowseAdapter(), FanaticsAdapter()]   # Fanatic
 # ----------------------------------------------------------------------------
 # SUPABASE WRITE
 # ----------------------------------------------------------------------------
+# Columns an upsert may overwrite on a row that already exists. `status` is left
+# out on purpose: merge-duplicates rewrites every column it is sent, so sending
+# status='pending' silently un-approved (and un-rejected) every sale the radar saw
+# again — about 160 approvals were lost that way on Dec 15, 2026, and likely many
+# more before. New rows still start 'pending' from the column default.
+UPSERT_SKIP = {"status"}
+
+def upsert_endpoint(url: str, keys) -> str:
+    cols = ",".join(k for k in keys if k not in UPSERT_SKIP)
+    return f"{url}/rest/v1/f1_sales?on_conflict=source,source_item_id&columns={cols}"
+
 def upsert(sales: list[Sale]):
     url = os.environ.get("SUPABASE_URL"); key = os.environ.get("SUPABASE_SERVICE_KEY")
     if not (url and key):
         print("  [supabase] SUPABASE_URL / SUPABASE_SERVICE_KEY not set — skipping write.")
         return
-    endpoint = f"{url}/rest/v1/f1_sales?on_conflict=source,source_item_id"
+    if not sales:
+        print("  [supabase] nothing to upsert"); return
+    endpoint = upsert_endpoint(url, asdict(sales[0]).keys())
     headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
                "Prefer": "resolution=merge-duplicates,return=minimal"}
     payload = [asdict(s) for s in sales]
@@ -998,6 +1011,12 @@ def selftest():
                         ("build_sale matches driver/RC/set", bool(l2))]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [goldin] {label}")
+    # upsert must never send status: re-seeing an approved lot would un-approve it
+    ep = upsert_endpoint("https://x", asdict(built[0]).keys())
+    for label, cond in [("upsert leaves status alone", "columns=" in ep and "status" not in ep.split("columns=")[1].split(",")),
+                        ("upsert still writes price + flags", all(c in ep.split("columns=")[1].split(",") for c in ("price_usd", "flags", "source_item_id")))]:
+        ok &= cond
+        print(f"{'PASS' if cond else 'FAIL'}  [upsert] {label}")
     # watch-and-capture: the sold-search keyword keeps the card, drops the grade
     k1 = _sold_keyword("2023 Topps Chrome F1 Autographs Red Refractor #CAC-CL Charles Leclerc Signed Card (#2/5) - PSA GEM MT 10 - Pop 2")
     k2 = _sold_keyword("2021 Max Verstappen Used Pirelli Soft Compound Tire - 25 x 24 x 14")
