@@ -155,7 +155,7 @@ DRIVER_PATS = [(d,
 FX_USD = {"USD": 1.0, "AUD": 0.65, "GBP": 1.27, "EUR": 1.10, "CAD": 0.73}
 
 # Lots / non-cards we never want on a single-card board
-LOT_PAT = re.compile(r"\b(lot of|lot:|complete set|\(\s*\d+\s*cards?\s*\)|\b\d+\s*card lot)\b", re.I)
+LOT_PAT = re.compile(r"\b(lot of|lot:|complete set|\(\s*\d+\s*cards?\s*\)|\b\d+\s*card lot|pair\s*\(\s*\d+\s*\))(?!\w)", re.I)
 NONCARD_PAT = re.compile(r"\b(ticket|program|magazine|poster|display case|toploader|one-?touch|supplies)\b", re.I)
 # sealed product: boxes, cases and packs are not a single card's sale
 SEALED_PAT = re.compile(
@@ -675,6 +675,9 @@ class FanaticsAdapter(Adapter):
     def _api_grade(self, rec):
         svc = (rec.get("gradingService") or "").strip()
         g = rec.get("grade")
+        title = rec.get("title") or ""
+        if svc and re.search(r"\b" + re.escape(svc) + r"\s+(AUTH|AUTHENTIC)\b", title, re.I):
+            return f"{svc} Auth"
         if svc and g not in (None, "", 0):
             gtxt = ("%g" % g) if isinstance(g, (int, float)) else str(g)   # 0.5 = CGC Authentic
             return f"{svc} {gtxt}"

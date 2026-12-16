@@ -835,7 +835,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         </section>
         <section class="sec" id="dShopSec" hidden><div class="card pad shopcta" id="dShop"></div></section>
         <section class="sec" id="dAuctSec" hidden aria-labelledby="h-dauct">
-          <div class="sec-h"><h2 id="h-dauct">Live auctions</h2><a class="more" href="#auctions">All live lots &rarr;</a></div>
+          <div class="sec-h"><h2 id="h-dauct">Live auctions</h2><a class="more" href="#auctions" id="dAuctAll">All live lots &rarr;</a></div>
           <div class="grid-cards" id="dAuctions"></div>
         </section>
         <section class="sec" aria-labelledby="h-dtop">
@@ -1424,7 +1424,7 @@ function auctionCard(a){
   return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
     '<a class="media" href="'+lotHref(a)+'" aria-label="'+esc(d.name+': '+String(a.title||'').trim()+' \u2014 live, current bid '+money(a.current_bid))+'">'+
     tileHtml(d,!!a.image_url)+imgHtml(a.image_url)+
-    (a.grade?'<span class="badge">'+esc(a.grade)+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
+    (gradeOf(a.title,a.grade)?'<span class="badge">'+esc(gradeOf(a.title,a.grade))+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
     '<div class="sale-b"><a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
     '<p class="sale-c" title="'+esc(a.title)+'">'+esc(a.title)+'</p>'+
     '<div class="sale-f"><span><span class="label" style="display:block">Current bid</span><span class="sale-p">'+money(a.current_bid)+'</span></span>'+
@@ -1692,7 +1692,7 @@ function renderGradeCalc(d){
     '</div>'+
     '<div id="gcOut" role="status" aria-live="polite"><div class="gc-strip">Enter a raw price and a PSA 10 target \u2014 profit, ROI and break-even appear here.</div></div>'+
     '<p class="gc-note">PSA tiers run about $25 / $75 / $150 plus shipping. Look up the PSA 10 comp for <em>your</em> card'+
-    (psa10?' \u2014 graded '+esc(d.name)+' sales on file run up to '+money(psa10.price):'')+
+    (psa10?' \u2014 PSA 10 '+esc(d.name)+' sales on file run up to '+money(psa10.price):'')+
     '. A 9 can be worth a fraction of a 10 \u2014 this is a planning tool, not advice.</p>'+
     '<div class="gc-cta">'+
       '<a class="btn ghost" href="https://www.psacard.com/startsubmission" target="_blank" rel="noopener sponsored">Grade with PSA &nearr;</a>'+
@@ -1862,11 +1862,12 @@ function renderDriverBoard(d){
   $('#dLinks').innerHTML=links.join('');
 
   const bidTotal=auctions.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
-  const tiles=[['Top recorded sale',top[0]?money(top[0].price):'—',top[0]?esc([top[0].grade,fmtDate(top[0].date)].filter(Boolean).join(' · ')):'no sales on file'],
-               ['Sales on file',String(sales.length),'verified across all sources'],
-               ['Live lots',String(auctions.length),auctions.length?money(bidTotal)+' in current bids':'nothing on the block'],
+  const wait=DATA.live==='loading';
+  const tiles=[['Top recorded sale',top[0]?money(top[0].price):'—',top[0]?esc([top[0].grade,fmtDate(top[0].date)].filter(Boolean).join(' · ')):wait?'loading\u2026':'no sales on file'],
+               ['Sales on file',wait&&!sales.length?'—':String(sales.length),wait?'loading the full archive\u2026':'verified across all sources'],
+               ['Live lots',wait?'—':String(auctions.length),wait?'loading\u2026':auctions.length?money(bidTotal)+' in current bids':'nothing on the block'],
                MARKET_ON?['In the Index Shop',String(stock.length),stock.length?'from '+money(Math.min.apply(null,stock.map(r=>Number(r.price_usd)||0))):'']
-                        :['Latest sale',latest?money(latest.price):'—',latest?esc([latest.grade,fmtDate(latest.date)].filter(Boolean).join(' · ')):'no dated sales']];
+                        :['Latest sale',latest?money(latest.price):'—',latest?esc([latest.grade,fmtDate(latest.date)].filter(Boolean).join(' · ')):wait?'loading\u2026':'no dated sales']];
   $('#dTiles').innerHTML=tiles.map(x=>'<div class="card kpi"><div class="label">'+x[0]+'</div><div class="kpi-v">'+x[1]+'</div><div class="kpi-s">'+x[2]+'</div></div>').join('');
 
   renderSalesChart(d);
@@ -1877,9 +1878,10 @@ function renderDriverBoard(d){
 
   $('#dAuctSec').hidden=!auctions.length;
   $('#dAuctions').innerHTML=auctions.slice(0,8).map(auctionCard).join('');
+  const aa=$('#dAuctAll');aa.dataset.auctGo=d.id;aa.innerHTML=(auctions.length>8?'All '+auctions.length+' '+esc(lastName(d.name))+' lots':'All live lots')+' &rarr;';
 
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
-  $('#dTop10').innerHTML=top.length?top.map(saleCard).join(''):'<div class="card empty" style="grid-column:1/-1">No verified sales on file for '+esc(d.name)+' yet.</div>';
+  $('#dTop10').innerHTML=top.length?top.map(saleCard).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
   renderGradeCalc(d);
   const mine=DATA.gear.filter(g=>g.url&&g.driver_id===d.id);
@@ -1974,6 +1976,11 @@ function wireControls(){
   $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;renderAuctions();});
   onChip($('#drvTier'),v=>{DV.tier=v;renderDrivers();});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('[data-auct-go]');
+    if(a&&byId[a.dataset.auctGo]){AV.driver=a.dataset.auctGo;renderAuctions();return;}
+    if(e.target.closest('a[href="#auctions"]')&&AV.driver!=='all'){AV.driver='all';renderAuctions();}   /* plain links show every lot */
+  });
   $('#drvQ').addEventListener('input',e=>{DV.q=e.target.value.trim();renderDrivers();});
   onChip($('#clTier'),v=>{CV.tier=v;renderChecklists();});
 }
