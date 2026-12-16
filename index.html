@@ -256,6 +256,44 @@ html[data-theme="tron"] .chart .dot{fill:var(--tc,var(--muted))}
 .team-pill{display:inline-flex;align-items:center;gap:7px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 .team-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--tc,var(--muted))}
 .rows{display:grid;gap:8px}
+/* ---------- on the block: the ending-soon hero ---------- */
+.blk{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.25fr) minmax(250px,1fr);gap:24px;padding:20px;align-items:stretch;overflow:hidden;position:relative}
+.blk::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 12% 40%,color-mix(in srgb,var(--tc,var(--down)) 14%,transparent),transparent 70%)}
+.blk>*{position:relative}
+.blk-art{border-radius:12px;border:1px solid var(--line);aspect-ratio:4/5;align-self:start}
+.blk-info{display:flex;flex-direction:column;gap:10px;min-width:0;padding:4px 0}
+.blk-when{display:flex;align-items:center;gap:10px;margin:0;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.blk-name{font:800 30px/.98 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 0;text-wrap:balance}
+.blk-name a{text-decoration:none}
+.blk-name a:hover{color:var(--gold)}
+.blk-bid{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px}
+.blk-p{font:700 40px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.blk-n{font:600 12px var(--mono);color:var(--muted)}
+.blk-comp{border-top:1px solid var(--line);padding-top:12px;margin-top:2px;display:grid;gap:8px;font-size:13px}
+.blk-comp p{margin:0}
+.blk-comp b{font-family:var(--mono)}
+.meter{height:8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--gold)}
+.blk-info .btn-row{margin-top:auto;padding-top:6px}
+.blk-rail{border-left:1px solid var(--line);padding-left:20px;min-width:0;display:flex;flex-direction:column}
+.blk-rail ol{list-style:none;margin:8px 0 0;padding:0;display:grid}
+.blk-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);text-decoration:none;border-radius:8px}
+.blk-rail li:first-child .blk-row{border-top:0}
+.blk-row:hover{background:var(--panel2)}
+.blk-row:hover b{color:var(--gold)}
+.blk-th{position:relative;display:block;width:42px;height:52px;border-radius:6px;overflow:hidden;background:var(--panel2);border-left:3px solid var(--tc,var(--line))}
+.blk-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px}
+.blk-th .tile{font-size:12px}
+.blk-rw{min-width:0;display:grid}
+.blk-rw b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk-rw span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk-rb{text-align:right;display:grid;gap:2px}
+.blk-rb b{font:700 13px var(--mono);font-variant-numeric:tabular-nums}
+.blk-rb span{font:600 10px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.blk-rb .today{color:var(--down)}
+@media (max-width:1120px){.blk{grid-template-columns:minmax(190px,.8fr) minmax(0,1.3fr)}.blk-rail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.blk-rail ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.blk-rail li:nth-child(2) .blk-row{border-top:0}}
+@media (max-width:700px){#ovaSub{display:none}.blk{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}.blk-art{aspect-ratio:auto;height:clamp(190px,30vh,260px)}.blk-name{font-size:24px}.blk-rail ol{grid-template-columns:minmax(0,1fr)}.blk-rail li:nth-child(2) .blk-row{border-top:1px solid var(--line)}.blk-p{font-size:34px}}
+
 /* ---------- sale detail ---------- */
 .sd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
 .sd-media{position:sticky;top:84px;overflow:hidden}
@@ -598,6 +636,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
 
         <div class="rec-strip" id="recStrip" hidden></div>
 
+        <!-- ===== ON THE BLOCK: the lot closing soonest, the next five, and what this card last sold for ===== -->
+        <section class="sec" id="ovAuctionsSec" aria-labelledby="h-ova" hidden>
+          <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><a class="more" href="#auctions">All live auctions &rarr;</a></div>
+          <div class="card blk" id="ovAuctions"></div>
+        </section>
+
         <section class="card pad sets-cta" aria-labelledby="h-new26">
           <div>
             <p class="eyebrow" style="margin:0">New release · October 15, 2026</p>
@@ -615,10 +659,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           </section>
         </div>
 
-        <section class="sec" id="ovAuctionsSec" aria-labelledby="h-ova" hidden>
-          <div class="sec-h"><h2 id="h-ova">Ending soon on Goldin</h2><a class="more" href="#auctions">All live auctions &rarr;</a></div>
-          <div class="grid-cards" id="ovAuctions"></div>
-        </section>
 
         <section class="sec" aria-labelledby="h-land">
           <div class="sec-h"><h2 id="h-land">Landmark sales</h2><a class="more" href="#sales">Sales archive &rarr;</a></div>
@@ -1334,10 +1374,47 @@ function auctionCard(a){
     '<div class="sale-f"><span><span class="label" style="display:block">Current bid</span><span class="sale-p">'+money(a.current_bid)+'</span></span>'+
     '<span class="sale-m">'+(Number(a.bids)||0)+' bid'+(Number(a.bids)===1?'':'s')+'<br><span class="ends">'+esc(endsText(a.ends_on))+'</span></span></div></div></article>';
 }
+/* the most recent approved sale of the same card as a live lot, if the Index has one */
+function lotLastSale(a){
+  const d=byId[a.driver_id], key=d&&compKey(d,a.title);
+  if(!key)return null;
+  return allDriverSales(d).filter(x=>compKey(x.d,x.card)===key).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date)))[0]||null;
+}
+const endsShort=iso=>{const n=daysUntil(iso);return n<=0?'Ends today':n===1?'Ends tomorrow':'Ends '+fmtDate(iso).replace(/,\s*\d{4}$/,'');};
+/* On the block: feature the biggest bid among the lots closing soonest, then the next five */
 function renderOvAuctions(){
-  const list=DATA.auctions.slice().sort((a,b)=>String(a.ends_on).localeCompare(String(b.ends_on))||b.current_bid-a.current_bid).slice(0,4);
-  $('#ovAuctionsSec').hidden=!list.length;
-  $('#ovAuctions').innerHTML=list.map(auctionCard).join('');
+  const all=DATA.auctions.slice().sort((a,b)=>String(a.ends_on).localeCompare(String(b.ends_on))||b.current_bid-a.current_bid);
+  $('#ovAuctionsSec').hidden=!all.length;
+  if(!all.length)return;
+  const horizon=Math.max(1,daysUntil(all[0].ends_on));
+  const f=all.filter(a=>daysUntil(a.ends_on)<=horizon).sort((a,b)=>b.current_bid-a.current_bid)[0];
+  const rail=all.filter(a=>a!==f).slice(0,5);
+  const d=byId[f.driver_id], c=cardSpec({card:f.title}), grade=gradeOf(f.title,f.grade), href=f.url?wrapEbay(f.url):'';
+  const n=daysUntil(f.ends_on), bids=Number(f.bids)||0, last=lotLastSale(f);
+  const pct=last&&last.price>0?Math.round((Number(f.current_bid)||0)/last.price*100):null;
+  $('#ovaSub').textContent=DATA.auctions.length+' live lots \u00b7 '+moneyShort(DATA.auctions.reduce((t,a)=>t+(Number(a.current_bid)||0),0))+' in current bids';
+  const box=$('#ovAuctions');
+  box.style.setProperty('--tc',tc(d.color));box.style.setProperty('--tct',tct(d.color));
+  box.innerHTML=
+    '<a class="media blk-art" href="'+lotHref(f)+'" aria-label="'+esc(d.name+': '+String(f.title||'').trim()+' \u2014 live, current bid '+money(f.current_bid))+'">'+
+      tileHtml(d,!!f.image_url)+imgHtml(f.image_url)+(grade?'<span class="badge">'+esc(grade)+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
+    '<div class="blk-info">'+
+      '<p class="blk-when">'+(n<=1?'<span class="ld-live">'+esc(endsShort(f.ends_on))+'</span>':esc(endsShort(f.ends_on)))+'<span>'+esc(fmtDate(f.ends_on))+'</span></p>'+
+      '<a class="team-pill" href="'+boardHref(d.id)+'" style="align-self:flex-start"><span class="dot"></span>'+esc(d.name)+' \u00b7 '+esc(d.team)+'</a>'+
+      '<h3 class="blk-name"><a href="'+lotHref(f)+'">'+esc(headline(d,c.head))+'</a></h3>'+
+      '<div class="blk-bid"><span class="label" style="width:100%">Current bid</span><span class="blk-p">'+money(f.current_bid)+'</span><span class="blk-n">'+bids+' bid'+(bids===1?'':'s')+'</span></div>'+
+      (last?'<div class="blk-comp"><p>Last copy sold for <b>'+money(last.price)+'</b>'+([last.grade,fmtDate(last.date)].filter(Boolean).length?' <span style="color:var(--muted)">('+esc([last.grade,fmtDate(last.date)].filter(Boolean).join(' \u00b7 '))+')</span>':'')+'</p>'+
+        (pct!=null?'<div class="meter" role="img" aria-label="Current bid is '+pct+'% of the last sale"><i style="width:'+Math.min(100,Math.max(2,pct))+'%"></i></div><p class="label" style="margin:0">'+(pct<100?'Bid at '+pct+'% of the last sale':pct===100?'Bid matches the last sale':(pct-100)+'% above the last sale')+'</p>':'')+'</div>':'')+
+      '<div class="btn-row"><a class="btn" href="'+lotHref(f)+'">View lot &rarr;</a>'+
+        (href?'<a class="btn ghost" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on Goldin &nearr;</a>':'')+'</div>'+
+    '</div>'+
+    (rail.length?'<div class="blk-rail"><p class="label" style="margin:0">Closing next</p><ol>'+rail.map(a=>{
+      const rd=byId[a.driver_id], rn=daysUntil(a.ends_on);
+      return '<li><a class="blk-row" href="'+lotHref(a)+'" style="--tc:'+tc(rd.color)+';--tct:'+tct(rd.color)+'">'+
+        '<span class="blk-th">'+tileHtml(rd,!!a.image_url)+imgHtml(a.image_url)+'</span>'+
+        '<span class="blk-rw"><b>'+esc(lastName(rd.name))+'</b><span>'+esc(headline(rd,cardSpec({card:a.title}).head))+'</span></span>'+
+        '<span class="blk-rb"><b>'+money(a.current_bid)+'</b><span'+(rn<=0?' class="today"':'')+'>'+esc(endsShort(a.ends_on))+'</span></span></a></li>';
+    }).join('')+'</ol></div>':'');
 }
 function renderLandmarks(){
   $('#landmarks').innerHTML=DATA.sales.filter(s=>s.img).slice(0,8).map(saleCard).join('');
