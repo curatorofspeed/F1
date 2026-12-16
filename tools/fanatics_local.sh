@@ -24,5 +24,5 @@ else
 fi || { echo "could not update the radar checkout — skipping this pass"; exit 0; }
 
 export SUPABASE_URL="https://xvpvvzvmozusfvyebvyq.supabase.co" SUPABASE_SERVICE_KEY="$KEY"
-"$PY" "$RADAR/.github/workflows/f1_radar_worker.py" --only fanatics 2>&1 | grep -vE '\[fanatics\] [a-z]+: 0 sales$'
+"$PY" "$RADAR/.github/workflows/f1_radar_worker.py" --only fanatics 2>&1 | grep --line-buffered -vE '\[fanatics\] [a-z]+: 0 sales$'
 echo "=== done $(date '+%H:%M:%S')"

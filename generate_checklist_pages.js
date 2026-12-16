@@ -60,7 +60,7 @@ const SAPP25=[P("Base Sapphire"),P("Aqua",99),P("Gold",50),P("Orange",25),P("B&W
 /* ---------------- drivers ---------------- */
 const DRIVERS=[
 {
-  slug:"kimi-antonelli-card-checklist", first:"Kimi", last:"Antonelli", full:"Andrea Kimi Antonelli",
+  slug:"kimi-antonelli-card-checklist", first:"Kimi", last:"Antonelli", full:"Kimi Antonelli",
   number:12, team:"Mercedes-AMG Petronas", accent:"#00D2BE", accentD:"#0a8a7c",
   key:"antonelli-index-v1",
   pulse:"RECORD · $201,910 — Dynasty Racing Glove Jumbo Patch Auto 1/1 · 7th most expensive F1 card ever (Goldin, Apr 2026)",

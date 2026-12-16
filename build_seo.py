@@ -15,7 +15,7 @@ DISCORD = "https://discord.gg/DX2mrhtqY8"
 
 # id: name, team, num, color, blurb, record(card,price,date,src) or None, sales[...]
 DRIVERS = {
- "antonelli": dict(name="Andrea Kimi Antonelli", team="Mercedes", num="12", color="#00D2BE",
+ "antonelli": dict(name="Kimi Antonelli", team="Mercedes", num="12", color="#00D2BE",
    blurb="Mercedes' teenage phenomenon and the most valuable rookie name in modern Formula 1. Antonelli's 2024-2025 Topps Chrome and Dynasty rookie cards command the highest prices of any current young driver, headlined by a six-figure race-worn glove patch auto.",
    record=("2025 Topps Dynasty F1 Race-Worn Glove Patch Auto RC 1/1","$201,910","Apr 2026","Goldin"),
    sales=[("2025 Topps Dynasty F1 Race-Worn Glove Patch Auto RC 1/1","$201,910","Apr 2026","Goldin"),

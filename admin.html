@@ -404,10 +404,22 @@ $('loadBtn').onclick=async()=>{
   }catch(e){ say(e.message,true); }
 };
 
+/* Posts use the name a driver races under ("Kimi Antonelli", not the "Andrea Kimi
+   Antonelli" some listings carry). The studio gets its own copy; moderation keeps raw titles. */
+const SOC_NAME_FIX=[[/\bAndrea\s+Kimi\s+Antonelli\b/gi,'Kimi Antonelli']];
+function socFixTitles(o){
+  if(Array.isArray(o)) o.forEach(socFixTitles);
+  else if(o&&typeof o==='object') for(const k in o){
+    const v=o[k];
+    if(k==='title'&&typeof v==='string') o[k]=SOC_NAME_FIX.reduce((s,[re,to])=>s.replace(re,to),v);
+    else if(v&&typeof v==='object') socFixTitles(v);
+  }
+  return o;
+}
 function render(d){
   $('dash').style.display='block';
   $('genAt').textContent='snapshot '+new Date(d.generated_at).toLocaleString();
-  SOC.data=d; socWire();
+  SOC.data=socFixTitles(JSON.parse(JSON.stringify(d))); socWire();
   const soc=$('social');
   if(soc && !soc.dataset.wired){ soc.dataset.wired='1'; soc.addEventListener('toggle',()=>{ if(soc.open) socRender(); }); }
   socRender();
@@ -1450,7 +1462,7 @@ function socLoadSales(){
       const rows=await r.json(); out=out.concat(rows);
       if(rows.length<1000) break;
     }
-    return out;
+    return socFixTitles(out);
   })().catch(()=>{ socSalesP=null; return []; });
   return socSalesP;
 }
