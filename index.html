@@ -256,6 +256,29 @@ html[data-theme="tron"] .chart .dot{fill:var(--tc,var(--muted))}
 .team-pill{display:inline-flex;align-items:center;gap:7px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 .team-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--tc,var(--muted))}
 .rows{display:grid;gap:8px}
+/* ---------- sale detail ---------- */
+.sd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.sd-media{position:sticky;top:84px;overflow:hidden}
+.sd-media .media{border-bottom:0}
+.sd-media .media img{padding:22px}
+.sd-info{min-width:0}
+.sd-info h1{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:14px 0 12px;text-wrap:balance}
+.sd-spec{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sd-spec li{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
+.sd-spec li.hl{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.sd-price{display:grid;gap:6px;padding:18px 20px;margin-bottom:14px}
+.sd-p{font:700 clamp(34px,5vw,48px)/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sd-when{color:var(--muted);font-size:13px}
+.sd-ctx{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:6px;font-size:14px}
+.sd-ctx li{display:flex;gap:10px;align-items:baseline}
+.sd-ctx li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--tc,var(--gold));transform:translateY(-2px)}
+.sd-title{font-size:12px;line-height:1.5;color:var(--muted);margin:16px 0 0;overflow-wrap:anywhere}
+.sd-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.sd-empty{padding:28px;text-align:center}
+@media (max-width:900px){.sd{grid-template-columns:minmax(0,1fr);gap:18px}.sd-media{position:static;width:100%}.sd-media .media{aspect-ratio:auto;height:clamp(240px,42vh,420px)}.sd-media .media img{padding:14px}}
+a.srow,a.rec-chip{text-decoration:none;color:inherit}
+a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
+::view-transition-group(sale-art){animation-duration:360ms;animation-timing-function:var(--ease)}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 15px}
 .srow .t{font-size:13px;line-height:1.4}
 .srow .m{font-size:11px;color:var(--muted);margin-top:3px}
@@ -445,13 +468,13 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 }
 /* ---------- refractor foil: pointer-tracked tilt + a chrome sheen, fine pointers only ---------- */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  a.media{perspective:700px}
-  a.media img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--dur-1) var(--ease)}
-  a.media:hover img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.04)}
-  a.media::after{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:0;z-index:1;
+  a.media,#sdArt{perspective:700px}
+  a.media img,#sdArt img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--dur-1) var(--ease)}
+  a.media:hover img,#sdArt:hover img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.04)}
+  a.media::after,#sdArt::after{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:0;z-index:1;
     background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 46%,rgba(140,225,255,.26) 50%,rgba(255,150,225,.22) 54%,transparent 62%);
     transform:translate(var(--sx,0%),var(--sy,0%));transition:opacity var(--dur-2) var(--ease)}
-  a.media:hover::after{opacity:1}
+  a.media:hover::after,#sdArt:hover::after{opacity:1}
 }
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stretch:focus-visible{outline:none}
@@ -649,6 +672,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <p class="count" id="salesCount" aria-live="polite">Loading sales…</p>
         <div class="grid-cards" id="salesGrid"></div>
         <div class="center"><button type="button" class="btn ghost more-btn" id="salesMore" hidden>Show more sales</button></div>
+      </section>
+
+      <!-- ===== SALE DETAIL (#sale/<id>) ===== -->
+      <section data-view="sale" aria-labelledby="h-sale" hidden>
+        <a class="back" id="sdBack" href="#sales">&larr; Sales archive</a>
+        <div id="sdBody"></div>
       </section>
 
       <!-- ===== LIVE AUCTIONS ===== -->
@@ -919,7 +948,7 @@ function buildSales(){
     const k=d.id+'|'+(e.card||'')+'|'+e.price;
     if(seen.has(k))return;
     seen.add(k);
-    out.push({d,card:e.card||'',grade:e.grade||'',price:e.price,date:e.date||'',source:normSource(e.source),url:e.url||'',img:e.img||''});
+    out.push({d,card:e.card||'',grade:gradeOf(e.card,e.grade),price:e.price,date:e.date||'',source:normSource(e.source),url:e.url||'',img:e.img||''});
   };
   drivers.forEach(d=>(d.top10||[]).forEach(e=>add(d,e)));
   (D.feed||[]).forEach(f=>add(byId[f.driver],f));
@@ -996,11 +1025,125 @@ function renderHolders(){
     '<span class="abbr">'+esc(d.abbr)+'</span><span class="who"><b>'+esc(d.name)+'</b><span>'+esc(d.team)+'</span></span>'+
     '<span class="price">'+money(DATA.topByDriver[d.id].price)+'</span></a></li>').join('');
 }
+/* ---------- every sale gets a page on the Index (#sale/<id>) ----------
+   Ids are derived, not stored: the source URL when there is one (stable across
+   price fixes), else driver|card|price|date. Same data in -> same link out. */
+function hash36(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(36);}
+function saleId(s){return s.id||(s.id=s.d.id+'-'+hash36(s.url||(s.card+'|'+s.price+'|'+s.date)));}
+const saleHref=s=>'#sale/'+saleId(s);
+/* Radar rows sometimes carry grade "Raw" while the listing title says "PSA NM-MT 8" --
+   trust the title when the stored grade has nothing better to say */
+const GRADE_RE=/\b(PSA|BGS|SGC|CGC|TAG|HGA|CSG)\b[^0-9]{0,14}?(\d{1,2}(?:\.5)?)\b/i;
+function gradeOf(card,grade){
+  const g=String(grade||'').trim();
+  if(g&&!/^raw$/i.test(g))return g;
+  const m=String(card||'').match(GRADE_RE);
+  return m?m[1].toUpperCase()+' '+m[2]:g;
+}
+const SET_PAGES=new Set(['2020-topps-chrome-f1','2020-topps-chrome-sapphire-f1','2021-topps-chrome-f1','2021-topps-chrome-sapphire-f1','2021-topps-dynasty-f1','2022-topps-chrome-f1','2022-topps-chrome-sapphire-f1','2022-topps-dynasty-f1','2023-topps-chrome-f1','2023-topps-chrome-sapphire-f1','2023-topps-dynasty-f1','2024-topps-chrome-f1','2024-topps-chrome-sapphire-f1','2024-topps-dynasty-f1','2025-topps-chrome-f1','2025-topps-chrome-logofractor-f1','2025-topps-chrome-sapphire-f1','2025-topps-dynasty-f1','2025-topps-lights-out-f1','2026-topps-chrome-f1','2026-topps-chrome-sapphire-f1']);
+/* Only what the listing title actually says -- nothing inferred beyond it. */
+function cardSpec(s){
+  const t=String(s.card||'').replace(/\s+/g,' ').trim();
+  const head=t.split(/\s+-\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|Topps Encased|Pop\b))/i)[0].trim();
+  const year=(t.match(/^(?:19|20)\d{2}\b/)||[''])[0];
+  const num=(head.match(/#([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\/\d])/)||['',''])[1];
+  const ser=head.match(/\(#?(\d{1,4})\s*\/\s*(\d{1,4})\)/)||head.match(/(?:^|\s)#?(\d{1,4})\/(\d{1,4})(?=\s|$|\))/);
+  const run=ser?+ser[2]:0;
+  const hashAt=head.indexOf('#');
+  const line=(hashAt>0?head.slice(year.length,hashAt):head.slice(year.length)).trim();
+  let set='';
+  if(year){
+    const k=/sapphire/i.test(t)?'topps-chrome-sapphire-f1':/logofractor/i.test(t)?'topps-chrome-logofractor-f1':/dynasty/i.test(t)?'topps-dynasty-f1':/lights\s*out/i.test(t)?'topps-lights-out-f1':/topps chrome/i.test(t)?'topps-chrome-f1':'';
+    if(k&&SET_PAGES.has(year+'-'+k))set=year+'-'+k;
+  }
+  return {head:head||t,year,num,serial:ser?ser[1]+'/'+ser[2]:'',run,line,set,
+    rookie:/\brookie\b|\bRC\b/i.test(t),auto:/autograph|\bsigned\b|\bauto\b/i.test(t),patch:/patch|race-used|relic|swatch/i.test(t)};
+}
+/* "the same card": driver + year + product/parallel line + card number + print run.
+   Different copies of a /5 share it; a 1/1 Padparadscha and a /5 Red never do. */
+function compKey(d,card){
+  const c=cardSpec({card});
+  if(!d||!c.num||!c.year)return '';
+  return [d.id,c.year,c.line.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),c.num.toLowerCase(),c.run].join('|');
+}
+function headline(d,head){
+  const esc_=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=String(d.name||'').trim().split(/\s+/).filter(Boolean).map(esc_);
+  if(!parts.length)return head;
+  const last=parts.pop();
+  const re=new RegExp('\\s*'+(parts.length?'(?:(?:'+parts.join('|')+')\\s+)*':'')+last+'\\b','ig');
+  const h=head.replace(re,'').replace(/\s*\(#?\d{1,4}\s*\/\s*\d{1,4}\)\s*$/,'').replace(/\s{2,}/g,' ').trim();
+  return h.length>=8?h:head;
+}
+let currentSale=null,saleFrom='#sales',pendingArt=null;
+const scrollMem={},routeKey=(v,drv,sid)=>v==='driver'?drv:v==='sale'?'sale/'+sid:v;
+function findSale(id){return DATA.sales.find(s=>saleId(s)===id);}
+function renderSaleDetail(id){
+  const box=$('#sdBody');
+  const s=findSale(id);
+  $('#crumb').textContent='Sale';
+  if(!s){
+    const loading=DATA.live==='loading';
+    box.innerHTML='<div class="card sd-empty"'+(loading?' aria-busy="true"':'')+'>'+
+      '<h1 id="h-sale" tabindex="-1">'+(loading?'Loading this sale\u2026':'This sale isn\u2019t on file')+'</h1>'+
+      (loading?'':'<p class="lede" style="margin:10px auto 18px">It may have been corrected or removed from the archive since the link was shared.</p><a class="btn" href="#sales">Browse the sales archive</a>')+'</div>';
+    document.title=(loading?'Loading sale':'Sale not found')+' \u00b7 F1 Card Index';
+    return;
+  }
+  const d=s.d, c=cardSpec(s), href=s.url?wrapEbay(s.url):'';
+  const mine=driverSales(d), rank=mine.indexOf(s)+1;
+  const all=DATA.sales.length, above=DATA.sales.filter(x=>x.price>s.price).length, pct=Math.max(1,Math.ceil((above+1)/all*100));
+  const key=compKey(d,s.card);
+  const comps=key?DATA.sales.filter(x=>x!==s&&compKey(x.d,x.card)===key).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))):[];
+  const liveSame=key?DATA.auctions.filter(a=>compKey(byId[a.driver_id],a.title)===key):[];
+  const liveDrv=DATA.auctions.filter(a=>a.driver_id===d.id&&!liveSame.includes(a)).sort((a,b)=>String(a.ends_on).localeCompare(String(b.ends_on)));
+  const more=mine.filter(x=>x!==s&&!comps.includes(x)).slice(0,8);
+  const cl=D.checklistPages[d.id];
+  const ln=lastName(d.name);
+  const src=s.source||'the source';
+
+  const spec=[c.year,c.num?'#'+c.num:'',c.run===1?'1/1':c.serial?c.serial:'',s.grade].filter(Boolean).map(x=>'<li>'+esc(x)+'</li>')
+    .concat([c.rookie?'<li class="hl">Rookie</li>':'',c.auto?'<li class="hl">Autograph</li>':'',c.patch?'<li class="hl">Patch</li>':'',c.run===1?'<li class="hl">One of one</li>':'']).join('');
+  const ctx=[];
+  if(mine.length>1)ctx.push(rank===1?'The biggest of '+mine.length+' '+esc(ln)+' sales on file':'#'+rank+' of '+mine.length+' '+esc(ln)+' sales on file');
+  if(all>20&&pct<=25)ctx.push('Top '+pct+'% of all '+all.toLocaleString('en-US')+' sales on the Index');
+  if(comps.length){const hi=comps.reduce((a,x)=>x.price>a.price?x:a,comps[0]);
+    ctx.push(comps.length+' other cop'+(comps.length===1?'y':'ies')+' of this card on file'+(hi.price!==s.price?' \u2014 '+(hi.price>s.price?'top':'next best')+' '+money(hi.price)+(hi.grade?' ('+esc(hi.grade)+')':''):''));}
+  if(liveSame.length)ctx.push('Another copy is live right now \u2014 '+money(liveSame[0].current_bid)+' current bid');
+
+  box.innerHTML='<div class="sd" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+    '<div class="card sd-media"><div class="media" id="sdArt">'+tileHtml(d,!!s.img)+
+      (s.img?'<img src="'+esc(s.img)+'" alt="'+esc(d.name+' \u2014 '+c.head)+'" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'')+
+      (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</div></div>'+
+    '<div class="sd-info">'+
+      '<a class="team-pill" href="'+boardHref(d.id)+'"><span class="dot"></span>'+esc(d.name)+' \u00b7 '+esc(d.team)+'</a>'+
+      '<h1 id="h-sale" tabindex="-1">'+esc(headline(d,c.head))+'</h1>'+
+      (spec?'<ul class="sd-spec" aria-label="Card details">'+spec+'</ul>':'')+
+      '<div class="card sd-price"><span class="label">Sold for</span><span class="sd-p">'+money(s.price)+'</span>'+
+        '<span class="sd-when">'+esc([fmtDate(s.date),s.source].filter(Boolean).join(' \u00b7 '))+'</span></div>'+
+      (ctx.length?'<ul class="sd-ctx">'+ctx.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
+      '<div class="btn-row">'+
+        (href?'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">View the original sale on '+esc(src)+' &nearr;</a>':'')+
+        '<a class="btn ghost" href="'+boardHref(d.id)+'">'+esc(ln)+' board &rarr;</a>'+
+        (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
+      '</div>'+
+      (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.card)+'</p>':'')+
+      '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
+    '</div></div>'+
+    (comps.length?'<section class="sec" aria-labelledby="h-sdcomp"><div class="sec-h"><h2 id="h-sdcomp">Same card, other copies</h2><span class="label">'+comps.length+' on file</span></div>'+
+      '<div class="grid-cards">'+comps.slice(0,8).map(saleCard).join('')+'</div></section>':'')+
+    (liveSame.length||liveDrv.length?'<section class="sec" aria-labelledby="h-sdlive"><div class="sec-h"><h2 id="h-sdlive">'+(liveSame.length?'This card is live now':'Live '+esc(ln)+' auctions')+'</h2><a class="more" href="#auctions">All live lots &rarr;</a></div>'+
+      '<div class="grid-cards">'+liveSame.concat(liveDrv).slice(0,4).map(auctionCard).join('')+'</div></section>':'')+
+    (more.length?'<section class="sec" aria-labelledby="h-sdmore"><div class="sec-h"><h2 id="h-sdmore">More '+esc(ln)+' cards</h2><a class="more" href="'+boardHref(d.id)+'">Full '+esc(ln)+' board &rarr;</a></div>'+
+      '<div class="grid-cards">'+more.map(saleCard).join('')+'</div></section>':'');
+  document.title=d.name+' \u2014 '+c.head+' \u00b7 '+money(s.price)+' | F1 Card Index';
+  refade(box);
+}
 function saleCard(s){
-  const d=s.d,href=s.url?wrapEbay(s.url):'';
-  const open=href?'<a class="media" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'" aria-label="View source listing: '+esc(s.card)+'">':'<div class="media">';
+  const d=s.d;
+  const open='<a class="media" href="'+saleHref(s)+'" aria-label="'+esc(d.name+': '+s.card+' \u2014 sold for '+money(s.price))+'">';
   return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
-    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+(href?'</a>':'</div>')+
+    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</a>'+
     '<div class="sale-b"><a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
     '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>'+
     '<div class="sale-f"><span class="sale-p">'+money(s.price)+'</span><span class="sale-m">'+esc(s.source)+(s.source&&s.date?'<br>':'')+esc(fmtDate(s.date))+'</span></div></div></article>';
@@ -1092,9 +1235,13 @@ function renderRecords(){
   $('#recStrip').innerHTML='<span class="label rec-lab">Recently logged</span>'+rows.map(r=>{
     const d=byId[r.driver_id], top=DATA.topByDriver[d.id];
     const isBest=top&&Math.round(r.price_usd)>=Math.round(top.price);
-    return '<span class="rec-chip"><b>'+esc(lastName(d.name))+'</b> '+money(r.price_usd)+
+    /* records carry no source link: match the archive on driver + price, same date first */
+    const cand=DATA.sales.filter(s=>s.d.id===r.driver_id&&s.price===Math.round(r.price_usd));
+    const hit=cand.find(s=>dateKey(s.date)===String(r.sale_date||'').slice(0,10))||cand[0];
+    const tag=hit?'a':'span';
+    return '<'+tag+' class="rec-chip"'+(hit?' href="'+saleHref(hit)+'"':'')+'><b>'+esc(lastName(d.name))+'</b> '+money(r.price_usd)+
       '<span class="dt">'+esc(fmtDate(r.sale_date))+'</span>'+
-      (isBest?'<span class="tag-rec">Best on file</span>':'')+'</span>';
+      (isBest?'<span class="tag-rec">Best on file</span>':'')+'</'+tag+'>';
   }).join('');
 }
 function renderCalendar(){
@@ -1317,9 +1464,9 @@ function renderDriverBoard(d){
   $('#dGear').innerHTML=dg.map(g=>gearCard(g)).join('');
 
   $('#dRecentSec').hidden=!recent.length;
-  $('#dRecent').innerHTML=recent.map(s=>'<article class="card srow">'+
+  $('#dRecent').innerHTML=recent.map(s=>'<a class="card srow" href="'+saleHref(s)+'">'+
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
-    '<div class="p">'+money(s.price)+'</div></article>').join('');
+    '<div class="p">'+money(s.price)+'</div></a>').join('');
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
 }
 
@@ -1478,49 +1625,77 @@ const VIEWS={overview:'Market overview',sales:'Sales archive',auctions:'Live auc
 let current=null,currentDriver=null,pendingMorph=null;
 function resolveRoute(){
   const h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase();
+  if(h.startsWith('sale/')&&h.length>5)return {v:'sale',drv:null,sid:h.slice(5)};
   const drv=byId[h]?h:null;
-  return {drv,v:drv?'driver':(VIEWS[h]?h:(current||'overview'))};
+  return {drv,sid:null,v:drv?'driver':(VIEWS[h]?h:(current||'overview'))};
 }
 function route(){
-  const {v,drv}=resolveRoute();
-  if(v===current&&drv===currentDriver)return;
+  const {v,drv,sid}=resolveRoute();
+  if(v===current&&drv===currentDriver&&sid===currentSale)return;
   const first=current===null;
   const canVT=!first&&typeof document.startViewTransition==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!canVT){applyRoute(v,drv,first);return;}
+  if(!canVT){pendingArt=null;applyRoute(v,drv,first,sid);return;}
   document.documentElement.classList.add('vt');
   const morph=drv&&pendingMorph&&pendingMorph.isConnected?pendingMorph:null;
   pendingMorph=null;
   if(morph)morph.style.viewTransitionName='driver-name';
+  /* the clicked card's art flies into the sale page's hero */
+  const art=v==='sale'&&pendingArt&&pendingArt.isConnected?pendingArt:null;
+  pendingArt=null;
+  if(art)art.style.viewTransitionName='sale-art';
   const vt=document.startViewTransition(()=>{
     if(morph)morph.style.viewTransitionName='';
+    if(art)art.style.viewTransitionName='';
     /* update callbacks run async and can land out of order when navigations overlap —
        always apply whatever the URL says *now*, so the last word wins */
     const r=resolveRoute();
-    if(r.v!==current||r.drv!==currentDriver)applyRoute(r.v,r.drv,first);
+    if(r.v!==current||r.drv!==currentDriver||r.sid!==currentSale)applyRoute(r.v,r.drv,first,r.sid);
+    const hero=art&&r.v==='sale'&&document.querySelector('#sdArt img');
+    if(hero)hero.style.viewTransitionName='sale-art';
     const h1=morph&&r.drv&&document.querySelector('[data-view="driver"] h1');
     if(h1)h1.style.viewTransitionName='driver-name';
   });
   vt.ready.catch(()=>{});   /* skipped transitions (hidden tab, rapid re-navigation) reject ready — the route has still applied */
-  vt.finished.finally(()=>{const h1=document.querySelector('[data-view="driver"] h1');if(h1)h1.style.viewTransitionName='';}).catch(()=>{});
+  vt.finished.finally(()=>{const h1=document.querySelector('[data-view="driver"] h1');if(h1)h1.style.viewTransitionName='';
+    const hero=document.querySelector('#sdArt img');if(hero)hero.style.viewTransitionName='';}).catch(()=>{});
 }
-function applyRoute(v,drv,first){
+function applyRoute(v,drv,first,sid){
   if(!first)document.documentElement.classList.add('motion-ready');
-  current=v;currentDriver=drv;
+  const prev=current, prevSale=currentSale;
+  if(prev)scrollMem[routeKey(prev,currentDriver,prevSale)]=window.scrollY;
+  /* the back link on a sale page returns to wherever the visitor came from */
+  if(v==='sale'&&prev&&prev!=='sale'){
+    saleFrom=prev==='driver'?boardHref(currentDriver):'#'+prev;
+    const back=$('#sdBack');
+    back.href=saleFrom;
+    back.innerHTML='&larr; '+esc(prev==='driver'?lastName(byId[currentDriver].name)+' board':VIEWS[prev]);
+  }
+  current=v;currentDriver=drv;currentSale=sid||null;
   if(drv)renderDriverBoard(byId[drv]);
+  if(v==='sale')renderSaleDetail(sid);
   $$('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==v;});
   $$('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(v==='driver'){
+  if(v==='sale'){
+    $$('[data-nav]').filter(a=>a.dataset.nav==='sales').forEach(a=>a.setAttribute('aria-current','page'));
+  }else if(v==='driver'){
     const nav=$$('[data-nav]').filter(a=>a.dataset.nav==='drivers');
     nav.forEach(a=>a.setAttribute('aria-current','page'));
     $('#crumb').textContent=byId[drv].name;
     document.title=byId[drv].name+' F1 Cards — Prices, Records & Live Auctions | F1 Card Index';
-  }else{
+  }else if(v!=='sale'){
     $('#crumb').textContent=VIEWS[v];
     document.title=v==='overview'
       ? 'F1 Card Index — Live Formula 1 Trading Card Market, Prices & Records'
       : VIEWS[v]+' · F1 Card Index';
   }
-  if(!first){window.scrollTo(0,0);const h1=$('[data-view="'+v+'"] h1');if(h1)h1.focus({preventScroll:true});}
+  if(!first){
+    /* coming back from a sale page lands where the visitor left the list, focus on the card they opened */
+    const y=prev==='sale'?scrollMem[routeKey(v,drv,sid)]:0;
+    window.scrollTo(0,y||0);
+    const opened=prev==='sale'&&prevSale&&$('[data-view="'+v+'"] a[href="#sale/'+prevSale+'"]');
+    const h1=$('[data-view="'+v+'"] h1');
+    if(opened)opened.focus({preventScroll:true});else if(h1)h1.focus({preventScroll:true});
+  }
 }
 
 /* ---------- overdrive: refractor foil + name morph ---------- */
@@ -1538,7 +1713,7 @@ function initFoil(){
   };
   document.addEventListener('pointermove',e=>{
     if(!ok.matches||e.pointerType!=='mouse')return;
-    const m=e.target.closest?e.target.closest('a.media'):null;
+    const m=e.target.closest?e.target.closest('a.media,#sdArt'):null;
     if(m!==target){if(target)clear(target);target=m;}
     if(!m)return;
     px=e.clientX;py=e.clientY;
@@ -1550,6 +1725,7 @@ function initMorph(){
   document.addEventListener('click',e=>{
     const a=e.target.closest?e.target.closest('a[href^="#"]'):null;
     if(!a)return;
+    if(a.matches('a.media[href^="#sale/"]')){pendingArt=a.querySelector('img');return;}
     const id=decodeURIComponent(a.getAttribute('href').slice(1)).toLowerCase();
     if(!byId[id])return;
     pendingMorph=a.matches('.sale-d')?a:a.querySelector('b');
@@ -1584,6 +1760,7 @@ renderRace();renderCalendar();renderDrivers();renderChecklists();
   buildSales();
   renderAll();
   if(currentDriver)renderDriverBoard(byId[currentDriver]);
+  if(current==='sale')renderSaleDetail(currentSale);
 })();
 })();
 </script>
