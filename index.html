@@ -933,7 +933,7 @@ function mergeTop10(rows){
     const price=Math.round(Number(r.price_usd)||0);
     if(!price)return;
     const name=cleanTitle(r);
-    const dup=d.top10.find(e=>(r.url&&e.url===r.url)||(e.price===price&&String(e.card).toLowerCase()===name.toLowerCase()));
+    const dup=d.top10.find(e=>(r.url&&e.url===r.url)||(e.price===price&&(String(e.card).toLowerCase()===name.toLowerCase()||(r.sale_date&&e.date&&dateKey(e.date)===String(r.sale_date).slice(0,10)))));
     if(dup){
       if(price>dup.price){dup.price=price;if(r.sale_date)dup.date=r.sale_date;if(r.url)dup.url=r.url;if(r.image_url)dup.img=r.image_url;}
     }else{
@@ -961,6 +961,17 @@ const SB=String(D.supabaseUrl||'').replace(/\/+$/,'');
 const SBH={apikey:D.supabaseAnonKey,Authorization:'Bearer '+D.supabaseAnonKey};
 const timeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const sbGet=p=>timeout(fetch(SB+p,{headers:SBH}).then(r=>r.ok?r.json():null).catch(()=>null),8000);
+/* every page of a filtered read; null if the first page fails, partial if a later one does */
+async function sbAll(path,page=1000,max=10000){
+  let out=[];
+  for(let off=0;off<max;off+=page){
+    const rows=await sbGet(path+'&limit='+page+'&offset='+off);
+    if(!Array.isArray(rows))return off?out:null;
+    out=out.concat(rows);
+    if(rows.length<page)break;
+  }
+  return out;
+}
 const sbRpc=(n,b)=>timeout(fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SBH),body:JSON.stringify(b||{})}).then(r=>r.ok?r.json():null).catch(()=>null),8000);
 
 /* ---------- overview ---------- */
@@ -1083,8 +1094,10 @@ const scrollMem={},routeKey=(v,drv,sid)=>v==='driver'?drv:v==='sale'?'sale/'+sid
    approved history (anon can read status=approved rows) so copies, rank and "more" cover
    everything on file -- and those extra sales get pages too. */
 const DRV_EXTRA={},DRV_LOAD={};
+let ARCHIVE_FULL=false;
 function loadDriverSales(id){
   if(DRV_LOAD[id])return DRV_LOAD[id];
+  if(ARCHIVE_FULL){DRV_EXTRA[id]=[];return (DRV_LOAD[id]=Promise.resolve([]));}
   const d=byId[id];
   DRV_LOAD[id]=(d&&SB?sbGet('/rest/v1/f1_sales?driver_id=eq.'+encodeURIComponent(id)+'&status=eq.approved&select=title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url&order=price_usd.desc&limit=200'):Promise.resolve(null))
     .then(rows=>{
@@ -1779,8 +1792,8 @@ initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();init
 renderRace();renderCalendar();renderDrivers();renderChecklists();
 
 (async()=>{
-  const [top,live,shop,gear,records]=await Promise.all([
-    sbGet('/rest/v1/driver_top10?select=*'),
+  const [all,live,shop,gear,records]=await Promise.all([
+    sbAll('/rest/v1/f1_sales?status=eq.approved&driver_id=not.is.null&price_usd=not.is.null&select=driver_id,title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url&order=price_usd.desc'),
     sbGet('/rest/v1/live_auctions?select=*'),
     MARKET_ON?sbRpc('shop_public_listings',{p_driver:null}):null,
     AMAZON_ON?sbRpc('amazon_gear',{}):null,
@@ -1788,6 +1801,9 @@ renderRace();renderCalendar();renderDrivers();renderChecklists();
   ]);
   DATA.gear=Array.isArray(gear)?gear:[];
   DATA.records=Array.isArray(records)?records.filter(r=>r&&r.price_usd):[];
+  /* the full archive; if that read fails, fall back to the top-10 boards */
+  ARCHIVE_FULL=Array.isArray(all);
+  const top=ARCHIVE_FULL?all:await sbGet('/rest/v1/driver_top10?select=*');
   mergeTop10(top);
   DATA.auctions=Array.isArray(live)?live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)):[];
   DATA.shop=Array.isArray(shop)?shop.filter(r=>r.status==='available'):[];
