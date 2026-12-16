@@ -157,6 +157,23 @@ FX_USD = {"USD": 1.0, "AUD": 0.65, "GBP": 1.27, "EUR": 1.10, "CAD": 0.73}
 # Lots / non-cards we never want on a single-card board
 LOT_PAT = re.compile(r"\b(lot of|lot:|complete set|\(\s*\d+\s*cards?\s*\)|\b\d+\s*card lot)\b", re.I)
 NONCARD_PAT = re.compile(r"\b(ticket|program|magazine|poster|display case|toploader|one-?touch|supplies)\b", re.I)
+# sealed product: boxes, cases and packs are not a single card's sale
+SEALED_PAT = re.compile(
+    r"\b(factory[- ]sealed|unopened|sealed (box|case|hobby|blaster|pack)|\d+\s*(packs?|boxes)\b|hobby case|case break|box break|"
+    r"video game|super nintendo|snes|playstation|xbox)\b", re.I)
+# memorabilia that is never a card, whatever else the title says
+MEMO_PAT = re.compile(
+    r"\b(photo[- ]matched|replica|mini helmet|serigraph|lithograph|print le|art print|framed print|canvas print|gicl[eé]e|signed photo|photograph|"
+    r"8x10|11x14|1:12|1:18|1:43|diecast|die-cast|scale model)\b", re.I)
+# things a card title may mention but a memorabilia title is *about*; only counted with no card signal
+MEMO_NOUN_PAT = re.compile(
+    r"\b(suit|overalls|helmet|gloves?|boots?|shoes?|visor|cap|hat|shirt|t-shirt|jersey|polo|jacket|pass|framed|"
+    r"race[- ]worn|driver[- ]used|podium[- ]worn|"
+    r"credential|lanyard|book|biography|flag|banner|print|photo|steering wheel|tyre|tire|wheel nut|bodywork)\b", re.I)
+CARD_SIGNAL = re.compile(
+    r"(\bcards?\b|refractor|\btopps\b|\bpanini\b|\bfutera\b|\bfiguritas\b|\brookie\b|\brc\b|autograph|"
+    r"\bauto\b|\brelic\b|\bpatch\b|\bparallel\b|sapphire|\bchrome\b|\bdynasty\b|eccellenza|\bprizm\b|"
+    r"superfractor|\bbooklet\b|#\s?[a-z]*-?\d)", re.I)
 
 # A bare surname only counts as a driver if the title also carries an F1 signal —
 # stops "Alexander Hamilton" / "Russell Westbrook" tagging as Lewis / George.
@@ -293,6 +310,9 @@ def parse_title(title: str) -> dict:
 def is_excluded(title: str) -> Optional[str]:
     if not title: return None
     if LOT_PAT.search(title): return "lot"
+    if SEALED_PAT.search(title): return "sealed_product"
+    if MEMO_PAT.search(title): return "memorabilia"
+    if MEMO_NOUN_PAT.search(title) and not CARD_SIGNAL.search(title): return "memorabilia"
     if NONCARD_PAT.search(title): return "non_card"
     if NON_F1_PAT.search(title): return "non_f1"
     return None
@@ -890,6 +910,26 @@ def _final_from_sold_search(slug: str, title: str, driver_id: str):
         if hit: return hit, "any-title"
     return None, None
 
+def retire_ended_ebay():
+    """eBay live listings come from the Browse API, which only sees active items: once one
+    ends there is no final price to fetch. A day past its end date, a still-pending eBay
+    listing is rejected so it doesn't sit in the moderation queue as an unfinishable lot."""
+    url = os.environ.get("SUPABASE_URL"); key = os.environ.get("SUPABASE_SERVICE_KEY")
+    if not (url and key):
+        return
+    cutoff = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+    h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+         "Prefer": "return=representation"}
+    q = (f"{url}/rest/v1/f1_sales?source=eq.ebay&status=eq.pending&flags=cs.%7Blive_auction%7D"
+         f"&sale_date=lt.{cutoff}&select=id")
+    try:
+        r = requests.patch(q, json={"status": "rejected"}, headers=h, timeout=30)
+        r.raise_for_status()
+        print(f"  [ebay] retired {len(r.json())} ended listing(s) from the queue")
+    except Exception as e:
+        print(f"  [ebay] retire ended listings: {e}", file=sys.stderr)
+
+
 def finalize_closed():
     """Find live_auction rows whose end date has passed and record the real result
     from Goldin's sold search. Sold -> final price, live flag dropped, tagged
@@ -962,9 +1002,16 @@ def _patch_goldin(url, headers, slug, patch):
         pass
 
 
-def run(dry: bool, ignore_robots: bool):
+def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
     all_sales: list[Sale] = []
-    for ad in ADAPTERS:
+    on_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    adapters = [ad for ad in ADAPTERS if not only or ad.source in only]
+    for ad in adapters:
+        # Fanatics answers home connections but refuses GitHub's servers (403 on every request
+        # since at least Dec 2026). The Mac job (tools/fanatics_local.sh) runs it with --only fanatics.
+        if ad.source == "fanatics" and on_actions and not only:
+            print("  [fanatics] skipped on GitHub Actions — Fanatics blocks cloud IPs; the Mac job covers it.")
+            continue
         if not ad.robots_ok("/", ignore_robots):
             print(f"  [{ad.source}] robots.txt disallows — set --ignore-robots only if you have permission.")
             continue
@@ -982,7 +1029,10 @@ def run(dry: bool, ignore_robots: bool):
             print(f"  ${s.price_usd or 0:>8,.0f}  {s.driver_id or '?':12} {s.grade:7} {s.title[:48]}")
     else:
         upsert(clean)
-        finalize_closed()
+        if any(ad.source == "goldin" for ad in adapters):
+            finalize_closed()
+        if any(ad.source == "ebay" for ad in adapters):
+            retire_ended_ebay()
 
 
 # ----------------------------------------------------------------------------
@@ -1097,6 +1147,34 @@ def selftest():
                         ("sold keyword keeps non-grade dashes", k2.startswith("2021 Max Verstappen Used Pirelli") and "25 x 24" in k2)]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [watch] {label}")
+    # non-cards stay out of the queue; real cards (incl. relic/helmet/box-topper wording) stay in
+    junk = ["2021 Topps Chrome F1 Factory-Sealed Hobby Case (12 Boxes) - Possible Mick Schumacher and Yuki Tsunoda",
+            "1977 Amada Formula 1 Racing Unopened Box (60 Packs) - Possible Mario Andretti, Niki Lauda Cards",
+            "1994 SNES Super Nintendo Newman/Haas Indy Car Featuring Nigel Mansell (USA) Sealed Video Game",
+            "Ayrton Senna Signed OMP Replica Racing Suit - JSA LOA",
+            "Oct. 10, 2004 - Japanese Grand Prix - Michael Schumacher Race-Worn, Photo-Matched Scuderia Ferrari Suit",
+            "Mika Hakkinen Signed Sparco Racing Glove - Beckett",
+            "Nigel Mansell/Randy Owens Signed Serigraph (#59/130) - 13 x 20 - Beckett",
+            "1992 Juan Manuel Fangio Signed, Framed Pirelli Print LE (#489/500)",
+            "Aug. 27, 1978 - Mario Andretti Signed, Inscribed Final F1 Win Pass - Dutch Grand Prix - PSA Authentic",
+            "Pierre Gasly Signed Alpine F1 Team Mini Helmet - Includes Signed Driver Card - Beckett"]
+    keep = ["2025 Topps Chrome F1 Helmet Collection SuperFractor #HC-1 Kimi Antonelli Rookie Card (#1/1)",
+            "2025 Topps Dynasty F1 Racing Glove Jumbo Patch Autograph #AFJPV-AAN Kimi Antonelli",
+            "2005 Futera Grand Prix Memorabilia #DM11 Damon Hill Relic Card - PSA MINT 9",
+            "1959 Top Flight Stars #21 Juan Manuel Fangio - PSA GEM MT 10",
+            "1992 Grid Formula One #188 Ayrton Senna - PSA GEM MT 10",
+            "2024 Topps Chrome F1 Box Topper Autograph Lewis Hamilton",
+            "2025 Topps Chrome LogoFractor F1 Mega Box Exclusive Red #16 Pierre Gasly",
+            "2024 Topps Now F1 #12 Max Verstappen Monaco - Sealed",
+            "2025 Topps Lights Out F1 Autographs Bright Future Gold Framed Kimi Antonelli Signed Rookie Card (#1/1)",
+            "2024 Topps Eccellenza F1 Reliquia Orange Lando Norris Race-Worn Patch Card (#4/5)",
+            "2020 Topps Chrome F1 Sapphire Edition Short Print Variation #1 Lewis Hamilton - PSA MINT 9"]
+    for label, cond in [("sealed product / memorabilia excluded (%d)" % len(junk), all(is_excluded(t) for t in junk)),
+                        ("real cards kept (%d)" % len(keep), not any(is_excluded(t) for t in keep))]:
+        ok &= cond
+        print(f"{'PASS' if cond else 'FAIL'}  [filter] {label}")
+    if not all(is_excluded(t) for t in junk): print("      missed:", [t[:60] for t in junk if not is_excluded(t)])
+    if any(is_excluded(t) for t in keep): print("      wrongly dropped:", [(t[:60], is_excluded(t)) for t in keep if is_excluded(t)])
     # driver matching: whole words, and the people who share a surname
     who = lambda t: parse_title(t).get("driver_id")
     for label, cond in [
@@ -1232,8 +1310,10 @@ if __name__ == "__main__":
     ap.add_argument("--selftest", action="store_true", help="validate parser/cleaning/dedup offline")
     ap.add_argument("--diagnose", action="store_true", help="render Goldin once and report what it returns")
     ap.add_argument("--probe", action="store_true", help="try queryType variants to find sold/ended lots")
+    ap.add_argument("--only", default="", help="comma-separated sources to run, e.g. fanatics (default: all)")
     a = ap.parse_args()
     if a.selftest: sys.exit(selftest())
     if a.diagnose: sys.exit(diagnose())
     if a.probe: sys.exit(probe_sold())
-    run(dry=a.dry_run, ignore_robots=a.ignore_robots)
+    run(dry=a.dry_run, ignore_robots=a.ignore_robots,
+        only={x.strip() for x in a.only.split(",") if x.strip()} or None)
