@@ -626,6 +626,13 @@ def normalize_goldin_lot(base, lot):
 class FanaticsAdapter(Adapter):
     source = "fanatics"
     base = "https://sales-history.fanaticscollect.com"
+    # Fanatics rate-limits bursts (a home connection gets 403s after ~25 quick pages) and
+    # refuses cloud IPs outright. So: recent sales only, a few pages, pauses, and the
+    # whole pass stops at the first refusal — the next run (6h later) picks up.
+    MAX_PAGES = int(os.environ.get("FANATICS_PAGES", "3"))
+    DAYS = int(os.environ.get("FANATICS_DAYS", "45"))
+    PAUSE = float(os.environ.get("FANATICS_PAUSE", "2.5"))
+    blocked = False
 
     # Public sold-history REST API (no auth). Spring/HAL pagination. Settled, PAID
     # sales across all markets — the sold-comp analogue to GoldinAdapter's sold pass.
@@ -686,11 +693,13 @@ class FanaticsAdapter(Adapter):
         exclusions, FX, dedup-flags and high-value review all apply — then tagged
         fanatics_sold, exactly like GoldinAdapter's sold pass tags goldin_sold."""
         q = self._query(driver)
-        if not q:
+        if not q or FanaticsAdapter.blocked:
             return []
+        cutoff = (dt.date.today() - dt.timedelta(days=self.DAYS)).isoformat()
 
         sales, seen = [], set()
-        for page in range(20):   # safety cap; breaks early when _links.next is absent
+        for page in range(self.MAX_PAGES):   # newest first; stops at the date cutoff or the last page
+            time.sleep(self.PAUSE)
             params = {"title": q, "sort": "soldDate,desc", "page": page, "size": 100}
             try:
                 r = requests.get(self.SALES_API, params=params, headers={
@@ -701,6 +710,11 @@ class FanaticsAdapter(Adapter):
                     "Origin": "https://sales-history.fanaticscollect.com",
                     "Referer": "https://sales-history.fanaticscollect.com/",
                 }, timeout=25)
+                if r.status_code in (403, 429):
+                    FanaticsAdapter.blocked = True
+                    print(f"  [fanatics] refused ({r.status_code}) at {q} p{page} — stopping Fanatics for this run",
+                          file=sys.stderr)
+                    break
                 r.raise_for_status()
                 data = r.json()
             except Exception as e:
@@ -710,6 +724,7 @@ class FanaticsAdapter(Adapter):
             recs = (data.get("_embedded") or {}).get("SalesRecords") or []
             if not recs:
                 break
+            older = False
 
             for rec in recs:
                 if (rec.get("paymentStatus") or "").lower() != "paid":
@@ -720,11 +735,15 @@ class FanaticsAdapter(Adapter):
                 price = self._price(rec)
                 if price is None:
                     continue
+                sold = self._parse_sold(rec.get("soldDate"))
+                if sold and sold < cutoff:
+                    older = True
+                    continue
 
                 s = build_sale(
                     self.source, sid, self._url(rec), (rec.get("title") or "").strip(),
                     price=price, currency="USD",
-                    sale_date=self._parse_sold(rec.get("soldDate")),
+                    sale_date=sold,
                     sale_type=self._sale_type(rec), bids=None,
                     image_url=self._image(rec))
 
@@ -737,7 +756,7 @@ class FanaticsAdapter(Adapter):
                 seen.add(sid)
                 sales.append(s)
 
-            if not (data.get("_links") or {}).get("next"):
+            if older or not (data.get("_links") or {}).get("next"):
                 break
 
         print(f"  [fanatics] {q}: {len(sales)} sold comps", file=sys.stderr)
