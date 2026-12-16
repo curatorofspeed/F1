@@ -4,6 +4,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>F1 Card Index · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/index-data.js"></script>
 <style>
 :root{--bg:#0c0d0e;--panel:#15171a;--panel2:#1b1e22;--line:#2a2e33;--txt:#eef1f3;--muted:#828c93;--gold:#d9b878;--green:#39e08a;--red:#ef6a6a;--amber:#e6b65c;--teal:#4cc9b0}
 *{box-sizing:border-box}
@@ -163,6 +166,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <span style="font-size:12.5px;color:var(--muted);margin-left:6px">Style:</span>
         <button class="ghost" id="styList" type="button">List</button>
         <button class="ghost" id="styHero" type="button">Hero image</button>
+        <span style="font-size:12.5px;color:var(--muted);margin-left:6px">Theme:</span>
+        <button class="ghost" id="thDark" type="button">Dark</button>
+        <button class="ghost" id="thLight" type="button">Light</button>
         <button id="weekPack" type="button" style="margin-left:auto">🎁 Generate week pack</button>
         <button id="dlCard" type="button">⬇ Download PNG</button>
         <button class="ghost" id="dlCardCap" type="button">⬇ PNG + caption</button>
@@ -926,12 +932,15 @@ const SOC_PROSPECTS=[
   {id:'goethe',n:'Oliver Goethe',t:'MP F2',c:'#F05A28',ttl:'2024 Chrome Red Refractor /5 PSA 10',p:99.99,d:'2025-12-21',img:'https://i.ebayimg.com/images/g/EYAAAeSw0lVo9tJh/s-l500.jpg'},
   {id:'badoer',n:'Brando Badoer',t:'Rodin F3',c:'#FF8000',ttl:'2025 Chrome 1st Auto Orange /25',p:69,d:'2026-02-14',img:'https://i.ebayimg.com/images/g/Pb8AAeSwqixpgf5x/s-l500.jpg'}
 ];
-let SOC={data:null, ratio:'916', count:5, style:'hero', post:'top', driver:null, prospect:null, recordIdx:0, imgCache:{}};
+let SOC={data:null, ratio:'916', count:5, style:'hero', post:'top', driver:null, prospect:null, recordIdx:0, imgCache:{},
+  theme:(()=>{try{return localStorage.getItem('f1ci_soc_theme')==='light'?'light':'dark';}catch(e){return 'dark';}})()};
 async function socLoadImg(url){
   if(!url) return null;
   if(SOC.imgCache[url]!==undefined) return SOC.imgCache[url];
   try{
-    const r=await fetch(url,{mode:'cors'}); if(!r.ok) throw 0;
+    /* no-store: the homepage shows these as plain <img>, and that cached copy lacks CORS headers,
+       so a cached hit fails here even though the host allows it */
+    const r=await fetch(url,{mode:'cors',cache:'no-store'}); if(!r.ok) throw 0;
     const blob=await r.blob();
     const data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob);});
     SOC.imgCache[url]=data; return data;
@@ -968,6 +977,7 @@ function socWire(){
     [['fmt916','916'],['fmt11','11']].forEach(([id,v])=>$(id).style.cssText=(SOC.ratio===v)?'border-color:var(--gold);color:var(--gold)':'' );
     [['cnt5',5],['cnt3',3]].forEach(([id,v])=>$(id).style.cssText=(SOC.count===v)?'border-color:var(--gold);color:var(--gold)':'' );
     [['styList','list'],['styHero','hero']].forEach(([id,v])=>$(id).style.cssText=(SOC.style===v)?'border-color:var(--gold);color:var(--gold)':'' );
+    [['thDark','dark'],['thLight','light']].forEach(([id,v])=>$(id).style.cssText=(SOC.theme===v)?'border-color:var(--gold);color:var(--gold)':'' );
     [['ptTop','top'],['ptEnd','ending'],['ptDriver','driver'],['ptRecap','recap'],['ptRecord','record'],['ptProspect','prospect']].forEach(([id,v])=>$(id).style.cssText=(SOC.post===v)?'border-color:var(--gold);color:var(--gold)':'' );
     // the record dropdown only matters on "All drivers" — a chosen driver IS the pick
     $('recordPick').style.display=(SOC.post==='record'&&!SOC.driver)?'block':'none';
@@ -986,6 +996,9 @@ function socWire(){
   $('cnt3').onclick=()=>{SOC.count=3;paint();};
   $('styList').onclick=()=>{SOC.style='list';paint();};
   $('styHero').onclick=()=>{SOC.style='hero';paint();};
+  const theme=v=>{SOC.theme=v;try{localStorage.setItem('f1ci_soc_theme',v);}catch(e){}paint();};
+  $('thDark').onclick=()=>theme('dark');
+  $('thLight').onclick=()=>theme('light');
   $('ptTop').onclick=()=>{SOC.post='top';paint();};
   $('ptEnd').onclick=()=>{SOC.post='ending';paint();};
   $('ptDriver').onclick=()=>{SOC.post='driver';paint();};
@@ -1012,7 +1025,9 @@ function socWire(){
 /* dates on cards: "Jul 10", with the year added once it isn't this year */
 function socDate(d){
   if(!d) return '';
-  const dt=new Date(d); if(isNaN(dt)) return '';
+  /* "2026-10-18" is a calendar date: new Date() would read it as UTC midnight and show Oct 17 in the US */
+  const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dt=m?new Date(+m[1],+m[2]-1,+m[3]):new Date(d); if(isNaN(dt)) return '';
   const opts={month:'short',day:'numeric'};
   if(dt.getFullYear()!==new Date().getFullYear()) opts.year='numeric';
   return dt.toLocaleDateString(undefined,opts);
@@ -1023,44 +1038,41 @@ async function socRender(){
   const stage=$('socialStage'); if(!stage)return;
   const my=++socToken;
   const d=SOC.data||{}; const W=1080, H=SOC.ratio==='916'?1920:1080;
+  stage.style.background=SOC.theme==='light'?'#d5dbd8':'#000';
   const empty=m=>{ if($('socialStage')) $('socialStage').innerHTML='<div style="color:#888;padding:40px">'+m+'</div>'; };
+  /* every card on the image gets its art, so wait for all of it before painting */
+  const show=async(rows,draw)=>{ empty('Rendering…'); await socImgs(rows); if(my!==socToken)return; stage.innerHTML=draw(); };
 
   const win=d.windows||{}, TOPD=win.top_days||30, DRVD=win.driver_days||90, RECD=win.record_days||90;
-  const TOPSTAMP='Last '+TOPD+' days';
 
   if(SOC.post==='recap'){
-    stage.innerHTML=socRecapSVG(d.week_stats||{}, socRecent(d).slice(0,3), W,H); return;
+    const top=socRecent(d).slice(0,1);
+    return show(top,()=>socRecapSVG(d.week_stats||{},top,W,H));
   }
   if(SOC.post==='prospect'){ return socRenderProspect(stage,W,H,empty,my); }
-  const drv=SOC.driver, DRV=drv?cap(drv):null;
+  const drv=SOC.driver, DRV=drv?cap(drv):null, LN=drv?socWho({driver_id:drv}).last:null;
   if(SOC.post==='ending'){
     let rows=(d.ending_soon||[]);
     if(drv) rows=rows.filter(r=>r.driver_id===drv);
     rows=rows.slice(0,SOC.count);
     if(!rows.length){ empty(drv?'No live '+DRV+' auctions ending soon — pick another driver or 🌍 All.':'No live auctions ending soon in the data — run the Radar, then reload.'); return; }
-    if(SOC.style==='hero'){ empty('Rendering…'); const im=await socLoadImg(rows[0]&&rows[0].image_url); if(my!==socToken)return;
-      stage.innerHTML=socHeroSVG(rows,W,H,im,{kicker:'⏱ '+(DRV?DRV.toUpperCase()+' — ':'')+'ENDING SOON',sub:'Live on Goldin',showDate:true,dateLabel:'ends '}); }
-    else stage.innerHTML=socSVG(rows,W,H,{title:(DRV?DRV.toUpperCase()+' — ':'')+'ENDING SOON',accentBids:true,showDate:true,dateLabel:'ends '});
-    return;
+    const o={eyebrow:'Live auctions'+(LN?' · '+LN:''),title:LN?LN+' · ending soon':'Ending soon',stamp:'Live on Goldin',live:true};
+    return show(rows,()=>SOC.style==='hero'?socHeroSVG(rows,W,H,null,o):socSVG(rows,W,H,o));
   }
   if(SOC.post==='driver'){
     const pd=(d.per_driver||[]); const one=drv?pd.find(p=>p.driver_id===drv):pd[0];
     if(!one){ empty(drv?'No approved '+DRV+' sales yet — approve some, then reload.':'No per-driver sales yet — approve some, then reload.'); return; }
-    empty('Rendering…'); const im=await socLoadImg(one.image_url); if(my!==socToken)return;
-    stage.innerHTML=socHeroSVG([one],W,H,im,{kicker:'DRIVER SPOTLIGHT',sub:'Record sale on F1 Card Index',solo:true,showDate:true});
-    return;
+    return show([one],()=>socHeroSVG([one],W,H,null,{eyebrow:'Driver spotlight',title:socWho(one).last+'’s biggest sale',stamp:'Record on file',solo:true}));
   }
   if(SOC.post==='record'){
     const recs=(d.new_records||[]);
     const one=drv?recs.find(r=>r.driver_id===drv):recs[SOC.recordIdx||0];
-    if(!one){ empty(drv?'No new '+DRV+' record in the last '+RECD+' days — their all-time #1 hasn\u2019t moved.':'No new records in the last '+RECD+' days — when a sale from that window becomes a driver\u2019s all-time #1, it shows here.'); return; }
-    empty('Rendering…'); const im=await socLoadImg(one.image_url); if(my!==socToken)return;
-    stage.innerHTML=socHeroSVG([one],W,H,im,{kicker:'🚨 NEW '+cap(one.driver_id).toUpperCase()+' RECORD',solo:true,record:one,showDate:true});
-    return;
+    if(!one){ empty(drv?'No new '+DRV+' record in the last '+RECD+' days — their all-time #1 hasn’t moved.':'No new records in the last '+RECD+' days — when a sale from that window becomes a driver’s all-time #1, it shows here.'); return; }
+    return show([one],()=>socHeroSVG([one],W,H,null,{eyebrow:'New record',title:'A new '+socWho(one).last+' record',stamp:'Last '+RECD+' days',solo:true,record:one}));
   }
   // top sales — recent by default. A driver with nothing in the window falls
   // back to their all-time board, but the card says so rather than implying news.
-  let rows,opts,stamp,fell=false;
+  let rows,stamp,fell=false;
   if(drv){
     rows=((d.driver_top||{})[drv]||[]).slice(0,SOC.count);
     if(!rows.length){
@@ -1069,16 +1081,13 @@ async function socRender(){
     }
     if(!rows.length){ empty('No approved '+DRV+' sales yet — approve some in the queue, then reload.'); return; }
     stamp=fell?'All-time':'Last '+DRVD+' days';
-    opts={title:'TOP '+DRV.toUpperCase()+' SALES',stamp:stamp,showDate:true};
   }else{
     rows=socRecent(d).slice(0,SOC.count);
     if(!rows.length){ empty('No sales in the last '+TOPD+' days — run the Radar and approve some, then reload.'); return; }
-    stamp=TOPSTAMP;
-    opts={stamp:stamp,showDate:true};
+    stamp='Last '+TOPD+' days';
   }
-  if(SOC.style==='hero'){ empty('Rendering…'); const im=await socLoadImg(rows[0]&&rows[0].image_url); if(my!==socToken)return;
-    stage.innerHTML=socHeroSVG(rows,W,H,im,drv?{kicker:'#1 '+DRV.toUpperCase()+' SALE',stamp:stamp,showDate:true}:{stamp:stamp,showDate:true}); }
-  else stage.innerHTML=socSVG(rows,W,H,opts);
+  const o=drv?{eyebrow:'Top sales · '+stamp,title:LN+'’s top sales',stamp}:{eyebrow:'Top sales · '+stamp,title:'The biggest F1 card sales',stamp};
+  return show(rows,()=>SOC.style==='hero'?socHeroSVG(rows,W,H,null,o):socSVG(rows,W,H,o));
 }
 
 /* the studio always wants sales that actually happened recently; top_sales_7d
@@ -1089,114 +1098,248 @@ function socRecent(d){
 }
 /* prospects reuse the sale-shaped renderers, so reshape rather than duplicate */
 function socProspectRow(p){
-  return {driver_id:p.n, title:p.ttl, price_usd:p.p, sale_date:p.d, image_url:p.img||null, team:p.t};
+  return {driver_id:p.n, title:p.ttl, price_usd:p.p, sale_date:p.d, image_url:p.img||null, team:p.t, color:p.c};
 }
 async function socRenderProspect(stage,W,H,empty,my){
+  const show=async(rows,draw)=>{ empty('Rendering…'); await socImgs(rows); if(my!==socToken)return; stage.innerHTML=draw(); };
   const pid=SOC.prospect;
   if(pid){
     const p=SOC_PROSPECTS.find(x=>x.id===pid);
     if(!p){ empty('That prospect isn’t on the board yet.'); return; }
-    empty('Rendering…'); const im=await socLoadImg(p.img); if(my!==socToken)return;
-    stage.innerHTML=socHeroSVG([socProspectRow(p)],W,H,im,{
-      kicker:'🌱 PROSPECT WATCH · '+String(p.t||'').toUpperCase(),
-      solo:true, showDate:true, stamp:'Record sale'});
-    return;
+    const r=socProspectRow(p);
+    return show([r],()=>socHeroSVG([r],W,H,null,{eyebrow:'Prospect watch · '+p.t,title:p.n,stamp:'Record sale',solo:true}));
   }
   const rows=SOC_PROSPECTS.slice(0,SOC.count).map(socProspectRow);
   if(!rows.length){ empty('No prospects on the board yet.'); return; }
-  if(SOC.style==='hero'){
-    empty('Rendering…'); const im=await socLoadImg(rows[0].image_url); if(my!==socToken)return;
-    stage.innerHTML=socHeroSVG(rows,W,H,im,{kicker:'🌱 PROSPECT WATCH',stamp:'F2 / F3 record sales',showDate:true});
-  }else{
-    stage.innerHTML=socSVG(rows,W,H,{title:'PROSPECT WATCH',stamp:'F2 / F3 record sales',showDate:true});
+  const o={eyebrow:'Prospect watch · F2 / F3',title:'The next grid’s top sales',stamp:'Record sales'};
+  return show(rows,()=>SOC.style==='hero'?socHeroSVG(rows,W,H,null,o):socSVG(rows,W,H,o));
+}
+/* ======================================================================
+   Social studio renderer, drawn in the homepage's own design language:
+   Saira Condensed headlines, JetBrains Mono labels and prices, Sora body,
+   the site's light / "tron" tokens, team colours, wordmark + stripe.
+   The preview uses the page's web fonts; PNG export embeds the same fonts.
+   ====================================================================== */
+const SOC_THEMES={
+  dark:{bg:'#000409',panel:'#04121b',panel2:'#071a24',line:'#0c3a44',teal:'#22e9ff',gold:'#ffd23f',up:'#39e08a',down:'#ff5d5d',txt:'#d6faff',muted:'#5f8f99',red:'#ED1C24',orange:'#f08a24',glow:.30},
+  light:{bg:'#eef1f0',panel:'#ffffff',panel2:'#f4f7f6',line:'#dbe2df',teal:'#0b7b71',gold:'#8c6319',up:'#107d39',down:'#dc2626',txt:'#17201e',muted:'#5a665f',red:'#ED1C24',orange:'#f08a24',glow:.16}
+};
+const SOC_POD=['#ffd23f','#9aa6ad','#b8733d'];          // P1-P3 tints, as on the homepage podium
+const SF={disp:"'Saira Condensed','Arial Narrow',sans-serif",sans:"'Sora','Segoe UI',Arial,sans-serif",mono:"'JetBrains Mono',Menlo,monospace"};
+const SOC_K={disp:.47,sans:.57,mono:.6};                // rough advance per character, as a share of font size
+function socT(){ return SOC_THEMES[SOC.theme]||SOC_THEMES.dark; }
+function socFit(s,size,maxW,k){
+  s=String(s==null?'':s).replace(/\s+/g,' ').trim();
+  const n=Math.max(2,Math.floor(maxW/(size*k)));
+  return s.length<=n?s:s.slice(0,n-1).replace(/[\s·,\-–—(]+$/,'')+'…';
+}
+function socWrap(s,size,maxW,k,lines){
+  const words=String(s==null?'':s).replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  const n=Math.max(2,Math.floor(maxW/(size*k))), out=[];
+  let cur='', i=0;
+  for(;i<words.length;i++){
+    const w=words[i], next=cur?cur+' '+w:w;
+    if(next.length<=n){cur=next;continue;}
+    if(cur)out.push(cur);
+    cur=w;
+    if(out.length===lines-1){ cur=words.slice(i).join(' '); i=words.length; break; }
   }
+  if(cur)out.push(cur);
+  if(out.length>lines)out.length=lines;
+  if(out.length)out[out.length-1]=socFit(out[out.length-1],size,maxW,k);
+  return out;
 }
+/* one <text>; o = {f:'disp'|'sans'|'mono', s:size, w:weight, c:fill, a:anchor, ls:letter-spacing, up:uppercase} */
+function sT(x,y,txt,o){
+  const t=o.up?String(txt).toUpperCase():String(txt);
+  return '<text x="'+x+'" y="'+y+'" font-family="'+SF[o.f||'sans']+'" font-size="'+o.s+'" font-weight="'+(o.w||400)+'" fill="'+o.c+'"'
+    +(o.a?' text-anchor="'+o.a+'"':'')+(o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+socEsc(t)+'</text>';
+}
+/* who a row is about: the homepage's driver record when there is one (real name, team, colour) */
+function socMoneyShort(n){ n=Math.round(Number(n)||0); return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e4?'$'+Math.round(n/1e3)+'K':socMoney(n); }
+function socSizeFor(txt,maxW,k,lo,hi){ return Math.max(lo,Math.min(hi,Math.floor(maxW/(Math.max(String(txt).length,1)*k)))); }
+function socWho(r){
+  const id=r&&r.driver_id, D=(window.F1CI_DATA&&window.F1CI_DATA.drivers)||[];
+  const d=D.find(x=>x.id===id);
+  const col=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
+  if(d)return {name:d.name,last:d.name.split(' ').slice(-1)[0],team:d.team||'',color:col(d.color),abbr:d.abbr||d.name.split(' ').slice(-1)[0].slice(0,3).toUpperCase()};
+  const nm=r&&r.team?String(id||''):cap(id);      // prospect rows carry their display name in driver_id
+  const last=nm.split(' ').slice(-1)[0];
+  return {name:nm,last,team:(r&&r.team)||'',color:col(r&&r.color),abbr:last.slice(0,3).toUpperCase()};
+}
+const SOC_GRADE_RE=/\b(PSA|BGS|SGC|CGC|TAG|HGA|CSG)\b[^0-9]{0,14}?(\d{1,2}(?:\.5)?)\b/i;
+function socGrade(r){
+  const g=String(r.grade||'').trim();
+  if(g&&!/^raw$/i.test(g))return g;
+  const m=String(r.title||'').match(SOC_GRADE_RE);
+  return m?m[1].toUpperCase()+' '+m[2]:(g||'');
+}
+/* listing title minus the grading tail and the driver's own name (the card says who) */
+function socCardTitle(r,who){
+  let t=String(r.title||'').replace(/\s+/g,' ').trim().split(/\s+-\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|Topps Encased|Pop\b))/i)[0];
+  const parts=String(who.name||'').split(/\s+/).filter(Boolean).map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if(parts.length>1){
+    const last=parts.pop();
+    t=t.replace(new RegExp('\\s*(?:(?:'+parts.join('|')+')\\s+)*'+last+'\\b','ig'),'').replace(/\s{2,}/g,' ').trim();
+  }
+  return t||String(r.title||'');
+}
+function socEnds(d){
+  if(!d) return '';
+  const day=x=>{const t=new Date(x);return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());};
+  const n=Math.round((Date.parse(String(d).slice(0,10)+'T00:00:00Z')-day(new Date()))/864e5);
+  return n<=0?'Ends today':n===1?'Ends tomorrow':'Ends '+socDate(d);
+}
+async function socImgs(rows){
+  await Promise.all((rows||[]).filter(Boolean).map(async r=>{ if(r._img===undefined) r._img=await socLoadImg(r.image_url); }));
+}
+let socUid=0;
+/* card art on a panel2 well, the full slab visible (never cropped), on a soft team-colour glow */
+function socArt(x,y,w,h,r,who,T,o){
+  o=o||{}; const id='a'+(++socUid), c=who.color||T.teal, pad=o.pad==null?Math.round(Math.min(w,h)*.06):o.pad;
+  let s='<defs><clipPath id="'+id+'c"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.rx||16)+'"/></clipPath>'
+    +'<radialGradient id="'+id+'g" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="'+c+'" stop-opacity="'+T.glow+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>'
+    +'<g clip-path="url(#'+id+'c)"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+T.panel2+'"/>'
+    +'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#'+id+'g)"/>';
+  if(r._img) s+='<image href="'+r._img+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(w-2*pad)+'" height="'+(h-2*pad)+'" preserveAspectRatio="xMidYMid meet"/>';
+  else s+=sT(x+w/2,y+h/2+Math.round(Math.min(w,h)*.09),who.abbr,{f:'disp',s:Math.round(Math.min(w,h)*.26),w:800,c:c,a:'middle',up:true});
+  s+='</g>';
+  if(o.badge){ const g=socGrade(r); if(g){ const bs=o.badge, bw=Math.round(g.length*bs*.62+bs*1.3), bh=Math.round(bs*1.9);
+    s+='<rect x="'+(x+bs)+'" y="'+(y+bs)+'" width="'+bw+'" height="'+bh+'" rx="'+Math.round(bs*.5)+'" fill="'+T.panel+'" stroke="'+T.line+'"/>'
+      +sT(x+bs+bw/2,y+bs+bh*.68,g,{f:'mono',s:bs,w:700,c:T.txt,a:'middle',ls:1}); } }
+  if(o.live){ const bs=o.badge||20, bw=Math.round(4*bs*.62+bs*1.3), bh=Math.round(bs*1.9);
+    s+='<rect x="'+(x+w-bs-bw)+'" y="'+(y+bs)+'" width="'+bw+'" height="'+bh+'" rx="'+Math.round(bs*.5)+'" fill="'+T.panel+'" stroke="'+T.line+'"/>'
+      +sT(x+w-bs-bw/2,y+bs+bh*.68,'Live',{f:'mono',s:bs,w:700,c:T.down,a:'middle'}); }
+  return s;
+}
+function socPod(x,y,i,T,sz){
+  const w=Math.round(sz*2.7), h=Math.round(sz*1.9), tint=SOC_POD[i];
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+Math.round(sz*.45)+'" fill="'+(tint||T.panel2)+'" fill-opacity="'+(tint?(i===0?.30:.34):1)+'"/>'
+    +sT(x+w/2,y+h*.68,'P'+(i+1),{f:'mono',s:sz,w:700,c:tint?T.txt:T.muted,a:'middle'});
+}
+function socAbbr(x,y,who,T,sz){
+  const w=Math.round(sz*3.6), h=Math.round(sz*2.1);
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+Math.round(sz*.4)+'" fill="'+T.panel2+'"/>'
+    +'<rect x="'+x+'" y="'+y+'" width="'+Math.max(3,Math.round(sz*.18))+'" height="'+h+'" rx="2" fill="'+(who.color||T.line)+'"/>'
+    +sT(x+w/2+2,y+h*.67,who.abbr,{f:'mono',s:sz,w:700,c:T.txt,a:'middle',ls:.5});
+}
+/* shared frame: wordmark + stripe, eyebrow + headline, footer — the homepage's sidebar brand and view head */
+function socFrame(W,H,T,body,o){
+  const P=72, isV=H>W;
+  const date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
+  const stripe=[T.teal,T.line,T.gold,T.red,T.orange].map((c,i)=>'<rect x="'+(P+i*58)+'" y="'+(P+58)+'" width="52" height="5" rx="2.5" fill="'+c+'"/>').join('');
+  const tSize=isV?104:78, tY=isV?372:262;
+  const title=socWrap(o.title||'',tSize,W-2*P,SOC_K.disp,isV?2:1);
+  const titleSvg=title.map((l,i)=>sT(P,tY+i*Math.round(tSize*.92),l,{f:'disp',s:tSize,w:800,c:T.txt,up:true,ls:1})).join('');
+  return '<svg id="socSVG" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:'+T.bg+'">'
+    +'<rect width="'+W+'" height="'+H+'" fill="'+T.bg+'"/>'
+    +'<text x="'+P+'" y="'+(P+42)+'" font-family="'+SF.disp+'" font-size="54" font-weight="800" letter-spacing="1" fill="'+T.txt+'">F1 <tspan fill="'+T.red+'">CARD INDEX</tspan></text>'
+    +stripe
+    +sT(W-P,P+42,(o.stamp?o.stamp+' · ':'')+date,{f:'mono',s:22,w:600,c:T.muted,a:'end',ls:2,up:true})
+    +sT(P,tY-tSize-(isV?6:2),o.eyebrow||'',{f:'mono',s:isV?26:22,w:700,c:T.gold,ls:4,up:true})
+    +titleSvg
+    +body
+    +'<line x1="'+P+'" y1="'+(H-P-50)+'" x2="'+(W-P)+'" y2="'+(H-P-50)+'" stroke="'+T.line+'" stroke-width="2"/>'
+    +sT(P,H-P,'f1cardindex.com',{f:'mono',s:30,w:700,c:T.txt})
+    +sT(W-P,H-P,'The live market index',{f:'mono',s:20,w:600,c:T.muted,a:'end',ls:3,up:true})
+    +'</svg>';
+}
+/* where the content may go, under the headline and above the footer */
+function socBox(W,H,o){
+  const isV=H>W, lines=socWrap(o.title||'',isV?104:78,W-144,SOC_K.disp,isV?2:1).length;
+  const top=(isV?372:262)+(lines-1)*Math.round((isV?104:78)*.92)+(isV?58:40);
+  return {x:72,y:top,w:W-144,h:(H-72-50-(isV?40:30))-top,isV};
+}
+/* ---------- List: a leaderboard of sale rows, thumbnail on each ---------- */
 function socSVG(rows,W,H,opts){
-  opts=opts||{};
-  const pad=70, gold='#d9b878', money=v=>'$'+Math.round(Number(v)).toLocaleString();
-  const cap=s=>String(s||'').replace(/(^|[\s\-_])(\S)/g,(m,a,b)=>a+b.toUpperCase());
-  const listTop=SOC.ratio==='916'?430:300, rowH=(H-listTop-140)/rows.length;
-  let items='';
+  opts=opts||{}; const T=socT(), B=socBox(W,H,opts);
+  const gap=B.isV?18:12, rowH=Math.min(B.isV?250:150,(B.h-gap*(rows.length-1))/rows.length);
+  const sz=B.isV?1:.68;
+  let body='';
   rows.forEach((r,i)=>{
-    const y=listTop+i*rowH;
-    const dt=opts.showDate?socDate(r.sale_date):'';
-    items+=`<g transform="translate(${pad},${y})">
-      <text x="0" y="${rowH*0.42}" font-family="Arial" font-weight="800" font-size="40" fill="#3a3f45">#${i+1}</text>
-      <text x="90" y="${rowH*0.36}" font-family="Arial" font-weight="700" font-size="38" fill="#fff">${socEsc(cap(r.driver_id))}</text>
-      <text x="90" y="${rowH*0.62}" font-family="Arial" font-size="26" fill="#8a949c">${socEsc(String(r.title||'').slice(0,46))}</text>
-      <text x="${W-pad*2}" y="${rowH*0.42}" text-anchor="end" font-family="Arial" font-weight="800" font-size="46" fill="${gold}">${money(r.price_usd)}${opts.accentBids&&r.bids!=null?`<tspan font-size="26" fill="#8a949c"> ${r.bids} bids</tspan>`:``}</text>
-      ${dt?`<text x="${W-pad*2}" y="${rowH*0.42+34}" text-anchor="end" font-family="Arial" font-size="23" fill="#8a949c">${opts.dateLabel||''}${socEsc(dt)}</text>`:''}
-      ${i<rows.length-1?`<line x1="0" y1="${rowH-1}" x2="${W-pad*2}" y2="${rowH-1}" stroke="#1e2227"/>`:''}
-    </g>`;
+    const who=socWho(r), y=Math.round(B.y+i*(rowH+gap)), h=Math.round(rowH);
+    const pad=Math.round(22*sz), thH=h-2*pad, thW=Math.round(thH*.8);
+    const podX=B.x+pad+8, thX=podX+Math.round(76*sz)+Math.round(16*sz), tx=thX+thW+Math.round(26*sz);
+    const priceW=Math.round(260*sz), textW=B.x+B.w-pad-priceW-tx;
+    const nm=B.isV?who.name:who.last+(who.team?' · '+who.team:'');
+    /* names shrink to fit before they truncate: "Andrea Kimi Antonelli" should read in full */
+    const nameS=Math.max(Math.round(30*sz),Math.min(Math.round(46*sz),Math.floor(textW/(Math.max(nm.length,1)*SOC_K.disp)))), titleS=Math.round(25*sz), metaS=Math.round(20*sz);
+    const meta=[socGrade(r),opts.live?(r.bids!=null?r.bids+' bids':''):'',r.sale_date?(opts.live?socEnds(r.sale_date):socDate(r.sale_date)):''].filter(Boolean).join(' · ');
+    const tLines=socWrap(socCardTitle(r,who),titleS,textW,SOC_K.sans,B.isV?2:1);
+    body+='<rect x="'+B.x+'" y="'+y+'" width="'+B.w+'" height="'+h+'" rx="'+Math.round(18*sz)+'" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+      +'<rect x="'+B.x+'" y="'+(y+Math.round(h*.2))+'" width="6" height="'+Math.round(h*.6)+'" rx="3" fill="'+(who.color||T.line)+'"/>'
+      +socPod(podX,y+h/2-Math.round(21*sz),i,T,Math.round(22*sz))
+      +socArt(thX,y+pad,thW,thH,r,who,T,{rx:Math.round(10*sz),pad:Math.round(6*sz)})
+      +sT(tx,y+pad+nameS*.92,socFit(nm,nameS,textW,SOC_K.disp),{f:'disp',s:nameS,w:800,c:T.txt,up:true,ls:.5})
+      +tLines.map((l,j)=>sT(tx,y+pad+nameS+Math.round(12*sz)+titleS*(j+1)*1.15,l,{f:'sans',s:titleS,c:T.muted})).join('')
+      +(B.isV&&who.team?sT(tx,y+h-pad-4,socFit(who.team.toUpperCase()+(meta?' · '+meta.toUpperCase():''),metaS,textW,SOC_K.mono),{f:'mono',s:metaS,w:600,c:T.muted,ls:1}):'')
+      +(opts.live?sT(B.x+B.w-pad,y+h/2-Math.round(30*sz),'Current bid',{f:'mono',s:Math.round(17*sz),w:600,c:T.muted,a:'end',ls:2,up:true}):'')
+      +sT(B.x+B.w-pad,y+h/2+Math.round(16*sz),socMoney(r.price_usd),{f:'mono',s:Math.round(48*sz),w:700,c:T.txt,a:'end'})
+      +(!B.isV&&meta?sT(B.x+B.w-pad,y+h/2+Math.round(48*sz),socFit(meta,metaS,priceW,SOC_K.mono),{f:'mono',s:metaS,w:600,c:opts.live?T.down:T.muted,a:'end',up:true}):'')
+      +(B.isV&&meta&&!who.team?sT(B.x+B.w-pad,y+h/2+Math.round(56*sz),meta,{f:'mono',s:metaS,w:600,c:T.muted,a:'end',up:true}):'');
   });
-  const wk=(opts.stamp?opts.stamp+' &#183; ':'This week &#183; ')+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  return `<svg id="socSVG" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:#0a0c0d">
-    <rect width="${W}" height="${H}" fill="#0a0c0d"/>
-    <rect x="0" y="0" width="${W}" height="10" fill="${gold}"/>
-    <text x="${pad}" y="${SOC.ratio==='916'?170:120}" font-family="Arial" font-weight="900" font-size="${(opts.title||'TOP F1 CARD SALES').length>18?58:72}" fill="#fff">${opts.title||'TOP F1 CARD SALES'}</text>
-    <text x="${pad}" y="${SOC.ratio==='916'?250:180}" font-family="Arial" font-weight="700" font-size="40" fill="${gold}">${wk}</text>
-    ${items}
-    <text x="${pad}" y="${H-70}" font-family="Arial" font-weight="800" font-size="40" fill="#fff">f1cardindex.com</text>
-    <text x="${W-pad}" y="${H-70}" text-anchor="end" font-family="Arial" font-size="30" fill="#8a949c">live market tracker</text>
-  </svg>`;
+  return socFrame(W,H,T,body,opts);
 }
-function socHeroSVG(rows,W,H,heroData,opts){
-  opts=opts||{};
-  const gold='#d9b878', money=v=>'$'+Math.round(Number(v)).toLocaleString();
-  const cap=s=>String(s||'').replace(/(^|[\s\-_])(\S)/g,(m,a,b)=>a+b.toUpperCase());
-  const hero=rows[0], rest=rows.slice(1);
-  const isV=SOC.ratio==='916';
-  // hero image panel — solo cards fill the frame (no runner-up rows below), so extend the image nearly full-height and drop the caption to the bottom
-  const imgH=opts.solo?(isV?1680:900):(isV?980:620), imgW=W;
-  const imgBlock=heroData
-    ? `<clipPath id="hclip"><rect x="0" y="0" width="${imgW}" height="${imgH}"/></clipPath>
-       <image href="${heroData}" x="0" y="0" width="${imgW}" height="${imgH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>
-       <rect x="0" y="0" width="${imgW}" height="${imgH}" fill="url(#fade)"/>`
-    : `<rect x="0" y="0" width="${imgW}" height="${imgH}" fill="#12161a"/>
-       <text x="${W/2}" y="${imgH/2}" text-anchor="middle" font-family="Arial" font-size="40" fill="#3a3f45">no image on this sale</text>`;
-  // caption sits lower and roomier on solo cards so the image gets the space
-  const capY=opts.solo?imgH-210:imgH-160;
-  const heroDate=opts.showDate?socDate(hero.sale_date):'';
-  const heroBlock=`
-    <text x="70" y="${capY}" font-family="Arial" font-weight="700" font-size="42" fill="${gold}">${opts.kicker||'#1 SALE OF THE WEEK'}</text>
-    <text x="70" y="${capY+70}" font-family="Arial" font-weight="900" font-size="64" fill="#fff">${socEsc(cap(hero.driver_id))}</text>
-    <text x="70" y="${capY+118}" font-family="Arial" font-size="30" fill="#cdd6d1">${socEsc(String(hero.title||'').slice(0,opts.solo?60:52))}${heroDate?`<tspan fill="#8a949c">  &#183;  ${opts.dateLabel||''}${socEsc(heroDate)}</tspan>`:``}</text>
-    <text x="${W-70}" y="${capY+40}" text-anchor="end" font-family="Arial" font-weight="900" font-size="90" fill="${gold}">${money(hero.price_usd)}</text>
-    ${opts.record&&opts.record.previous_record?`<text x="${W-70}" y="${capY+80}" text-anchor="end" font-family="Arial" font-size="28" fill="#39e08a">▲ ${opts.record.pct_over!=null?opts.record.pct_over+'% over':''} prev record ${money(opts.record.previous_record)}${opts.record.previous_date?` (${socEsc(socDate(opts.record.previous_date))})`:``}</text>`:''}`;
-  // runner-up rows below the image
-  let list='';
-  const listTop=imgH+70, rowH=(rest.length&&!opts.solo)?((H-listTop-130)/rest.length):0;
-  if(!opts.solo)
-  rest.forEach((r,i)=>{
-    const y=listTop+i*rowH;
-    const dt=opts.showDate?socDate(r.sale_date):'';
-    list+=`<g transform="translate(70,${y})">
-      <text x="0" y="${rowH*0.5}" font-family="Arial" font-weight="800" font-size="34" fill="#3a3f45">#${i+2}</text>
-      <text x="80" y="${rowH*0.44}" font-family="Arial" font-weight="700" font-size="34" fill="#fff">${socEsc(cap(r.driver_id))}</text>
-      <text x="80" y="${rowH*0.72}" font-family="Arial" font-size="23" fill="#8a949c">${socEsc(String(r.title||'').slice(0,44))}${dt?` &#183; ${opts.dateLabel||''}${socEsc(dt)}`:``}</text>
-      <text x="${W-140}" y="${rowH*0.55}" text-anchor="end" font-family="Arial" font-weight="800" font-size="40" fill="${gold}">${money(r.price_usd)}</text>
-      ${i<rest.length-1?`<line x1="0" y1="${rowH-1}" x2="${W-140}" y2="${rowH-1}" stroke="#1e2227"/>`:''}
-    </g>`;
-  });
-  const wk=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  return `<svg id="socSVG" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:#0a0c0d">
-    <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a0c0d" stop-opacity="0.15"/>
-      <stop offset="0.55" stop-color="#0a0c0d" stop-opacity="0"/>
-      <stop offset="1" stop-color="#0a0c0d" stop-opacity="0.96"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="#0a0c0d"/>
-    ${imgBlock}
-    <rect x="0" y="0" width="${W}" height="10" fill="${gold}"/>
-    ${heroBlock}
-    ${list}
-    <text x="70" y="${H-55}" font-family="Arial" font-weight="800" font-size="38" fill="#fff">f1cardindex.com</text>
-    <text x="${W-70}" y="${H-55}" text-anchor="end" font-family="Arial" font-size="27" fill="#8a949c">${opts.stamp||'This week'} &#183; ${wk}</text>
-  </svg>`;
+/* ---------- Hero: the #1 card as a homepage sale card, runners-up as a podium list ---------- */
+function socHeroSVG(rows,W,H,_unused,opts){
+  opts=opts||{}; const T=socT(), B=socBox(W,H,opts);
+  const hero=rows[0], who=socWho(hero), rest=opts.solo?[]:rows.slice(1);
+  const live=!!opts.live;
+  const meta=[socGrade(hero),live&&hero.bids!=null?hero.bids+' bids':'',hero.sale_date?(live?socEnds(hero.sale_date):socDate(hero.sale_date)):''].filter(Boolean).join(' · ');
+  const rec=opts.record&&opts.record.previous_record?('▲ '+(opts.record.pct_over!=null?opts.record.pct_over+'% over the ':'Beats the ')+'previous record, '+socMoney(opts.record.previous_record)+(opts.record.previous_date?' ('+socDate(opts.record.previous_date)+')':'')):'';
+  let body='';
+  if(B.isV){
+    const listH=rest.length?rest.length*74+22:0;
+    const panelH=B.h-listH, mediaH=panelH-(rec?396:346), x=B.x, y=B.y, w=B.w;
+    const titleLines=socWrap(socCardTitle(hero,who),28,w-64,SOC_K.sans,2);
+    body+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+panelH+'" rx="24" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+      +socArt(x+18,y+18,w-36,mediaH-18,hero,who,T,{rx:16,badge:22,live})
+      +'<circle cx="'+(x+40)+'" cy="'+(y+mediaH+44)+'" r="7" fill="'+(who.color||T.teal)+'"/>'
+      +sT(x+58,y+mediaH+52,socFit(who.team||'',22,w-120,SOC_K.mono),{f:'mono',s:22,w:600,c:T.muted,ls:3,up:true})
+      +sT(x+32,y+mediaH+116,socFit(who.name,66,w-64,SOC_K.disp),{f:'disp',s:66,w:800,c:T.txt,up:true,ls:.5})
+      +titleLines.map((l,j)=>sT(x+32,y+mediaH+160+j*36,l,{f:'sans',s:28,c:T.muted})).join('')
+      +'<line x1="'+(x+32)+'" y1="'+(y+mediaH+218)+'" x2="'+(x+w-32)+'" y2="'+(y+mediaH+218)+'" stroke="'+T.line+'" stroke-width="2"/>'
+      +sT(x+32,y+mediaH+252,live?'Current bid':'Sold for',{f:'mono',s:20,w:600,c:T.muted,ls:3,up:true})
+      +sT(x+32,y+mediaH+322,socMoney(hero.price_usd),{f:'mono',s:72,w:700,c:T.txt})
+      +sT(x+w-32,y+mediaH+318,meta,{f:'mono',s:22,w:600,c:live?T.down:T.muted,a:'end',up:true})
+      +(rec?sT(x+32,y+mediaH+368,socFit(rec,22,w-64,SOC_K.mono),{f:'mono',s:22,w:700,c:T.up}):'');
+    rest.forEach((r,i)=>{
+      const rw=socWho(r), ry=y+panelH+22+i*74;
+      body+=socPod(x,ry+14,i+1,T,20)+socAbbr(x+74,ry+12,rw,T,20)
+        +sT(x+164,ry+50,socFit(rw.name,38,w-164-250,SOC_K.disp),{f:'disp',s:38,w:800,c:T.txt,up:true})
+        +sT(x+w,ry+50,socMoney(r.price_usd),{f:'mono',s:36,w:700,c:T.txt,a:'end'})
+        +(i<rest.length-1?'<line x1="'+x+'" y1="'+(ry+72)+'" x2="'+(x+w)+'" y2="'+(ry+72)+'" stroke="'+T.line+'" stroke-width="2"/>':'');
+    });
+  }else{
+    // feed: the card well on the left, the sale on the right, runners-up under it
+    const artW=Math.round(B.h*.68), x=B.x, y=B.y, rx=x+artW+44, rw=B.x+B.w-rx;
+    const titleLines=socWrap(socCardTitle(hero,who),23,rw,SOC_K.sans,opts.solo?4:2);
+    body+='<rect x="'+x+'" y="'+y+'" width="'+artW+'" height="'+B.h+'" rx="22" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+      +socArt(x+14,y+14,artW-28,B.h-28,hero,who,T,{rx:14,badge:18,live});
+    let ty=y+30;
+    body+='<circle cx="'+(rx+7)+'" cy="'+(ty-7)+'" r="7" fill="'+(who.color||T.teal)+'"/>'+sT(rx+24,ty,socFit(who.team||'',20,rw-24,SOC_K.mono),{f:'mono',s:20,w:600,c:T.muted,ls:3,up:true});
+    const nameL=socWrap(who.name,58,rw,SOC_K.disp,2);
+    nameL.forEach((l,j)=>{ body+=sT(rx,ty+66+j*54,l,{f:'disp',s:58,w:800,c:T.txt,up:true}); });
+    ty+=66+(nameL.length-1)*54+16;
+    titleLines.forEach((l,j)=>{ body+=sT(rx,ty+30+j*31,l,{f:'sans',s:23,c:T.muted}); });
+    ty+=30+(titleLines.length-1)*31+44;
+    body+=sT(rx,ty,live?'Current bid':'Sold for',{f:'mono',s:18,w:600,c:T.muted,ls:3,up:true})
+      +sT(rx,ty+66,socMoney(hero.price_usd),{f:'mono',s:64,w:700,c:T.txt})
+      +sT(rx,ty+104,socFit(meta,20,rw,SOC_K.mono),{f:'mono',s:20,w:600,c:live?T.down:T.muted,up:true})
+      +(rec?sT(rx,ty+140,socFit(rec,19,rw,SOC_K.mono),{f:'mono',s:19,w:700,c:T.up}):'');
+    const ly=Math.max(ty+(rec?170:136),y+B.h-rest.length*62);
+    rest.forEach((r,i)=>{
+      const w2=socWho(r), ry=ly+i*62;
+      body+=socPod(rx,ry+12,i+1,T,16)+socAbbr(rx+56,ry+10,w2,T,16)
+        +sT(rx+128,ry+42,socFit(w2.last,32,rw-128-170,SOC_K.disp),{f:'disp',s:32,w:800,c:T.txt,up:true})
+        +sT(rx+rw,ry+42,socMoney(r.price_usd),{f:'mono',s:28,w:700,c:T.txt,a:'end'});
+    });
+  }
+  return socFrame(W,H,T,body,opts);
 }
+/* ---------- Recap: the homepage KPI tiles + the top sale ---------- */
 function socRecapSVG(w,top,W,H){
-  const gold='#d9b878', money=v=>'$'+Math.round(Number(v||0)).toLocaleString();
-  const cap=s=>String(s||'').replace(/(^|[\s\-_])(\S)/g,(m,a,b)=>a+b.toUpperCase());
-  const isV=H>W;
+  const T=socT();
   // quote sales that HAPPENED, not rows we happened to log. A quiet week falls
   // back to the 30-day view and relabels itself rather than printing a backfill.
   const has7=(w.sold_7d!=null||w.sold_vol_7d!=null);
@@ -1204,41 +1347,82 @@ function socRecapSVG(w,top,W,H){
   const period=!has7?'this week':(quiet?'in the last 30 days':'this week');
   const vol=!has7?w.total_volume:(quiet?w.sold_vol_30d:w.sold_vol_7d);
   const cnt=!has7?w.sales_count:(quiet?w.sold_30d:w.sold_7d);
-  const stats=[
-    [money(vol), 'tracked in sales '+period],
-    [(cnt||0)+'', 'sales logged'],
-    [(w.live_now||0)+'', 'auctions live right now']
-  ];
-  let block='';
-  const startY=isV?520:360, gap=isV?300:200;
-  stats.forEach((s,i)=>{ const y=startY+i*gap;
-    block+=`<text x="${W/2}" y="${y}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${i===0?120:96}" fill="${i===0?gold:'#fff'}">${socEsc(s[0])}</text>
-      <text x="${W/2}" y="${y+56}" text-anchor="middle" font-family="Arial" font-size="34" fill="#8a949c">${socEsc(s[1])}</text>`;
-  });
-  const wk=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  const topLine=top&&top[0]?`<text x="${W/2}" y="${H-180}" text-anchor="middle" font-family="Arial" font-size="30" fill="#8a949c">Top sale: ${socEsc(cap(top[0].driver_id))} ${money(top[0].price_usd)}</text>`:'';
-  return `<svg id="socSVG" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:#0a0c0d">
-    <rect width="${W}" height="${H}" fill="#0a0c0d"/>
-    <rect x="0" y="0" width="${W}" height="10" fill="${gold}"/>
-    <text x="${W/2}" y="${isV?230:150}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="76" fill="#fff">F1 CARD MARKET</text>
-    <text x="${W/2}" y="${isV?300:210}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="40" fill="${gold}">${quiet?'Last 30 days':'This week'} &#183; ${wk}</text>
-    ${block}
-    ${topLine}
-    <text x="${W/2}" y="${H-90}" text-anchor="middle" font-family="Arial" font-weight="800" font-size="40" fill="#fff">f1cardindex.com</text>
-  </svg>`;
+  const o={eyebrow:'F1 card market',title:quiet?'The last 30 days':'This week in cards',stamp:quiet?'Last 30 days':'This week'};
+  const B=socBox(W,H,o);
+  const tiles=[['Market volume',socMoney(vol),'tracked in sales '+period],['Sales logged',String(cnt||0),'verified, '+period],['Live auctions',String(w.live_now||0),'on the block right now']];
+  const one=top&&top[0];
+  let body='';
+  if(B.isV){
+    const gap=22, saleH=one?430:0, tH=Math.min(330,(B.h-saleH-(one?70:0)-gap*2)/3);
+    tiles.forEach((t,i)=>{ const y=Math.round(B.y+i*(tH+gap));
+      body+='<rect x="'+B.x+'" y="'+y+'" width="'+B.w+'" height="'+Math.round(tH)+'" rx="22" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +sT(B.x+36,y+56,t[0],{f:'mono',s:22,w:600,c:T.muted,ls:3,up:true})
+        +sT(B.x+36,y+Math.round(tH*.64),t[1],{f:'mono',s:socSizeFor(t[1],B.w-72,SOC_K.mono,64,i===0?120:104),w:700,c:i===0?T.gold:T.txt})
+        +sT(B.x+36,y+Math.round(tH)-30,t[2],{f:'sans',s:24,c:T.muted}); });
+    if(one){ const y=Math.round(B.y+3*(tH+gap))+26, who=socWho(one), cardH=saleH-40, artH=cardH-40, artW=Math.round(artH*.78), tx=B.x+20+artW+34, tw=B.x+B.w-30-tx;
+      const nS=socSizeFor(who.name,tw,SOC_K.disp,34,56);
+      body+=sT(B.x,y+20,'Top sale '+period,{f:'mono',s:22,w:700,c:T.gold,ls:4,up:true})
+        +'<rect x="'+B.x+'" y="'+(y+40)+'" width="'+B.w+'" height="'+cardH+'" rx="22" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +socArt(B.x+20,y+60,artW,artH,one,who,T,{rx:12,pad:8,badge:18})
+        +'<circle cx="'+(tx+7)+'" cy="'+(y+100)+'" r="7" fill="'+(who.color||T.teal)+'"/>'
+        +sT(tx+24,y+107,socFit(who.team||'',20,tw-24,SOC_K.mono),{f:'mono',s:20,w:600,c:T.muted,ls:3,up:true})
+        +sT(tx,y+107+nS+10,socFit(who.name,nS,tw,SOC_K.disp),{f:'disp',s:nS,w:800,c:T.txt,up:true})
+        +socWrap(socCardTitle(one,who),24,tw,SOC_K.sans,3).map((l,j)=>sT(tx,y+107+nS+52+j*31,l,{f:'sans',s:24,c:T.muted})).join('')
+        +sT(tx,y+cardH-22,socMoney(one.price_usd),{f:'mono',s:60,w:700,c:T.txt})
+        +sT(B.x+B.w-30,y+cardH-26,socDate(one.sale_date).toUpperCase(),{f:'mono',s:20,w:600,c:T.muted,a:'end'}); }
+  }else{
+    const gap=20, tW=(B.w-gap*2)/3, tH=one?Math.round(B.h*.5):B.h;
+    tiles.forEach((t,i)=>{ const x=Math.round(B.x+i*(tW+gap));
+      body+='<rect x="'+x+'" y="'+B.y+'" width="'+Math.round(tW)+'" height="'+tH+'" rx="20" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +sT(x+26,B.y+46,t[0],{f:'mono',s:18,w:600,c:T.muted,ls:2,up:true})
+        +sT(x+26,B.y+Math.round(tH*.62),i===0?socMoneyShort(vol):t[1],{f:'mono',s:socSizeFor(i===0?socMoneyShort(vol):t[1],tW-52,SOC_K.mono,40,72),w:700,c:i===0?T.gold:T.txt})
+        +socWrap(t[2],19,tW-52,SOC_K.sans,2).map((l,j)=>sT(x+26,B.y+tH-46+j*24,l,{f:'sans',s:19,c:T.muted})).join(''); });
+    if(one){ const y=B.y+tH+gap, h=B.h-tH-gap, who=socWho(one);
+      body+='<rect x="'+B.x+'" y="'+y+'" width="'+B.w+'" height="'+h+'" rx="20" fill="'+T.panel+'" stroke="'+T.line+'" stroke-width="2"/>'
+        +socArt(B.x+16,y+16,Math.round((h-32)*.8),h-32,one,who,T,{rx:10,pad:6})
+        +sT(B.x+Math.round((h-32)*.8)+44,y+52,'Top sale '+period,{f:'mono',s:18,w:700,c:T.gold,ls:3,up:true})
+        +sT(B.x+Math.round((h-32)*.8)+44,y+104,socFit(who.name,socSizeFor(who.name,B.w-Math.round((h-32)*.8)-44-260,SOC_K.disp,28,44),B.w-Math.round((h-32)*.8)-44-260,SOC_K.disp),{f:'disp',s:socSizeFor(who.name,B.w-Math.round((h-32)*.8)-44-260,SOC_K.disp,28,44),w:800,c:T.txt,up:true})
+        +sT(B.x+Math.round((h-32)*.8)+44,y+142,socFit(socCardTitle(one,who),20,B.w-Math.round((h-32)*.8)-44-260,SOC_K.sans),{f:'sans',s:20,c:T.muted})
+        +sT(B.x+B.w-26,y+104,socMoney(one.price_usd),{f:'mono',s:46,w:700,c:T.txt,a:'end'}); }
+  }
+  return socFrame(W,H,T,body,o);
+}
+/* ---------- fonts for export: the homepage's own Google Fonts, embedded so the PNG matches the preview ---------- */
+const SOC_FONT_URL='https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Sora:wght@400;600&family=JetBrains+Mono:wght@500;600;700&display=swap';
+let socFontsP=null;
+function socFonts(){
+  if(socFontsP) return socFontsP;
+  socFontsP=(async()=>{
+    const css=await (await fetch(SOC_FONT_URL)).text();
+    const re=/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g, keep=[], files={};
+    let m; while((m=re.exec(css))){ if(m[1]==='latin'||m[1]==='latin-ext') keep.push(m[2]); }
+    const urls=[...new Set(keep.map(b=>(b.match(/url\(([^)]+)\)/)||[])[1]).filter(Boolean))];
+    await Promise.all(urls.map(async u=>{
+      const buf=new Uint8Array(await (await fetch(u)).arrayBuffer());
+      let bin=''; for(let i=0;i<buf.length;i+=0x8000) bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+      files[u]='data:font/woff2;base64,'+btoa(bin);
+    }));
+    return keep.map(b=>'@font-face{'+b.replace(/url\(([^)]+)\)/,(x,u)=>'url('+(files[u]||u)+')')+'}').join('\n');
+  })().catch(()=>{ socFontsP=null; return ''; });
+  return socFontsP;
 }
 function socEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function socSvgPngBlob(svg){
-  return new Promise((res,rej)=>{
-    const xml=new XMLSerializer().serializeToString(svg);
-    const W=+svg.getAttribute('width'), H=+svg.getAttribute('height');
-    const img=new Image(); img.crossOrigin='anonymous';
-    img.onload=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H;
-      c.getContext('2d').drawImage(img,0,0);
-      c.toBlob(b=>b?res(b):rej(new Error('canvas encode failed'))); };
-    img.onerror=()=>rej(new Error('SVG render failed'));
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
-  });
+async function socSvgPngBlob(svg){
+  /* an SVG drawn as an image can't see the page's web fonts — embed them */
+  const css=await socFonts();
+  const node=svg.cloneNode(true);
+  if(css){ const st=document.createElementNS('http://www.w3.org/2000/svg','style'); st.textContent=css; node.insertBefore(st,node.firstChild); }
+  const xml=new XMLSerializer().serializeToString(node);
+  const W=+svg.getAttribute('width'), H=+svg.getAttribute('height');
+  const img=new Image();
+  await new Promise((res,rej)=>{ img.onload=res; img.onerror=()=>rej(new Error('SVG render failed'));
+    img.src=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'})); });
+  try{ if(img.decode) await img.decode(); }catch(e){}
+  await new Promise(r=>setTimeout(r,80));       // embedded fonts settle a beat after load
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  c.getContext('2d').drawImage(img,0,0);
+  URL.revokeObjectURL(img.src);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('canvas encode failed')),'image/png'));
 }
 function socDownloadPair(){
   const txt=($('socCaption')&&$('socCaption').value.trim())||socCaptionFor(SOC);
