@@ -1064,7 +1064,9 @@ function cardSpec(s){
 function compKey(d,card){
   const c=cardSpec({card});
   if(!d||!c.num||!c.year)return '';
-  return [d.id,c.year,c.line.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),c.num.toLowerCase(),c.run].join('|');
+  /* word order and filler vary between listings ("Sapphire Edition F1" / "F1 Sapphire Edition") */
+  const words=[...new Set(c.line.toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w&&!/^(f1|formula|one|1|edition|card|cards|the)$/.test(w)))].sort().join(' ');
+  return [d.id,c.year,words,c.num.toLowerCase(),c.run].join('|');
 }
 function headline(d,head){
   const esc_=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1077,51 +1079,60 @@ function headline(d,head){
 }
 let currentSale=null,saleFrom='#sales',pendingArt=null;
 const scrollMem={},routeKey=(v,drv,sid)=>v==='driver'?drv:v==='sale'?'sale/'+sid:v;
-function findSale(id){return DATA.sales.find(s=>saleId(s)===id);}
+/* The archive carries each driver's top-10 board. A sale page fetches the driver's full
+   approved history (anon can read status=approved rows) so copies, rank and "more" cover
+   everything on file -- and those extra sales get pages too. */
+const DRV_EXTRA={},DRV_LOAD={};
+function loadDriverSales(id){
+  if(DRV_LOAD[id])return DRV_LOAD[id];
+  const d=byId[id];
+  DRV_LOAD[id]=(d&&SB?sbGet('/rest/v1/f1_sales?driver_id=eq.'+encodeURIComponent(id)+'&status=eq.approved&select=title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url&order=price_usd.desc&limit=200'):Promise.resolve(null))
+    .then(rows=>{
+      const mine=DATA.sales.filter(x=>x.d===d);
+      const urls=new Set(mine.map(x=>x.url).filter(Boolean)), keys=new Set(mine.map(x=>x.card.toLowerCase()+'|'+x.price));
+      DRV_EXTRA[id]=(Array.isArray(rows)?rows:[]).map(r=>{const card=cleanTitle(r);return {d,card,grade:gradeOf(card,r.grade||'Raw'),price:Math.round(Number(r.price_usd)||0),date:r.sale_date||'',source:normSource(r.source),url:r.url||'',img:r.image_url||''};})
+        .filter(x=>x.price>0&&!(x.url&&urls.has(x.url))&&!keys.has(x.card.toLowerCase()+'|'+x.price));
+      return DRV_EXTRA[id];
+    });
+  return DRV_LOAD[id];
+}
+const allDriverSales=d=>driverSales(d).concat(DRV_EXTRA[d.id]||[]).sort((a,b)=>b.price-a.price);
+function findSale(id){
+  return DATA.sales.find(s=>saleId(s)===id)||Object.values(DRV_EXTRA).reduce((hit,list)=>hit||list.find(s=>saleId(s)===id),null);
+}
 function renderSaleDetail(id){
   const box=$('#sdBody');
   const s=findSale(id);
   $('#crumb').textContent='Sale';
   if(!s){
-    const loading=DATA.live==='loading';
-    box.innerHTML='<div class="card sd-empty"'+(loading?' aria-busy="true"':'')+'>'+
-      '<h1 id="h-sale" tabindex="-1">'+(loading?'Loading this sale\u2026':'This sale isn\u2019t on file')+'</h1>'+
-      (loading?'':'<p class="lede" style="margin:10px auto 18px">It may have been corrected or removed from the archive since the link was shared.</p><a class="btn" href="#sales">Browse the sales archive</a>')+'</div>';
-    document.title=(loading?'Loading sale':'Sale not found')+' \u00b7 F1 Card Index';
+    /* ids lead with the driver -- a shared link to a sale beyond the top-10 board needs that driver's history first */
+    const drv=id.slice(0,id.lastIndexOf('-'));
+    const waiting=DATA.live==='loading'||(byId[drv]&&!DRV_EXTRA[drv]);
+    if(waiting&&DATA.live!=='loading')loadDriverSales(drv).then(()=>{if(current==='sale'&&currentSale===id)renderSaleDetail(id);});
+    box.innerHTML='<div class="card sd-empty"'+(waiting?' aria-busy="true"':'')+'>'+
+      '<h1 id="h-sale" tabindex="-1">'+(waiting?'Loading this sale…':'This sale isn’t on file')+'</h1>'+
+      (waiting?'':'<p class="lede" style="margin:10px auto 18px">It may have been corrected or removed from the archive since the link was shared.</p><a class="btn" href="#sales">Browse the sales archive</a>')+'</div>';
+    document.title=(waiting?'Loading sale':'Sale not found')+' · F1 Card Index';
     return;
   }
   const d=s.d, c=cardSpec(s), href=s.url?wrapEbay(s.url):'';
-  const mine=driverSales(d), rank=mine.indexOf(s)+1;
-  const all=DATA.sales.length, above=DATA.sales.filter(x=>x.price>s.price).length, pct=Math.max(1,Math.ceil((above+1)/all*100));
-  const key=compKey(d,s.card);
-  const comps=key?DATA.sales.filter(x=>x!==s&&compKey(x.d,x.card)===key).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))):[];
-  const liveSame=key?DATA.auctions.filter(a=>compKey(byId[a.driver_id],a.title)===key):[];
-  const liveDrv=DATA.auctions.filter(a=>a.driver_id===d.id&&!liveSame.includes(a)).sort((a,b)=>String(a.ends_on).localeCompare(String(b.ends_on)));
-  const more=mine.filter(x=>x!==s&&!comps.includes(x)).slice(0,8);
   const cl=D.checklistPages[d.id];
   const ln=lastName(d.name);
   const src=s.source||'the source';
-
   const spec=[c.year,c.num?'#'+c.num:'',c.run===1?'1/1':c.serial?c.serial:'',s.grade].filter(Boolean).map(x=>'<li>'+esc(x)+'</li>')
     .concat([c.rookie?'<li class="hl">Rookie</li>':'',c.auto?'<li class="hl">Autograph</li>':'',c.patch?'<li class="hl">Patch</li>':'',c.run===1?'<li class="hl">One of one</li>':'']).join('');
-  const ctx=[];
-  if(mine.length>1)ctx.push(rank===1?'The biggest of '+mine.length+' '+esc(ln)+' sales on file':'#'+rank+' of '+mine.length+' '+esc(ln)+' sales on file');
-  if(all>20&&pct<=25)ctx.push('Top '+pct+'% of all '+all.toLocaleString('en-US')+' sales on the Index');
-  if(comps.length){const hi=comps.reduce((a,x)=>x.price>a.price?x:a,comps[0]);
-    ctx.push(comps.length+' other cop'+(comps.length===1?'y':'ies')+' of this card on file'+(hi.price!==s.price?' \u2014 '+(hi.price>s.price?'top':'next best')+' '+money(hi.price)+(hi.grade?' ('+esc(hi.grade)+')':''):''));}
-  if(liveSame.length)ctx.push('Another copy is live right now \u2014 '+money(liveSame[0].current_bid)+' current bid');
 
   box.innerHTML='<div class="sd" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
     '<div class="card sd-media"><div class="media" id="sdArt">'+tileHtml(d,!!s.img)+
-      (s.img?'<img src="'+esc(s.img)+'" alt="'+esc(d.name+' \u2014 '+c.head)+'" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'')+
+      (s.img?'<img src="'+esc(s.img)+'" alt="'+esc(d.name+' — '+c.head)+'" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'')+
       (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</div></div>'+
     '<div class="sd-info">'+
-      '<a class="team-pill" href="'+boardHref(d.id)+'"><span class="dot"></span>'+esc(d.name)+' \u00b7 '+esc(d.team)+'</a>'+
+      '<a class="team-pill" href="'+boardHref(d.id)+'"><span class="dot"></span>'+esc(d.name)+' · '+esc(d.team)+'</a>'+
       '<h1 id="h-sale" tabindex="-1">'+esc(headline(d,c.head))+'</h1>'+
       (spec?'<ul class="sd-spec" aria-label="Card details">'+spec+'</ul>':'')+
       '<div class="card sd-price"><span class="label">Sold for</span><span class="sd-p">'+money(s.price)+'</span>'+
-        '<span class="sd-when">'+esc([fmtDate(s.date),s.source].filter(Boolean).join(' \u00b7 '))+'</span></div>'+
-      (ctx.length?'<ul class="sd-ctx">'+ctx.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
+        '<span class="sd-when">'+esc([fmtDate(s.date),s.source].filter(Boolean).join(' · '))+'</span></div>'+
+      '<ul class="sd-ctx" id="sdCtx" hidden></ul>'+
       '<div class="btn-row">'+
         (href?'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">View the original sale on '+esc(src)+' &nearr;</a>':'')+
         '<a class="btn ghost" href="'+boardHref(d.id)+'">'+esc(ln)+' board &rarr;</a>'+
@@ -1129,15 +1140,39 @@ function renderSaleDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
-    '</div></div>'+
+    '</div></div><div id="sdRest"></div>';
+  document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
+  fillSaleContext(s);
+  refade(box);
+  /* the driver's full history lands after first paint: refresh only the context, never the hero */
+  if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='sale'&&currentSale===id)fillSaleContext(s);});
+}
+function fillSaleContext(s){
+  const d=s.d, ln=lastName(d.name);
+  const mine=allDriverSales(d), rank=mine.indexOf(s)+1;
+  const all=DATA.sales.length, above=DATA.sales.filter(x=>x.price>s.price).length, pct=Math.max(1,Math.ceil((above+1)/all*100));
+  const key=compKey(d,s.card);
+  const comps=key?mine.filter(x=>x!==s&&compKey(x.d,x.card)===key).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))):[];
+  const liveSame=key?DATA.auctions.filter(a=>compKey(byId[a.driver_id],a.title)===key):[];
+  const liveDrv=DATA.auctions.filter(a=>a.driver_id===d.id&&!liveSame.includes(a)).sort((a,b)=>String(a.ends_on).localeCompare(String(b.ends_on)));
+  const more=mine.filter(x=>x!==s&&!comps.includes(x)).slice(0,8);
+  const ctx=[];
+  if(mine.length>1&&rank>0)ctx.push(rank===1?'The biggest of '+mine.length+' '+esc(ln)+' sales on file':'#'+rank+' of '+mine.length+' '+esc(ln)+' sales on file');
+  if(all>20&&pct<=25)ctx.push('Top '+pct+'% of all '+all.toLocaleString('en-US')+' sales on the Index');
+  if(comps.length){const hi=comps.reduce((a,x)=>x.price>a.price?x:a,comps[0]);
+    ctx.push(comps.length+' other cop'+(comps.length===1?'y':'ies')+' of this card on file'+(hi.price!==s.price?' — '+(hi.price>s.price?'top':'next best')+' '+money(hi.price)+(hi.grade?' ('+esc(hi.grade)+')':''):''));}
+  if(liveSame.length)ctx.push('Another copy is live right now — '+money(liveSame[0].current_bid)+' current bid');
+  const ul=$('#sdCtx'), rest=$('#sdRest');
+  if(!ul||!rest)return;
+  ul.innerHTML=ctx.map(x=>'<li>'+x+'</li>').join('');
+  ul.hidden=!ctx.length;
+  rest.innerHTML=
     (comps.length?'<section class="sec" aria-labelledby="h-sdcomp"><div class="sec-h"><h2 id="h-sdcomp">Same card, other copies</h2><span class="label">'+comps.length+' on file</span></div>'+
       '<div class="grid-cards">'+comps.slice(0,8).map(saleCard).join('')+'</div></section>':'')+
     (liveSame.length||liveDrv.length?'<section class="sec" aria-labelledby="h-sdlive"><div class="sec-h"><h2 id="h-sdlive">'+(liveSame.length?'This card is live now':'Live '+esc(ln)+' auctions')+'</h2><a class="more" href="#auctions">All live lots &rarr;</a></div>'+
       '<div class="grid-cards">'+liveSame.concat(liveDrv).slice(0,4).map(auctionCard).join('')+'</div></section>':'')+
     (more.length?'<section class="sec" aria-labelledby="h-sdmore"><div class="sec-h"><h2 id="h-sdmore">More '+esc(ln)+' cards</h2><a class="more" href="'+boardHref(d.id)+'">Full '+esc(ln)+' board &rarr;</a></div>'+
       '<div class="grid-cards">'+more.map(saleCard).join('')+'</div></section>':'');
-  document.title=d.name+' \u2014 '+c.head+' \u00b7 '+money(s.price)+' | F1 Card Index';
-  refade(box);
 }
 function saleCard(s){
   const d=s.d;
