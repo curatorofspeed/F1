@@ -152,6 +152,7 @@ class Sale:
     currency: str = "USD"
     sale_type: Optional[str] = None      # auction | best_offer | buy_now
     sale_date: Optional[str] = None      # YYYY-MM-DD
+    ends_at: Optional[str] = None        # ISO timestamp the auction closes (drives the site's live countdown)
     bids: Optional[int] = None
     image_url: Optional[str] = None
     status: str = "pending"              # pending | approved | rejected
@@ -237,14 +238,15 @@ def to_usd(price: float, currency: str) -> Optional[float]:
 
 def build_sale(source: str, source_item_id: str, url: str, title: str,
                price: float, currency: str = "USD", sale_date: str = None,
-               sale_type: str = None, bids: int = None, image_url: str = None) -> Optional[Sale]:
+               sale_type: str = None, bids: int = None, image_url: str = None,
+               ends_at: str = None) -> Optional[Sale]:
     if not title: return None          # nothing to parse/match on
     excl = is_excluded(title)
     parsed = parse_title(title)
     s = Sale(source=source, source_item_id=source_item_id, url=url, title=title,
              price_original=price, currency=(currency or "USD").upper(),
              price_usd=to_usd(price, currency), sale_date=sale_date,
-             sale_type=sale_type, bids=bids, image_url=image_url,
+             sale_type=sale_type, bids=bids, image_url=image_url, ends_at=ends_at or None,
              **{k: v for k, v in parsed.items() if k != "flags"})
     s.flags = parsed.get("flags", [])
     if not s.driver_id and s.status != "rejected":
@@ -354,7 +356,7 @@ class GoldinAdapter(Adapter):
                     continue
                 s = build_sale(self.source, it["id"], it["url"], it["title"], price=it["price"],
                                currency="USD", sale_date=it["sale_date"], sale_type=it["sale_type"],
-                               bids=it["bids"], image_url=it["image_url"])
+                               bids=it["bids"], image_url=it["image_url"], ends_at=it.get("ends_at"))
                 if not s or s.driver_id != driver["id"]:
                     continue
                 if it["live"]:
@@ -381,6 +383,7 @@ class GoldinAdapter(Adapter):
         return {
             "id": slug, "url": f"{self.base}/item/{slug}", "title": title, "price": price,
             "sale_date": (lot.get("end_timestamp") or "")[:10] or None,
+            "ends_at": lot.get("end_timestamp") or None,
             "sale_type": "buy_now" if lot.get("auction_type") == "Fixed_Price" else "auction",
             "bids": (int(lot["number_of_bids"]) if lot.get("number_of_bids") else None),
             "image_url": (f"{self.IMG_BASE}/{lid}/{pimg}@1x" if (lid and pimg) else None),
@@ -730,6 +733,7 @@ class EbayBrowseAdapter(Adapter):
                            it.get("itemId") or it.get("legacyItemId") or "",
                            it.get("itemWebUrl") or "", it.get("title"), price, cur,
                            sale_date=(it.get("itemEndDate") or "")[:10] or None,
+                           ends_at=(it.get("itemEndDate") or None),
                            sale_type=("auction" if is_auction else "buy_now"),
                            bids=(it.get("bidCount") if is_auction else None),
                            image_url=((it.get("image") or {}).get("imageUrl")))
@@ -867,7 +871,8 @@ def finalize_closed():
             patch = {"price_usd": round(price), "price_original": price, "sale_type": "auction",
                      "flags": sorted(set(keep + ["goldin_sold", f"finalized:{method}"]))}
             if lot.get("number_of_bids"): patch["bids"] = int(lot["number_of_bids"])
-            if lot.get("end_timestamp"): patch["sale_date"] = lot["end_timestamp"][:10]
+            if lot.get("end_timestamp"):
+                patch["sale_date"] = lot["end_timestamp"][:10]; patch["ends_at"] = lot["end_timestamp"]
             tally["sold"] += 1
         elif status.startswith("Completed"):
             patch = {"flags": sorted(set(keep + ["unsold", f"finalized:{method}"]))}
@@ -1001,12 +1006,12 @@ def selftest():
     it = GoldinAdapter()._lot_to_item(real_lot)
     l1 = (it and it["price"] == 275.0 and it["live"] is True and it["bids"] == 22
           and it["url"].endswith("/item/2025-topps-chrome-helmet-collection-hc-1-kimi-antonelli-rookie-card-psgek50")
-          and it["sale_date"] == "2026-07-03"
+          and it["sale_date"] == "2026-07-03" and it["ends_at"] == "2026-07-03T02:00:00Z"
           and it["image_url"] == "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202606-2222-0355-1ae3725c-94de-452c-ad7b-8277644099ae/5eccec1c-8d20-4188-9c5c-6966978423d0@1x")
     s = build_sale("goldin", it["id"], it["url"], it["title"], price=it["price"],
-                   sale_date=it["sale_date"], sale_type=it["sale_type"], bids=it["bids"])
+                   sale_date=it["sale_date"], sale_type=it["sale_type"], bids=it["bids"], ends_at=it["ends_at"])
     l2 = (s and s.driver_id == "antonelli" and s.is_rookie and s.set_name == "Topps Chrome"
-          and s.price_usd == 275)
+          and s.price_usd == 275 and s.ends_at == "2026-07-03T02:00:00Z")
     for label, cond in [("_lot_to_item maps fields", bool(l1)),
                         ("build_sale matches driver/RC/set", bool(l2))]:
         ok &= cond
