@@ -163,7 +163,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <nav class="sitenav">
   <a class="brand" href="/">F1 CARD INDEX</a>
   <span class="spacer"></span>
-  <a href="/drivers/antonelli">Live prices</a>
+  <a href="{{LIVE}}">Live prices</a>
   <a href="/kimi-antonelli-rookie-card-guide">RC guide</a>
   <a href="/sets">Sets</a>
   <!--MKT <a href="/shop">Shop</a> MKT-->
@@ -204,7 +204,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 <section id="topvalues">
   <h2>TOP VALUES<span class="dot">.</span></h2>
-  <div class="gsub">Recorded Antonelli sales — mirrors the Top 10 board on the F1 Card Index homepage. Update both from the same array.</div>
+  <div class="gsub">Recorded {{LAST}} sales — mirrors the Top 10 board on the F1 Card Index homepage. Update both from the same array.</div>
   <div class="pulse">{{PULSE}}</div>
   <div id="tvlist"></div>
 </section>
@@ -323,7 +323,7 @@ function fullDB(){
   const db=DB.map(s=>({...s,cards:s.cards.map(c=>({...c,pars:[...c.pars]}))}));
   for(const x of state.custom){
     let s=db.find(d=>d.set===x.set);
-    if(!s){s={set:x.set,q:x.set+" Antonelli",meta:"custom",cards:[]};db.push(s)}
+    if(!s){s={set:x.set,q:x.set+" {{LAST}}",meta:"custom",cards:[]};db.push(s)}
     let c=s.cards.find(k=>k.no===x.no&&k.name===x.name);
     if(!c){c=C(x.no,x.name,x.type,[]);s.cards.push(c)}
     c.pars.push(P(x.p,x.pr));
@@ -394,7 +394,7 @@ function render(){
           <span class="cardname">${c.name}</span>
           ${c.rc?'<span class="cardtag rc">RC</span>':""}
           <span class="cardtag">${c.type}</span>
-          <a class="ebc" href="${ebay(cardQ+" Antonelli")}" target="_blank" rel="noopener" aria-label="Search card on eBay">↗</a>
+          <a class="ebc" href="${ebay(cardQ)}" target="_blank" rel="noopener" aria-label="Search card on eBay">↗</a>
         </div>
         <div class="rainbow">${rb.join("")}</div>
         <div class="rows">${rows.join("")}</div>
@@ -451,7 +451,7 @@ $("#chips").addEventListener("click",e=>{
 $("#btnExport").onclick=()=>{
   const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="antonelli-index-backup.json";a.click();URL.revokeObjectURL(a.href);
+  a.download="{{ID}}-index-backup.json";a.click();URL.revokeObjectURL(a.href);
 };
 $("#btnImport").onclick=()=>$("#fileImport").click();
 $("#fileImport").addEventListener("change",e=>{
@@ -467,7 +467,7 @@ $("#btnWant").onclick=()=>{
     if((p.pr>0&&p.pr<=99)||isOne(p)){
       if(!state.owned[id(s.set,c,p)])lines.push(`${s.set} — #${c.no} ${c.name} — ${p.p} ${prTxt(p)}`);
     }}
-  const txt="ANTONELLI·INDEX want list ("+lines.length+")\n"+lines.join("\n");
+  const txt="{{LASTUP}}·INDEX want list ("+lines.length+")\n"+lines.join("\n");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>alert("Want list copied — "+lines.length+" numbered cards."),()=>prompt("Copy your want list:",txt));
 };
 

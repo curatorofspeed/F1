@@ -78,8 +78,78 @@ DRIVERS = [
     {"id": "maini",       "name": "Kush Maini",            "aliases": ["maini"]},
     {"id": "browning",    "name": "Luke Browning",         "aliases": ["browning", "luke browning"]},
     {"id": "durksen",     "name": "Joshua Durksen",        "aliases": ["durksen", "dürksen"]},
+    # ---- on the site but untracked until Dec 2026: F2/F3 prospects, Tsunoda, legends ----
+    # Full name first: Goldin and eBay search on aliases[0]. A bare surname only where it
+    # can't be someone else (no "schumacher" = Mick, no "badoer" = Luca, no "hill"/"hunt").
+    {"id": "tsunoda",     "name": "Yuki Tsunoda",          "aliases": ["yuki tsunoda", "tsunoda"]},
+    {"id": "miyata",      "name": "Ritomo Miyata",         "aliases": ["ritomo miyata", "miyata"]},
+    {"id": "leon",        "name": "Noel Leon",             "aliases": ["noel leon", "noel león"]},
+    {"id": "tsolov",      "name": "Nikola Tsolov",         "aliases": ["nikola tsolov", "tsolov"]},
+    {"id": "bilinski",    "name": "Roman Bilinski",        "aliases": ["roman bilinski", "bilinski"]},
+    {"id": "goethe",      "name": "Oliver Goethe",         "aliases": ["oliver goethe"]},
+    {"id": "boya",        "name": "Mari Boya",             "aliases": ["mari boya"]},
+    {"id": "stenshorne",  "name": "Martinius Stenshorne",  "aliases": ["martinius stenshorne", "stenshorne"]},
+    {"id": "inthraphuvasak", "name": "Tasanapol Inthraphuvasak", "aliases": ["tasanapol inthraphuvasak", "inthraphuvasak"]},
+    {"id": "shields",     "name": "Cian Shields",          "aliases": ["cian shields"]},
+    {"id": "villagomez",  "name": "Rafael Villagomez",     "aliases": ["rafael villagomez", "rafael villagómez", "villagomez", "villagómez"]},
+    {"id": "vanhoepen",   "name": "Laurens van Hoepen",    "aliases": ["laurens van hoepen", "van hoepen"]},
+    {"id": "bennett",     "name": "John Bennett",          "aliases": ["john bennett"]},
+    {"id": "nael",        "name": "Theophile Nael",        "aliases": ["theophile nael", "théophile naël", "naël", "nael"]},
+    {"id": "stromsted",   "name": "Noah Stromsted",        "aliases": ["noah stromsted", "noah strømsted", "stromsted", "strømsted"]},
+    {"id": "taponen",     "name": "Tuukka Taponen",        "aliases": ["tuukka taponen", "taponen"]},
+    {"id": "giusti",      "name": "Alessandro Giusti",     "aliases": ["alessandro giusti"]},
+    {"id": "delpino",     "name": "Bruno del Pino",        "aliases": ["bruno del pino"]},
+    {"id": "badoer",      "name": "Brando Badoer",         "aliases": ["brando badoer"]},
+    {"id": "ho",          "name": "Christian Ho",          "aliases": ["christian ho"]},
+    {"id": "sharp",       "name": "Louis Sharp",           "aliases": ["louis sharp"]},
+    {"id": "wharton",     "name": "James Wharton",         "aliases": ["james wharton"]},
+    {"id": "lacorte",     "name": "Nicola Lacorte",        "aliases": ["nicola lacorte", "lacorte"]},
+    {"id": "xie",         "name": "Gerrard Xie",           "aliases": ["gerrard xie"]},
+    {"id": "senna",       "name": "Ayrton Senna",          "aliases": ["ayrton senna", "senna"]},
+    {"id": "schumacher",  "name": "Michael Schumacher",    "aliases": ["michael schumacher"]},
+    {"id": "raikkonen",   "name": "Kimi Raikkonen",        "aliases": ["kimi raikkonen", "kimi räikkönen", "raikkonen", "räikkönen"]},
+    {"id": "ricciardo",   "name": "Daniel Ricciardo",      "aliases": ["daniel ricciardo", "ricciardo"]},
+    # ---- 2026 Topps Chrome first-card F2/F3 drivers ----
+    {"id": "herta",       "name": "Colton Herta",          "aliases": ["colton herta", "herta"]},
+    # the grandson sits above the 1972/74 champion so a "Jr" title lands on him
+    {"id": "fittipaldijr", "name": "Emerson Fittipaldi Jr.", "aliases": ["emerson fittipaldi jr", "fittipaldi jr"]},
+    {"id": "varrone",     "name": "Nico Varrone",          "aliases": ["nico varrone", "varrone"]},
+    {"id": "depalo",      "name": "Matteo de Palo",        "aliases": ["matteo de palo", "de palo"]},
+    {"id": "slater",      "name": "Freddie Slater",        "aliases": ["freddie slater"]},
+    {"id": "colnaghi",    "name": "Mattia Colnaghi",       "aliases": ["mattia colnaghi", "colnaghi"]},
+    {"id": "gladysz",     "name": "Maciej Gladysz",        "aliases": ["maciej gladysz", "maciej gładysz", "gladysz", "gładysz"]},
+    {"id": "kanatole",    "name": "Kanato Le",             "aliases": ["kanato le"]},
+    {"id": "kato",        "name": "Taito Kato",            "aliases": ["taito kato"]},
+    {"id": "deligny",     "name": "Enzo Deligny",          "aliases": ["enzo deligny", "deligny"]},
+    {"id": "yamakoshi",   "name": "Hiyu Yamakoshi",        "aliases": ["hiyu yamakoshi", "yamakoshi"]},
+    {"id": "clerot",      "name": "Pedro Clerot",          "aliases": ["pedro clerot", "clerot"]},
+    {"id": "mclaughlin",  "name": "Fionn McLaughlin",      "aliases": ["fionn mclaughlin"]},
+    {"id": "nakamura",    "name": "Jin Nakamura",          "aliases": ["jin nakamura"]},
+    {"id": "fbarrichello", "name": "Fernando Barrichello", "aliases": ["fernando barrichello"]},
+    {"id": "yevandavid",  "name": "Yevan David",           "aliases": ["yevan david"]},
+    {"id": "bhirombhakdi", "name": "Nandhavud Bhirombhakdi", "aliases": ["nandhavud bhirombhakdi", "bhirombhakdi"]},
+    {"id": "benavides",   "name": "Brad Benavides",        "aliases": ["brad benavides", "benavides"]},
+    # ---- legends in 2026 Topps Chrome ----
+    {"id": "fangio",      "name": "Juan Manuel Fangio",    "aliases": ["juan manuel fangio", "fangio"]},
+    {"id": "brabham",     "name": "Jack Brabham",          "aliases": ["jack brabham"]},
+    {"id": "hakkinen",    "name": "Mika Hakkinen",         "aliases": ["mika hakkinen", "mika häkkinen", "hakkinen", "häkkinen"]},
+    {"id": "prost",       "name": "Alain Prost",           "aliases": ["alain prost", "prost"]},
+    {"id": "andretti",    "name": "Mario Andretti",        "aliases": ["mario andretti"]},
+    {"id": "stewart",     "name": "Jackie Stewart",        "aliases": ["jackie stewart"]},
+    {"id": "fittipaldi",  "name": "Emerson Fittipaldi",    "aliases": ["emerson fittipaldi"]},
+    {"id": "damonhill",   "name": "Damon Hill",            "aliases": ["damon hill"]},
+    {"id": "mansell",     "name": "Nigel Mansell",         "aliases": ["nigel mansell", "mansell"]},
+    {"id": "scheckter",   "name": "Jody Scheckter",        "aliases": ["jody scheckter", "scheckter"]},
+    {"id": "hunt",        "name": "James Hunt",            "aliases": ["james hunt"]},
+    {"id": "grahamhill",  "name": "Graham Hill",           "aliases": ["graham hill"]},
 ]
 ALIAS_TO_DRIVER = {a.lower(): d for d in DRIVERS for a in d["aliases"]}
+# whole-word matching: "christian ho" must not match "Christian Horner", "le" must not match "Leclerc"
+def _phrase(p):
+    return re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)")
+DRIVER_PATS = [(d,
+                [_phrase(x) for x in [d["name"].lower()] + [a.lower() for a in d["aliases"] if " " in a]],
+                [_phrase(a.lower()) for a in d["aliases"] if " " not in a]) for d in DRIVERS]
 
 # Currency -> approx USD (kept here so conversions are auditable; tune as needed)
 FX_USD = {"USD": 1.0, "AUD": 0.65, "GBP": 1.27, "EUR": 1.10, "CAD": 0.73}
@@ -171,10 +241,8 @@ def parse_title(title: str) -> dict:
     # surname only matches when an F1 signal is present in the title.
     low = t.lower()
     has_f1 = bool(F1_SIGNAL.search(t))
-    for d in DRIVERS:
-        strong = [d["name"].lower()] + [a.lower() for a in d["aliases"] if " " in a]
-        surnames = [a.lower() for a in d["aliases"] if " " not in a]
-        if any(s in low for s in strong) or (has_f1 and any(a in low for a in surnames)):
+    for d, strong, surnames in DRIVER_PATS:
+        if any(p.search(low) for p in strong) or (has_f1 and any(p.search(low) for p in surnames)):
             out["driver_id"] = d["id"]; out["driver_name"] = d["name"]; break
 
     # year
@@ -590,8 +658,7 @@ class FanaticsAdapter(Adapter):
         for a in driver.get("aliases", []):
             if " " not in a:
                 return a
-        nm = driver.get("name", "")
-        return nm.split()[-1] if nm else driver.get("id", "")
+        return driver.get("name") or driver.get("id", "")
 
     def search(self, driver: dict) -> list[Sale]:
         """Settled F1 sold comps for one driver from Fanatics' public sales-history
@@ -1030,6 +1097,24 @@ def selftest():
                         ("sold keyword keeps non-grade dashes", k2.startswith("2021 Max Verstappen Used Pirelli") and "25 x 24" in k2)]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [watch] {label}")
+    # driver matching: whole words, and the people who share a surname
+    who = lambda t: parse_title(t).get("driver_id")
+    for label, cond in [
+        ("Christian Horner is not Christian Ho", who("2024 Topps Chrome F1 Christian Horner Team Principal") != "ho"),
+        ("Christian Ho still matches", who("2026 Topps Chrome F1 Christian Ho #60 1st") == "ho"),
+        ("Mick Schumacher is not Michael", who("2021 Topps Chrome F1 Mick Schumacher Rookie") != "schumacher"),
+        ("Michael Schumacher matches", who("2020 Topps Chrome F1 Michael Schumacher Legend") == "schumacher"),
+        ("Luca Badoer is not Brando", who("1999 Formula 1 Luca Badoer Minardi card") != "badoer"),
+        ("Rubens Barrichello is not Fernando", who("2026 Topps Chrome F1 Rubens Barrichello Autograph") != "fbarrichello"),
+        ("Fernando Barrichello matches", who("2026 Topps Chrome F1 Fernando Barrichello 1st") == "fbarrichello"),
+        ("Fittipaldi Jr goes to the grandson", who("2026 Topps Chrome F1 Emerson Fittipaldi Jr 1st F2") == "fittipaldijr"),
+        ("plain Emerson Fittipaldi goes to the champion", who("2026 Topps Chrome F1 Legends Emerson Fittipaldi #160") == "fittipaldi"),
+        ("Damon and Graham Hill stay apart", who("2026 Topps Chrome F1 Damon Hill") == "damonhill" and who("2026 Topps Chrome F1 Graham Hill") == "grahamhill"),
+        ("Leclerc still matches (word boundaries)", who("2023 Topps Chrome F1 Charles Leclerc Red Refractor") == "leclerc"),
+        ("Häkkinen with the accent", who("2026 Topps Chrome F1 Mika Häkkinen Legends") == "hakkinen"),
+    ]:
+        ok &= bool(cond)
+        print(f"{'PASS' if cond else 'FAIL'}  [drivers] {label}")
     print("-"*60)
     print("ALL PASS" if ok else "FAILURES ABOVE")
     return 0 if ok else 1

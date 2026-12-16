@@ -2109,6 +2109,398 @@ const DRIVERS=[
   C("\u2014","2026 F3 cards \u2014 add on release","Base",[P("Base")]),
   C("\u2014","Topps Now moment cards","Base",[P("Base")])]}
   ]
+},
+{
+  slug:"colton-herta-card-checklist", first:"Colton", last:"Herta", full:"Colton Herta",
+  number:"CH", team:"F2", accent:"#4A7BD0", accentD:"#33558f",
+  key:"herta-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Herta",meta:"Topps Now F2 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F2 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"emerson-fittipaldi-jr-card-checklist", first:"Emerson", last:"Fittipaldi", full:"Emerson Fittipaldi Jr.",
+  subs26:["F2 Drivers"],
+  number:"EF", team:"F2", accent:"#4A7BD0", accentD:"#33558f",
+  key:"fittipaldijr-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales. Topps lists two Emerson Fittipaldi autographs, CAC-EF and CAC-EFI (the 1972 and 1974 champion and his F2 grandson); the checklist doesn\u2019t say which is which, so both appear here until confirmed.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Fittipaldi",meta:"Topps Now F2 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F2 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"nico-varrone-card-checklist", first:"Nico", last:"Varrone", full:"Nico Varrone",
+  number:"NV", team:"F2", accent:"#4A7BD0", accentD:"#33558f",
+  key:"varrone-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Varrone",meta:"Topps Now F2 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F2 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"matteo-de-palo-card-checklist", first:"Matteo", last:"de Palo", full:"Matteo de Palo",
+  number:"MDP", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"depalo-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps de Palo",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"freddie-slater-card-checklist", first:"Freddie", last:"Slater", full:"Freddie Slater",
+  number:"FS", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"slater-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Slater",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"mattia-colnaghi-card-checklist", first:"Mattia", last:"Colnaghi", full:"Mattia Colnaghi",
+  number:"MC", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"colnaghi-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Colnaghi",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"maciej-gladysz-card-checklist", first:"Maciej", last:"Gładysz", full:"Maciej Gładysz",
+  number:"MG", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"gladysz-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Gładysz",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"kanato-le-card-checklist", first:"Kanato", last:"Le", full:"Kanato Le",
+  number:"KL", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"kanatole-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Le",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"taito-kato-card-checklist", first:"Taito", last:"Kato", full:"Taito Kato",
+  number:"TK", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"kato-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Kato",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"enzo-deligny-card-checklist", first:"Enzo", last:"Deligny", full:"Enzo Deligny",
+  number:"ED", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"deligny-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Deligny",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"hiyu-yamakoshi-card-checklist", first:"Hiyu", last:"Yamakoshi", full:"Hiyu Yamakoshi",
+  number:"HY", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"yamakoshi-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Yamakoshi",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"pedro-clerot-card-checklist", first:"Pedro", last:"Clerot", full:"Pedro Clerot",
+  number:"PC", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"clerot-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Clerot",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"fionn-mclaughlin-card-checklist", first:"Fionn", last:"McLaughlin", full:"Fionn McLaughlin",
+  number:"FM", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"mclaughlin-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps McLaughlin",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"jin-nakamura-card-checklist", first:"Jin", last:"Nakamura", full:"Jin Nakamura",
+  number:"JN", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"nakamura-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Nakamura",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"fernando-barrichello-card-checklist", first:"Fernando", last:"Barrichello", full:"Fernando Barrichello",
+  number:"FB", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"fbarrichello-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Barrichello",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"yevan-david-card-checklist", first:"Yevan", last:"David", full:"Yevan David",
+  number:"YD", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"yevandavid-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps David",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"nandhavud-bhirombhakdi-card-checklist", first:"Nandhavud", last:"Bhirombhakdi", full:"Nandhavud Bhirombhakdi",
+  number:"NB", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"bhirombhakdi-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome is the first Topps F1 card; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified (first Topps F1 card); Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Bhirombhakdi",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"brad-benavides-card-checklist", first:"Brad", last:"Benavides", full:"Brad Benavides",
+  number:"BB", team:"F3", accent:"#C2464F", accentD:"#8a2f36",
+  key:"benavides-index-v1",
+  pulse:"Market forming — 2026 Topps Chrome F3 card checklist-verified; sales tracked from Dec 2026",
+  prov:"prospect page. 2026 Topps Chrome and Sapphire cards are checklist-verified; Topps Now and junior-series cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Benavides",meta:"Topps Now F3 \u00b7 junior-series cards",cards:[
+  C("\u2014","Topps Now F3 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"juan-manuel-fangio-card-checklist", first:"Juan Manuel", last:"Fangio", full:"Juan Manuel Fangio",
+  number:"JMF", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"fangio-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Fangio F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"jack-brabham-card-checklist", first:"Jack", last:"Brabham", full:"Jack Brabham",
+  number:"JB", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"brabham-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Brabham F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"mika-hakkinen-card-checklist", first:"Mika", last:"Häkkinen", full:"Mika Häkkinen",
+  number:"MH", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"hakkinen-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Häkkinen F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"alain-prost-card-checklist", first:"Alain", last:"Prost", full:"Alain Prost",
+  number:"AP", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"prost-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Prost F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"mario-andretti-card-checklist", first:"Mario", last:"Andretti", full:"Mario Andretti",
+  number:"MA", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"andretti-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Andretti F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"jackie-stewart-card-checklist", first:"Jackie", last:"Stewart", full:"Jackie Stewart",
+  number:"JS", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"stewart-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Stewart F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"emerson-fittipaldi-card-checklist", first:"Emerson", last:"Fittipaldi", full:"Emerson Fittipaldi",
+  subs26:["F1 Legends"],
+  number:"EF", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"fittipaldi-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales. Topps lists two Emerson Fittipaldi autographs, CAC-EF and CAC-EFI (the 1972 and 1974 champion and his F2 grandson); the checklist doesn\u2019t say which is which, so both appear here until confirmed.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Fittipaldi F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"damon-hill-card-checklist", first:"Damon", last:"Hill", full:"Damon Hill",
+  number:"DH", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"damonhill-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Hill F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"nigel-mansell-card-checklist", first:"Nigel", last:"Mansell", full:"Nigel Mansell",
+  number:"NM", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"mansell-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Mansell F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"jody-scheckter-card-checklist", first:"Jody", last:"Scheckter", full:"Jody Scheckter",
+  number:"JS", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"scheckter-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Scheckter F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"james-hunt-card-checklist", first:"James", last:"Hunt", full:"James Hunt",
+  number:"JH", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"hunt-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Hunt F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"graham-hill-card-checklist", first:"Graham", last:"Hill", full:"Graham Hill",
+  number:"GH", team:"Legend", accent:"#e6b65c", accentD:"#a8823c",
+  key:"grahamhill-index-v1",
+  pulse:"Legend page — 2026 Topps Chrome F1 Legends card and autographs are checklist-verified; sales tracked from Dec 2026",
+  prov:"legend page. The 2026 Topps Chrome F1 Legends card, its Sapphire parallel and any 2026 autographs are checklist-verified; earlier Topps cards via <b>+ Add</b>. The sales board fills in as the Index Radar finds sales.",
+  topsales:[],
+  db:[
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Hill F1",meta:"Earlier Topps F1 legends cards \u00b7 inserts \u00b7 autographs",cards:[
+  C("\u2014","Earlier Topps F1 legends cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"pierre-gasly-card-checklist", first:"Pierre", last:"Gasly", full:"Pierre Gasly",
+  number:10, team:"Alpine", accent:"#0093CC", accentD:"#00668f",
+  key:"gasly-index-v1",
+  pulse:"RECORD \u00b7 $13,200 \u2014 2020 Chrome Sapphire Padparadscha #11 RC 1/1 (Goldin, Aug 2022)",
+  prov:"seeded from the Index set pages (base card numbers for 2020, 2024, 2025 and 2026 are checklist-verified) plus recorded auction sales; 2021\u20132023 cards via <b>+ Add</b>.",
+  topsales:[{card:'2020 Chrome Sapphire F1 SP Padparadscha #11 RC · 1/1',grade:'PSA 8',price:13200,date:'2022-08-20',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-sapphire-edition-padparadscha-11-pierre-gasly-rootxmtl'},{card:'2020 Dynasty F1 Auto Suit Flag Patch Jumbo #PG · 1/1',grade:'PSA 7',price:11895,date:'2024-09-28',source:'Goldin',url:'https://goldin.co/item/2020-topps-dynasty-f1-autograph-suit-flag-patch-jumbo-pg-pierre-gaslyzi035'},{card:'2020 Chrome Sapphire F1 SP Padparadscha #11 RC · 1/1',grade:'PSA 8',price:8540,date:'2025-03-08',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-sapphire-edition-padparadscha-11-pierre-gasly-1-139xut'},{card:'2020 Dynasty F1 Zipper Patch Auto #AFP-PG · 1/1',grade:'Raw',price:7500,date:'2023-11-19',source:'Fanatics',url:'https://www.pwccmarketplace.com/items/4113729'},{card:'2020 Chrome F1 Auto Red Refractor #F1A-PG · 5/5',grade:'SGC 9',price:5400,date:'2022-07-16',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-red-refractor-f1a-pg-pierre-gasly-rookie-autograpwhmr2'},{card:'2020 Chrome F1 \'54 World Wheels SuperFractor #8 · 1/1',grade:'PSA 7',price:4910.5,date:'2025-03-08',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-54-world-wheels-superfractor-8-pierre-gasly-1-1-pyutqc'},{card:'2021 Dynasty F1 Auto Racing Glove Jumbo Patch #AGJP-PG · 1/1',grade:'Raw',price:3190,date:'2026-01-07',source:'eBay',url:'https://ebay.com/itm/236142008726'},{card:'2024 Chrome F1 Helmet Collection Red · 5/5',grade:'Raw',price:2500,date:'2026-01-13',source:'eBay',url:'https://ebay.com/itm/376861040524'},{card:'2020 Dynasty F1 Triple Relic Auto #TRA-PG · 03/10',grade:'Raw',price:2385.6,date:'2022-05-01',source:'Goldin',url:'https://goldin.co/item/2020-topps-dynasty-formula-1-triple-relic-autograph-tra-pg-pierre-gaslqxcls'},{card:'2025 Dynasty F1 Auto Flag Patch Suit Nameplate · 1/2',grade:'Raw',price:2086,date:'2025-12-14',source:'eBay',url:'https://ebay.com/itm/376766123065'},{card:'2025 Chrome F1 Diamond 75th Anniv SuperFractor · 1/1',grade:'Raw',price:2026,date:'2026-04-26',source:'eBay'},{card:'2025 F1 FFNYC Fanatics Fest Foilfractor · 1/1',grade:'Raw',price:2000,date:'2026-06-19',source:'eBay'}],cards:[],
+  db:[
+{set:"2020 Topps Chrome F1",q:"2020 Topps Chrome F1 Gasly",meta:"Apr 2021 \u00b7 inaugural Chrome F1 \u00b7 rookie card year",cards:[
+  C("11","F1 Drivers \u00b7 rookie card","Base",CHROME20,true),
+  C("F1A-PG","Chrome Autograph","Auto",AUTO20),
+  C("8","\u201954 World Wheels","Insert",[P("Base"),P("SuperFractor",1)])]},
+{set:"2020 Topps Chrome Sapphire F1",q:"2020 Topps Chrome Sapphire Gasly",meta:"Online exclusive \u00b7 rookie card year",cards:[
+  C("11","F1 Drivers \u00b7 Sapphire rookie card","Base",SAPP20,true)]},
+{set:"2020 Topps Dynasty F1",q:"2020 Topps Dynasty F1 Gasly",meta:"The first Dynasty F1 \u00b7 confirmed by sales",cards:[
+  C("PG","Autograph Suit Flag Patch Jumbo","Auto",[P("Base",1)]),
+  C("AFP-PG","Zipper Patch Autograph","Auto",[P("Base",1)])]},
+{set:"2021\u20132023 career sets \u2014 expand via + Add",q:"Topps F1 Gasly",meta:"AlphaTauri era",cards:[
+  C("\u2014","2021\u20132023 Chrome / Sapphire / Dynasty","Base",[P("Base")])]},
+{set:"2024 Topps Chrome F1",q:"2024 Topps Chrome F1 Gasly",meta:"Alpine",cards:[
+  C("10","F1 Drivers \u00b7 Alpine","Base",CHROME24)]},
+{set:"2025 Topps Chrome F1",q:"2025 Topps Chrome F1 Gasly",meta:"Jan 2026 \u00b7 75th-anniversary flagship",cards:[
+  C("16","F1 Drivers \u00b7 Alpine","Base",CHROME25)]},
+{set:"2025 Topps Chrome LogoFractor F1",q:"2025 Topps Chrome LogoFractor Gasly",meta:"Mega box exclusive",cards:[
+  C("16","F1 Drivers \u00b7 LogoFractor","Base",LOGO25)]},
+{set:"2025 Topps Chrome Sapphire F1",q:"2025 Topps Chrome Sapphire Gasly",meta:"Feb 2026 \u00b7 premium Sapphire",
+ note:"Ladder mirrors the verified 2025 Sapphire structure \u2014 verify vs odds sheet.",cards:[
+  C("16","F1 Drivers \u00b7 Sapphire","Base",SAPP25)]}
+  ]
 }
 ];
 
@@ -2121,6 +2513,7 @@ function chrome26For(d){
   const base=[], sapp=[], extra=[];
   for(const [no,name,flag] of K26.BASE){
     const sub=K26.subsetOf(no);
+    if(d.subs26&&!d.subs26.includes(sub)) continue;   // two people, one name (the Fittipaldis)
     let label=null;
     if(sub==='F1 Duo'){ const pair=name.split(' & '); if(pair.some(is)) label='F1 Duo · with '+pair.find(n=>!is(n)).split(' ').slice(-1)[0]; }
     else if(is(name)) label=sub+((sub==='F1 Drivers'||sub==='F1 Cars')&&team?' · '+team:'')+(flag==='1st'?' · 1st Topps card':'');
@@ -2151,7 +2544,11 @@ function chrome26For(d){
 for(const d of DRIVERS){
   const add=chrome26For(d); if(!add.length) continue;
   // the "add on release" stub has served its purpose
-  d.db.forEach(s=>{ s.cards=s.cards.filter(c=>!/2026 Topps Chrome F1 rookie cards/.test(c.name)); });
+  d.db.forEach(s=>{
+    s.cards=s.cards.filter(c=>!/2026 Topps Chrome F1 rookie cards/.test(c.name)&&!/^2026 .*add on release/.test(c.name));
+    if(s.meta) s.meta=s.meta.replace(/^2026 [^\u00b7]*incoming\s*\u00b7\s*/,'');
+  });
+  d.db=d.db.filter(s=>s.cards.length);
   let at=-1; d.db.forEach((s,i)=>{ if(/^20\d\d/.test(s.set)) at=i; });
   d.db.splice(at+1,0,...add);
 }
@@ -2173,6 +2570,10 @@ for(const d of DRIVERS){
     '{{SUB}}':`${d.full} · ${d.team} · the F1 Card Index collection tracker`,
     '{{ACCENT}}':d.accent,'{{ACCENT_D}}':d.accentD,
     '{{FIRST}}':d.first,
+    '{{LAST}}':d.last,
+    '{{ID}}':d.key.replace(/-index-v\d+$/,''),
+    /* "Live prices": the driver's price page where one exists, else their homepage board */
+    '{{LIVE}}':fs.existsSync(path.join(__dirname,'..','drivers',d.key.replace(/-index-v\d+$/,'')+'.html'))?'/drivers/'+d.key.replace(/-index-v\d+$/,''):'/#'+d.key.replace(/-index-v\d+$/,''),
     '{{PULSE}}':d.pulse,
     '{{PROV}}':d.prov,
     '{{KEY}}':d.key,
