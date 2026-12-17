@@ -1391,14 +1391,14 @@ function paintSupply(d,rows){
     trend=pct===0?'Flat on last week':(pct>0?'▲ ':'▼ ')+Math.abs(pct)+'% on last week';
   }else trend='Counted daily since '+fmtDate(rows[rows.length-1].day);
   el.innerHTML='<span class="jl-live" aria-hidden="true"></span><span><b>'+n(r.total)+'</b> '+esc(lastName(d.name))+' cards on eBay '+(ago<=0?'today':ago===1?'yesterday':'on '+fmtDate(r.day))+
-    ' &middot; '+n(r.auctions)+' auction'+(r.auctions===1?'':'s')+' &middot; '+n(r.fixed_price)+' Buy It Now</span><span class="eshop-trend">'+trend+'</span>';
+    ' &middot; '+n(r.auctions)+' up for auction</span><span class="eshop-trend">'+trend+'</span>';
   el.hidden=false;
 }
 function loadSupply(d){
   const id=d.id;
   if(SUPPLY[id]){paintSupply(d,SUPPLY[id]);return;}
   $('#dSupply').hidden=true;
-  sbGet('f1_ebay_supply?driver_id=eq.'+encodeURIComponent(id)+'&order=day.desc&limit=9&select=day,total,auctions,fixed_price').then(rows=>{
+  sbGet('/rest/v1/f1_ebay_supply?driver_id=eq.'+encodeURIComponent(id)+'&order=day.desc&limit=9&select=day,total,auctions,fixed_price').then(rows=>{
     if(!Array.isArray(rows))return;
     SUPPLY[id]=rows;
     if(current==='driver'&&currentDriver===id)paintSupply(byId[id],rows);
