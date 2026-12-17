@@ -71,7 +71,7 @@ function setQuery(s){
 }
 /* a subset's own search: drop the product word the set name repeats ("Carbon Cuts" -> "Cuts") and roman numerals */
 function subsetQuery(s, name){
-  const line = String(s.line || '');
+  const line = String(s.line || '').replace(/\s*Edition$/, '');   /* sellers often drop "Edition" */
   let n = String(name).replace(/\s+(I|II|III)$/, '');
   if (line && line !== 'Formula 1' && n.toLowerCase().startsWith(line.toLowerCase() + ' ')) n = n.slice(line.length + 1);
   return [s.year, s.brand, line === 'Formula 1' ? '' : line, n].filter(Boolean).join(' ');
@@ -85,6 +85,19 @@ function adSlot(){
     + `<scr`+`ipt>(adsbygoogle=window.adsbygoogle||[]).push({});</scr`+`ipt>`;
 }
 
+const ESHOP_CSS = `.eshop{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px 16px;margin:18px 0 0}
+.eshop-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 10px}
+.eshop-h b{font-size:15px}
+.eshop-h span{font-size:11px;color:var(--muted)}
+.eshop-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eshop-t{position:relative;display:block;padding:10px 30px 10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--txt)}
+.eshop-t b{display:block;font-size:14px}
+.eshop-t span{display:block;font-size:12px;color:var(--muted)}
+.eshop-t i{position:absolute;top:9px;right:11px;font-style:normal;color:var(--gold);font-weight:700}
+.eshop-t:hover{border-color:var(--gold)}
+.eshop .eshop-t,.eshop .eshop-t:hover{text-decoration:none}
+@media (max-width:560px){.eshop-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ul.plain li .shop{float:right;margin-left:10px}`;
 const CSS = `
 :root{--bg:#0c0d0e;--panel:#15171a;--panel2:#1b1e22;--line:#2a2e33;--txt:#eef1f3;--muted:#828c93;--gold:#d9b878;--teal:#c4cdd2;--rc:#39e08a}
 *{box-sizing:border-box}
@@ -121,18 +134,7 @@ ul.plain li .d{color:var(--muted);font-size:13px}
 .shop:hover{text-decoration:underline}
 .cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 16px;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--txt)}
 .cta:hover{border-color:var(--gold);text-decoration:none}
-.eshop{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px 16px;margin:18px 0 0}
-.eshop-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 10px}
-.eshop-h b{font-size:15px}
-.eshop-h span{font-size:11px;color:var(--muted)}
-.eshop-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.eshop-t{position:relative;display:block;padding:10px 30px 10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--txt)}
-.eshop-t b{display:block;font-size:14px}
-.eshop-t span{display:block;font-size:12px;color:var(--muted)}
-.eshop-t i{position:absolute;top:9px;right:11px;font-style:normal;color:var(--gold);font-weight:700}
-.eshop-t:hover{border-color:var(--gold);text-decoration:none}
-@media (max-width:560px){.eshop-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-ul.plain li .shop{float:right;margin-left:10px}
+${ESHOP_CSS}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
 .setcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .14s}
@@ -186,18 +188,9 @@ ${AD_HEAD}
 ${body}</div></body></html>`;
 }
 
-// ---- per-set checklist page -------------------------------------------------
-function setPage(slug, s){
-  const canonical = `${SITE}/sets/${slug}`;
-  const title = `${s.name} Checklist — Base Set, Parallels & Autos | F1 Card Index`;
-  const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${s.parallels ? s.parallels.length : 0} parallels with print runs and odds, autographs, inserts and key rookie cards.`;
-
+/* Shop on eBay panel: the searches collectors run for a set, tagged per page for EPN reports */
+function eshopPanel(slug, s){
   const tag = 'set-' + slug, sq = setQuery(s);
-  const shopLink = (q, params) => `<a class="shop" href="${ebayShop(q, params, tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a>`;
-  const base = (s.baseDrivers || []).map(r =>
-    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td><td>${shopLink(subsetQuery(s, r[1]))}</td></tr>`
-  ).join('');
-  /* Shop on eBay: the searches collectors run for a new set */
   const rcRow = (s.baseDrivers || []).find(r => r[3] === 'RC');
   const rcLast = rcRow ? String(rcRow[1]).split(' ').slice(-1)[0] : '';
   const tiles = [
@@ -209,8 +202,23 @@ function setPage(slug, s){
            : ['Buy It Now', 'Newest listings first', ebayShop(sq, '&_sacat=212&LH_BIN=1&_sop=10', tag)],
     ['Sold prices', 'What they actually sold for', ebayShop(sq, '&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13', tag)]
   ];
-  const eshop = `<div class="eshop"><div class="eshop-h"><b>Shop ${esc(s.name)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">` +
+  return `<div class="eshop"><div class="eshop-h"><b>Shop ${esc(s.name)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">` +
     tiles.map(([t, sub, u]) => `<a class="eshop-t" href="${u}" target="_blank" rel="noopener sponsored"><b>${esc(t)}</b><span>${esc(sub)}</span><i aria-hidden="true">↗</i></a>`).join('') + `</div></div>`;
+}
+
+// ---- per-set checklist page -------------------------------------------------
+function setPage(slug, s){
+  const canonical = `${SITE}/sets/${slug}`;
+  const title = `${s.name} Checklist — Base Set, Parallels & Autos | F1 Card Index`;
+  const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${s.parallels ? s.parallels.length : 0} parallels with print runs and odds, autographs, inserts and key rookie cards.`;
+
+  const tag = 'set-' + slug, sq = setQuery(s);
+  const shopLink = (q, params) => `<a class="shop" href="${ebayShop(q, params, tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a>`;
+  const base = (s.baseDrivers || []).map(r =>
+    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td><td>${shopLink(subsetQuery(s, r[1]))}</td></tr>`
+  ).join('');
+  const eshop = eshopPanel(slug, s);
+
 
   const par = (s.parallels || []).map(p =>
     `<tr><td>${esc(p[0])}</td><td class="pr">${p[1] != null ? '/' + p[1] : '—'}</td><td class="odds">${esc(p[2] || '')}</td><td><a class="shop" href="${ebayShop(p[0] === 'Base' ? sq : sq + ' ' + p[0], '&_sacat=212', tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a></td></tr>`
@@ -277,5 +285,46 @@ function indexPage(){
 fs.mkdirSync(OUT, { recursive: true });
 const targets = ONLY || slugs;
 if (!ONLY) fs.writeFileSync(path.join(OUT, 'index.html'), indexPage());
+/* --inject: for pages edited by hand after generation (Chase panels, custom layouts), add the
+   Shop on eBay panel and its CSS, tag every eBay link with the page's EPN customid and let their
+   searches match "F1" as well as "Formula 1" — without regenerating (which would erase the edits). */
+function retagEbay(href, tag){
+  const [base, qs] = href.replace(/&amp;/g, '&').split('?');
+  if (!qs) return href;
+  const parts = qs.split('&').map(kv => { const i = kv.indexOf('='); return i < 0 ? [kv, ''] : [kv.slice(0, i), kv.slice(i + 1)]; });
+  for (const p of parts) if (p[0] === '_nkw') {
+    let q = decodeURIComponent(p[1].replace(/\+/g, ' '));
+    if (!/\(F1,Formula\)/.test(q)) q = q.replace(/\bFormula 1\b/, '(F1,Formula)');
+    p[1] = encodeURIComponent(q);
+  }
+  if (!parts.some(p => p[0] === 'customid')) {
+    const at = parts.findIndex(p => p[0] === 'mkevt');
+    parts.splice(at < 0 ? parts.length : at, 0, ['customid', encodeURIComponent(tag)]);
+  }
+  return base + '?' + parts.map(p => p[0] + '=' + p[1]).join('&');
+}
+function injectPage(slug){
+  const file = path.join(OUT, slug + '.html');
+  let h = fs.readFileSync(file, 'utf8');
+  if (h.includes('class="eshop"')) return 'already has the panel';
+  const tag = 'set-' + slug;
+  if (!h.includes('</style>')) throw new Error(slug + ': no </style>');
+  h = h.replace('</style>', ESHOP_CSS + '\n</style>');
+  const body = h.indexOf('<body');
+  let at = h.indexOf('<h2', body);
+  if (at < 0) throw new Error(slug + ': no <h2> to insert before');
+  /* custom layouts wrap each heading in a card: go in front of the wrapper, not inside it */
+  const wrap = h.slice(body, at).match(/<(div|section)\b[^>]*>\s*$/);
+  if (wrap) at -= wrap[0].length;
+  h = h.slice(0, at) + eshopPanel(slug, SETS[slug]) + '\n' + h.slice(at);
+  let n = 0;
+  h = h.replace(/href="(https:\/\/www\.ebay\.com\/sch\/i\.html\?[^"]+)"/g, (m, u) => { n++; return 'href="' + retagEbay(u, tag) + '"'; });
+  fs.writeFileSync(file, h);
+  return n + ' eBay links tagged';
+}
+if (process.argv.includes('--inject')) {
+  for (const slug of targets) console.log(slug + ': ' + injectPage(slug));
+  process.exit(0);
+}
 for (const slug of targets) fs.writeFileSync(path.join(OUT, slug + '.html'), setPage(slug, SETS[slug]));
 console.log('Wrote ' + (ONLY ? '' : 'sets/index.html + ') + targets.length + ' checklist page(s) to ./sets/: ' + targets.join(', '));
