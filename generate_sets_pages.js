@@ -322,8 +322,54 @@ function injectPage(slug){
   fs.writeFileSync(file, h);
   return n + ' eBay links tagged';
 }
+/* --inject also adds per-card / per-set Shop links to hand-edited pages: a Shop cell on every row of a
+   driver table, and a Shop link on every autograph and insert list item. Names come from the page itself. */
+const ROWSHOP_CSS = `.shopx{float:right;margin-left:10px;font-size:12px;white-space:nowrap;color:var(--gold);font-weight:600;text-decoration:none}
+.shopx:hover{text-decoration:underline}
+td .shopx{float:none;margin-left:0}`;
+const textOf = x => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+function injectRows(slug, h){
+  if (h.includes('class="shopx"')) return [h, 'row links already there'];
+  const s = SETS[slug], tag = 'set-' + slug;
+  const link = q => `<a class="shopx" href="${ebayShop(q, '&_sacat=212', tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a>`;
+  let rows = 0, items = 0;
+  /* driver tables */
+  h = h.replace(/<table>([\s\S]*?)<\/table>/g, (m, inner) => {
+    const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
+    if (!head) return m;
+    const ths = [...head[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map(x => textOf(x[1]));
+    const col = ths.indexOf('Driver');
+    if (col < 0) return m;
+    let out = inner.replace(/<\/tr>\s*<\/thead>/, '<th></th></tr></thead>');
+    out = out.replace(/<tbody>([\s\S]*?)<\/tbody>/, (mm, body) => '<tbody>' + body.replace(/<tr>([\s\S]*?)<\/tr>/g, (r, cells) => {
+      const tds = [...cells.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)];
+      if (!tds[col]) return r;
+      const name = textOf(tds[col][1].replace(/<span class="rc">[^<]*<\/span>/, ''));
+      if (!name) return r;
+      rows++;
+      return '<tr>' + cells + '<td>' + link(subsetQuery(s, name)) + '</td></tr>';
+    }) + '</tbody>');
+    return '<table>' + out + '</table>';
+  });
+  /* autograph and insert lists: every <li> between an Autographs/Inserts heading and the end of its list */
+  h = h.replace(/(<h2>(?:Autographs|Inserts|Relics)[^<]*<\/h2>[\s\S]*?)(<\/ul>)/g, (m, sect, end) => sect.replace(/<li>([\s\S]*?)<\/li>/g, (li, body) => {
+    let name = body.startsWith('<b>') ? textOf(body.match(/<b>([\s\S]*?)<\/b>/)[1]) : textOf(body.split(/<span class="d">| — /)[0]);
+    name = name.replace(/\s*\(\d+\)$/, '').replace(/^\d{4}\s+/, '');
+    if (!name || /^signers\b|\binclude\b/i.test(name)) return li;
+    items++;
+    return '<li>' + link(subsetQuery(s, name)) + body + '</li>';
+  }) + end);
+  if (rows || items) h = h.replace('</style>', ROWSHOP_CSS + '\n</style>');
+  return [h, rows + ' card rows, ' + items + ' set items'];
+}
 if (process.argv.includes('--inject')) {
-  for (const slug of targets) console.log(slug + ': ' + injectPage(slug));
+  for (const slug of targets) {
+    let msg = injectPage(slug);
+    const file = path.join(OUT, slug + '.html');
+    const [h, rmsg] = injectRows(slug, fs.readFileSync(file, 'utf8'));
+    fs.writeFileSync(file, h);
+    console.log(slug + ': ' + msg + '; ' + rmsg);
+  }
   process.exit(0);
 }
 for (const slug of targets) fs.writeFileSync(path.join(OUT, slug + '.html'), setPage(slug, SETS[slug]));
