@@ -9,6 +9,10 @@ on:
         type: choice
         options: [run, diagnose, dry-run, probe]
         default: run
+      only:
+        description: "only these sources, comma-separated (e.g. ebay); blank = all"
+        type: string
+        default: ""
   schedule:
     - cron: "0 */6 * * *"   # scheduled runs always do a live 'run'
 
@@ -56,6 +60,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          ONLY: ${{ github.event.inputs.only }}
         run: |
           case "${{ github.event.inputs.mode }}" in
             diagnose) ARG=--diagnose ;;
@@ -63,5 +68,9 @@ jobs:
             probe)    ARG=--probe ;;
             *)        ARG= ;;
           esac
+          if [ -n "$ONLY" ]; then
+            case "$ONLY" in *[!a-z,]*) echo "'only' must be source names like ebay or goldin,ebay"; exit 1 ;; esac
+            ARG="$ARG --only $ONLY"
+          fi
           echo "Running with: ${ARG:-(live run)}"
           python "${{ steps.find.outputs.path }}" $ARG

@@ -1055,7 +1055,8 @@ def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
         for d in DRIVERS:
             try:
                 got = ad.search(d)
-                print(f"  [{ad.source}] {d['id']}: {len(got)} sales")
+                kept = sum(s.status != "rejected" for s in got)
+                print(f"  [{ad.source}] {d['id']}: {len(got)} sales" + (f" ({kept} kept)" if kept != len(got) else ""))
                 all_sales.extend(got); time.sleep(1.5)   # polite
             except Exception as e:
                 print(f"  [{ad.source}] {d['id']} ERROR: {e}", file=sys.stderr)
@@ -1064,6 +1065,11 @@ def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
     if dry:
         for s in sorted(clean, key=lambda x: -(x.price_usd or 0))[:15]:
             print(f"  ${s.price_usd or 0:>8,.0f}  {s.driver_id or '?':12} {s.grade:7} {s.title[:48]}")
+        rej = [s for s in all_sales if s.status == "rejected"]
+        if rej:
+            print(f"\nRejected: {len(rej)} (sample)")
+            for s in rej[:12]:
+                print(f"  {','.join(f for f in s.flags if not f.startswith('buyer_premium'))[:28]:28} {s.title[:70]}")
     else:
         upsert(clean)
         if any(ad.source == "goldin" for ad in adapters):
