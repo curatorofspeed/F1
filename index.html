@@ -533,6 +533,15 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 
 .cta-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 .nl-form{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.follow-c{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px 28px;align-items:center;border-left:4px solid var(--tc,var(--gold))}
+.follow-c h2{margin:4px 0 0}
+.follow-s{margin:6px 0 0;color:var(--muted);max-width:52ch}
+.follow-c .nl-form{margin-top:0}
+.follow-me{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+.follow-me b{color:var(--txt);font-weight:600}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--gold);cursor:pointer;text-decoration:underline}
+.follow-c .msg{grid-column:1/-1;margin:0}
+@media (max-width:760px){.follow-c{grid-template-columns:1fr}}
 .nl-form input[type=email]{flex:1;min-width:210px;font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--field-line);border-radius:10px;padding:10px 12px}
 .hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;opacity:0}
 .msg{font-size:13px;margin:10px 0 0;min-height:1.2em}
@@ -1052,6 +1061,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="rows" id="dRecent"></div>
           <p class="sec-more" id="dRecentAll"></p>
         </section>
+        <div id="dFollow"></div>
         <section class="sec" id="dLbSec" hidden aria-labelledby="h-dlb">
           <div class="sec-h"><h2 id="h-dlb">Top collectors</h2><a class="more" id="dLbJoin" href="#">Join the leaderboard &rarr;</a></div>
           <div class="card pad lbx"><div class="holders"><ol id="dLb"></ol></div><div class="vfstrip" id="dLbVf" hidden></div><p class="lbx-note" id="dLbNote"></p></div>
@@ -1405,6 +1415,42 @@ function loadSupply(d){
   });
 }
 
+/* ---------- Follow a driver by email (driver boards, sale and lot pages) ----------
+   subscribe_follow() adds the address to the Friday newsletter if it isn't on it, and adds the driver to that
+   subscriber's "Your drivers" section (known drivers only, up to five). The address is kept on this device
+   so following another driver is one click. */
+function followBox(el,d,source){
+  if(!el)return;
+  let saved='';try{saved=localStorage.getItem('f1ci_sub_email')||'';}catch(e){}
+  const ln=lastName(d.name), hid='h-fol-'+el.id, iid='fol-'+el.id;
+  el.innerHTML='<section class="sec" aria-labelledby="'+hid+'"><div class="card pad follow-c" style="--tc:'+tc(d.color)+'">'+
+    '<div><p class="eyebrow" style="margin:0">Free · every Friday</p><h2 id="'+hid+'">Follow '+esc(ln)+' in the Friday email</h2>'+
+    '<p class="follow-s">'+esc(ln)+'’s sales and live lots in a section of their own, plus the week’s biggest sales, records and lots ending. Unsubscribe any time.</p></div>'+
+    '<form class="nl-form" novalidate>'+
+      (saved?'<p class="follow-me">As <b>'+esc(saved)+'</b> · <button type="button" class="linkish" data-fol-change>use another email</button></p>':'')+
+      '<label class="vh" for="'+iid+'">Email address</label>'+
+      '<input id="'+iid+'" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" value="'+esc(saved)+'"'+(saved?' hidden':'')+' required>'+
+      '<input class="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+      '<button class="btn" type="submit">Follow '+esc(ln)+'</button></form>'+
+    '<p class="msg" role="status" aria-live="polite"></p></div></section>';
+  const form=el.querySelector('form'),inp=el.querySelector('#'+iid),hp=el.querySelector('.hp'),btn=form.querySelector('button[type=submit]'),msg=el.querySelector('.msg');
+  const ch=el.querySelector('[data-fol-change]');
+  if(ch)ch.onclick=()=>{ch.parentNode.remove();inp.hidden=false;inp.value='';inp.focus();};
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(btn.disabled||hp.value)return;
+    const email=inp.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.dataset.tone='err';msg.textContent='Please enter a valid email address.';inp.hidden=false;inp.focus();return;}
+    btn.disabled=true;msg.dataset.tone='';msg.textContent='Saving…';
+    const ok=await timeout(fetch(SB+'/rest/v1/rpc/subscribe_follow',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SBH),
+      body:JSON.stringify({subscriber_email:email,signup_source:source,follow_driver:d.id})}).then(r=>r.ok).catch(()=>false),9000);
+    if(ok){
+      try{localStorage.setItem('f1ci_subscribed','1');localStorage.setItem('f1ci_sub_email',email);}catch(e){}
+      form.hidden=true;msg.dataset.tone='ok';msg.innerHTML='<span class="flag" aria-hidden="true">🏁</span> Done: '+esc(ln)+' is in your Friday email.';
+    }else{btn.disabled=false;msg.dataset.tone='err';msg.textContent='Something went wrong. Please try again in a moment.';}
+  });
+}
+
 /* ---------- Buy It Now on eBay (driver boards) ----------
    /api/ebay-bin returns the driver's most valuable fixed-price listings (kept 90 minutes server-side).
    They link straight to eBay with the EPN campaign and a bin-<driver> tag; nothing is stored here. */
@@ -1753,10 +1799,11 @@ function renderSaleDetail(id){
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.raw||s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
       '<div id="sdComments"></div>'+
-    '</div></div>'+'<div id="sdCopies"></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
+    '</div></div>'+'<div id="sdCopies"></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div><div id="sdFollow"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
   loadCopies($('#sdCopies'),d,s.card,{kind:'sale',price:s.price,url:s.url});
+  followBox($('#sdFollow'),d,'sale');
   mountComments($('#sdComments'),'item:'+id,'this card',{title:'Chat about this card'});
   refade(box);
   /* the driver's full history lands after first paint: refresh only the context, never the hero */
@@ -2113,10 +2160,11 @@ function renderLotDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
       '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours'+(liveRefreshed(a)?', and every few minutes in a lot\u2019s final 90 minutes \u2014 every minute at the very end \u2014 so the bid above can trail the live one by a minute or two':', so the bid above can trail the live one')+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
-    '<div id="ldComments"></div></div></div>'+'<div id="ldCopies"></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
+    '<div id="ldComments"></div></div></div>'+'<div id="ldCopies"></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div><div id="ldFollow"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
   loadCopies($('#ldCopies'),d,a.title,{kind:'lot',price:(lotLastSale(a)||{}).price,url:a.url});
+  followBox($('#ldFollow'),d,'lot');
   mountComments($('#ldComments'),'item:'+id,'this lot',{title:'Chat about this lot'});
   refade(box);
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='lot'&&currentSale===id)fillLotContext(a,s);});
@@ -2761,6 +2809,7 @@ function renderDriverBoard(d){
   $('#dShopName').textContent=lastName(d.name);
   $('#dEbay').innerHTML=ebayTiles(d,{tag:'board'});
   loadSupply(d);
+  followBox($('#dFollow'),d,'board');
 
   const bidTotal=auctions.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   const wait=DATA.live==='loading';
@@ -3007,7 +3056,7 @@ function initSignup(){
     btn.disabled=true;btn.classList.add('is-busy');msg.dataset.tone='';msg.textContent='Subscribing…';
     const ok=await timeout(fetch(SB+'/rest/v1/rpc/subscribe',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SBH),body:JSON.stringify({subscriber_email:email.toLowerCase()})}).then(r=>r.ok).catch(()=>false),10000);
     btn.classList.remove('is-busy');
-    if(ok){try{localStorage.setItem(LS,'1');}catch(e){}form.hidden=true;msg.dataset.tone='ok';msg.innerHTML='<span class="flag" aria-hidden="true">🏁</span> You’re on the grid. First report lands this Friday.';}
+    if(ok){try{localStorage.setItem(LS,'1');localStorage.setItem('f1ci_sub_email',email.toLowerCase());}catch(e){}form.hidden=true;msg.dataset.tone='ok';msg.innerHTML='<span class="flag" aria-hidden="true">🏁</span> You’re on the grid. First report lands this Friday.';}
     else{btn.disabled=false;msg.dataset.tone='err';msg.textContent='Something went wrong — please try again in a moment.';}
   });
 }

@@ -42,5 +42,15 @@
       "destination": "/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/newsletter",
+      "destination": "/api/newsletter-issue"
+    },
+    {
+      "source": "/newsletter/:week",
+      "destination": "/api/newsletter-issue?week=:week"
+    }
   ]
 }
