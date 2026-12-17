@@ -34,14 +34,22 @@ h1{font:800 40px/1.02 'Saira Condensed','Arial Narrow',Arial,sans-serif;text-tra
 .list a:hover b,.list a:focus-visible b{color:var(--gold)}
 .list span{display:block;font:600 11px/1.4 'JetBrains Mono',Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .list b{display:block;font-size:17px;margin-top:4px}.list i{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:2px}
-.empty{color:var(--muted)}a{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.empty{color:var(--muted)}
+.list em.nx{font-style:normal;color:#1a1508;background:var(--gold);border-radius:4px;padding:1px 6px;margin-right:8px;letter-spacing:.1em}a{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style></head><body><div class="wrap">
 <a class="brand" href="${N.SITE}/"><b>F1</b> CARD INDEX</a><div class="bar"></div>
 ${body}
 </div></body></html>`;
 
-function archive(rows) {
-  const items = rows.map(r => `<li><a href="/newsletter/${esc(r.week_key)}"><span>${esc(new Date(r.sent_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }))}</span><b>${esc(r.subject)}</b>${r.preheader ? `<i>${esc(r.preheader)}</i>` : ''}</a></li>`).join('');
+const fmtDate = iso => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const fmtDay = iso => new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// an issue saved ahead of its send (no newsletter_sends row yet) is listed as the next issue
+function archive(rows, sent) {
+  const items = rows.map(r => {
+    const when = sent.has(r.week_key) ? esc(fmtDate(r.sent_at)) : `<em class="nx">Next issue</em> Goes out ${esc(fmtDay(r.sent_at))}`;
+    return `<li><a href="/newsletter/${esc(r.week_key)}"><span>${when}</span><b>${esc(r.subject)}</b>${r.preheader ? `<i>${esc(r.preheader)}</i>` : ''}</a></li>`;
+  }).join('');
   return shell('The Weekly Index — F1 card market newsletter | F1 Card Index',
     'Every Friday: the biggest F1 card sales, new records, lots ending this weekend and new one-of-ones on eBay.', `
 <p class="eyebrow">The Weekly Index</p>
@@ -54,7 +62,7 @@ function archive(rows) {
   <button type="submit">Subscribe</button>
   <p id="msg" role="status" aria-live="polite"></p>
 </form>
-<p class="eyebrow" style="margin-bottom:12px">Past issues</p>
+<p class="eyebrow" style="margin-bottom:12px">Issues</p>
 ${rows.length ? `<ul class="list">${items}</ul>` : '<p class="empty">Issues appear here as they go out.</p>'}
 <script src="/index-data.js"></script>
 <script>
@@ -79,19 +87,31 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   try {
     if (week) {
-      const rows = /^\d{4}-W\d{2}$/.test(week) ? await N.sb(`newsletter_issues?week_key=eq.${week}&select=html`) : [];
+      const ok = /^\d{4}-W\d{2}$/.test(week);
+      const [rows, sends] = ok ? await Promise.all([N.sb(`newsletter_issues?week_key=eq.${week}&select=html,sent_at`),
+        N.sb(`newsletter_sends?week_key=eq.${week}&select=week_key`).catch(() => [])]) : [[], []];
       if (!rows || !rows[0]) {
         res.setHeader('Cache-Control', 'public, s-maxage=300');
         res.status(404).send(shell('Issue not found | F1 Card Index', '', '<p class="eyebrow">The Weekly Index</p><h1>No issue for that week</h1><p class="lede"><a href="/newsletter">See every past issue</a>.</p>'));
+        return;
+      }
+      if (!sends || !sends.length) {   // published ahead of the send: say so, and keep the cache short
+        const bar = `<div style="background:#d9b878;color:#1a1508;text-align:center;font:600 13px/1.45 Sora,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;padding:10px 14px">` +
+          `Preview: this issue goes out ${esc(fmtDay(rows[0].sent_at))}. <a href="/newsletter#subscribe" style="color:#1a1508;font-weight:700">Subscribe</a> to get it in your inbox.</div>`;
+        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+        res.status(200).send(rows[0].html.replace(/<body([^>]*)>/, (m) => m + bar));
         return;
       }
       res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
       res.status(200).send(rows[0].html);
       return;
     }
-    const rows = await N.sb('newsletter_issues?select=week_key,subject,preheader,sent_at&order=week_key.desc&limit=200');
-    res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
-    res.status(200).send(archive(Array.isArray(rows) ? rows : []));
+    const [rows, sends] = await Promise.all([
+      N.sb('newsletter_issues?select=week_key,subject,preheader,sent_at&order=week_key.desc&limit=200'),
+      N.sb('newsletter_sends?select=week_key&limit=1000').catch(() => []),
+    ]);
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1800');
+    res.status(200).send(archive(Array.isArray(rows) ? rows : [], new Set((sends || []).map(s => s.week_key))));
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
     res.status(500).send(shell('F1 Card Index', '', '<h1>Something went wrong</h1><p class="lede">Please try again in a moment.</p>'));
