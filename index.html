@@ -803,7 +803,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="card blk" id="ovAuctions"></div>
         </section>
         <section class="sec jl" id="ovJustSec" hidden aria-labelledby="h-ovjust">
-          <div class="sec-h"><h2 id="h-ovjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="ovJustNew" hidden></span><span class="label" id="ovJustSub"></span></span></div>
+          <div class="sec-h"><h2 id="h-ovjust"><span class="jl-live" aria-hidden="true"></span>1/1s &amp; Autos just listed</h2><span class="sec-h-r"><span class="jl-pill" id="ovJustNew" hidden></span><span class="label" id="ovJustSub"></span></span></div>
           <div class="jl-rail" id="ovJust" role="list"></div>
           <p class="jl-note">New one-of-ones and autographs listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
         </section>
@@ -1062,7 +1062,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="grid-cards" id="onesLive"></div>
         </section>
         <section class="sec jl" id="onesJustSec" hidden aria-labelledby="h-onesjust">
-          <div class="sec-h"><h2 id="h-onesjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="onesJustNew" hidden></span><span class="label" id="onesJustSub"></span></span></div>
+          <div class="sec-h"><h2 id="h-onesjust"><span class="jl-live" aria-hidden="true"></span>1/1s just listed</h2><span class="sec-h-r"><span class="jl-pill" id="onesJustNew" hidden></span><span class="label" id="onesJustSub"></span></span></div>
           <div class="jl-rail" id="onesJust" role="list"></div>
           <p class="jl-note">One-of-ones newly listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
         </section>
@@ -1102,7 +1102,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="center"><button type="button" class="btn ghost more-btn" id="autosLiveMore" hidden>Show all live autographs</button></div>
         </section>
         <section class="sec jl" id="autosJustSec" hidden aria-labelledby="h-autosjust">
-          <div class="sec-h"><h2 id="h-autosjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="autosJustNew" hidden></span><span class="label" id="autosJustSub"></span></span></div>
+          <div class="sec-h"><h2 id="h-autosjust"><span class="jl-live" aria-hidden="true"></span>Autos just listed</h2><span class="sec-h-r"><span class="jl-pill" id="autosJustNew" hidden></span><span class="label" id="autosJustSub"></span></span></div>
           <div class="jl-rail" id="autosJust" role="list"></div>
           <p class="jl-note">Autographs newly listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
         </section>
@@ -1279,7 +1279,7 @@ function paintJust(){
     const sec=$('#'+p+'JustSec');if(!sec)continue;
     sec.hidden=!list.length;if(!list.length)continue;
     $('#'+p+'Just').innerHTML=list.slice(0,24).map(jlCard).join('');
-    $('#'+p+'JustSub').textContent=list.length+' new · updated '+agoText(new Date(JL.at).toISOString());
+    $('#'+p+'JustSub').textContent=list.length+' new on eBay · updated '+agoText(new Date(JL.at).toISOString());
     const n=list.filter(it=>JL.fresh.has(it.id)).length, pill=$('#'+p+'JustNew');
     pill.hidden=!n;pill.textContent=n+' new';
   }
