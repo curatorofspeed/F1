@@ -161,11 +161,6 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 @keyframes lamp4{0%,47%{background:color-mix(in srgb,var(--down) 20%,var(--panel2))}48%,79%{background:var(--down)}80%,100%{background:color-mix(in srgb,var(--down) 20%,var(--panel2))}}
 @keyframes lamp5{0%,59%{background:color-mix(in srgb,var(--down) 20%,var(--panel2))}60%,79%{background:var(--down)}80%,100%{background:color-mix(in srgb,var(--down) 20%,var(--panel2))}}
 .race-live{color:var(--down)}
-/* grading verdict: the word carries the meaning, the tint just echoes it */
-.verdict{display:inline-block;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);border-radius:4px;padding:2px 6px;margin-right:8px;vertical-align:1px}
-.verdict.podium{background:color-mix(in srgb,var(--gold) 26%,transparent)}
-.verdict.points{background:color-mix(in srgb,var(--up) 20%,transparent)}
-.verdict.dnf{background:color-mix(in srgb,var(--down) 20%,transparent)}
 .flag{display:inline-block;transform-origin:15% 90%;animation:wave .7s var(--ease) 3}
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
 
@@ -347,15 +342,6 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .srow .m{font-size:11px;color:var(--muted);margin-top:3px}
 .srow .p{font:700 16px var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
 .shopcta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-left:4px solid var(--gold)}
-.gc-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.gc-inputs label{display:grid;gap:6px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.gc-inputs input{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--field-line);border-radius:10px;padding:10px 12px}
-.gc-strip{border-radius:10px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);font-size:13px;margin-top:12px}
-.gc-strip.up{border-color:color-mix(in srgb,var(--up) 45%,var(--line))}
-.gc-strip.down{border-color:color-mix(in srgb,var(--down) 45%,var(--line))}
-.gc-strip .big{font:700 16px var(--mono)}
-.gc-note{font-size:12px;color:var(--muted);margin:12px 0 0;max-width:72ch;text-wrap:pretty}
-.gc-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:10px}
 .gear a{display:flex;align-items:center;gap:11px;padding:12px 14px;text-decoration:none}
 .gear a:hover{border-color:var(--muted)}
@@ -399,7 +385,6 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .crow .dt{font:600 11px var(--mono);color:var(--muted);white-space:nowrap}
 .crow.next{border-color:var(--gold)}
 .crow .tag-rec{font:600 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:4px;padding:2px 5px;margin-right:6px;vertical-align:1px}
-@media (max-width:540px){.gc-inputs{grid-template-columns:minmax(0,1fr)}}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .grow{flex:1}
 select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--field-line);border-radius:10px;padding:8px 12px}
@@ -552,7 +537,7 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .chart .gl{stroke:GrayText}
   .chart .dot{fill:CanvasText;stroke:Canvas}
   .chart .dot.on{fill:Highlight}
-  .rank.pod,.verdict,.tag-rec{border:1px solid CanvasText}
+  .rank.pod,.tag-rec{border:1px solid CanvasText}
   .lights i{background:GrayText}
 }
 /* print: the current view on white, without app chrome, with chart tables expanded */
@@ -866,10 +851,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <section class="sec" aria-labelledby="h-dtop">
           <div class="sec-h"><h2 id="h-dtop">Top sales</h2><span class="label" id="dTopSub"></span></div>
           <div class="grid-cards" id="dTop10"></div>
-        </section>
-        <section class="sec" aria-labelledby="h-gc">
-          <div class="sec-h"><h2 id="h-gc">Worth grading?</h2><span class="label">Planning tool</span></div>
-          <div class="card pad" id="gradeCalc"></div>
         </section>
         <section class="sec" id="dGearSec" hidden aria-labelledby="h-dgear">
           <div class="sec-h"><h2 id="h-dgear">Gear for <span id="dGearName">F1</span> fans</h2><span class="label">Affiliate links</span></div>
@@ -1736,35 +1717,6 @@ function renderCalendar(){
     '<div class="card empty">The 2026 season is done \u2014 see you next year.</div>';
 }
 
-/* ---------- worth grading? ---------- */
-function renderGradeCalc(d){
-  const psa10=DATA.sales.find(s=>s.d===d&&/psa\s*10/i.test(s.grade||''));
-  $('#gradeCalc').innerHTML='<div class="gc-inputs">'+
-      '<label>Raw price<input id="gcRaw" type="number" min="0" inputmode="decimal" placeholder="0"></label>'+
-      '<label>Grading + ship<input id="gcCost" type="number" min="0" inputmode="decimal" value="25"></label>'+
-      '<label>PSA 10 target<input id="gcTarget" type="number" min="0" inputmode="decimal" placeholder="0"></label>'+
-    '</div>'+
-    '<div id="gcOut" role="status" aria-live="polite"><div class="gc-strip">Enter a raw price and a PSA 10 target \u2014 profit, ROI and break-even appear here.</div></div>'+
-    '<p class="gc-note">PSA tiers run about $25 / $75 / $150 plus shipping. Look up the PSA 10 comp for <em>your</em> card'+
-    (psa10?' \u2014 PSA 10 '+esc(d.name)+' sales on file run up to '+money(psa10.price):'')+
-    '. A 9 can be worth a fraction of a 10 \u2014 this is a planning tool, not advice.</p>'+
-    '<div class="gc-cta">'+
-      '<a class="btn ghost" href="https://www.psacard.com/startsubmission" target="_blank" rel="noopener sponsored">Grade with PSA &nearr;</a>'+
-      '<a class="btn ghost" href="'+esc(ebaySearch(d.name,true))+'" target="_blank" rel="noopener sponsored">Raw comps &nearr;</a>'+
-      '<a class="btn ghost" href="'+esc(wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent('Topps Chrome Formula 1 '+d.name+' PSA 10')+'&LH_Sold=1&LH_Complete=1&_sop=13'))+'" target="_blank" rel="noopener sponsored">PSA 10 comps &nearr;</a>'+
-    '</div>';
-  const recalc=()=>{
-    const raw=parseFloat($('#gcRaw').value)||0, cost=parseFloat($('#gcCost').value)||0, tgt=parseFloat($('#gcTarget').value)||0;
-    const out=$('#gcOut');
-    if(raw<=0||tgt<=0){out.innerHTML='<div class="gc-strip">Enter a raw price and a PSA 10 target \u2014 profit, ROI and break-even appear here.</div>';return;}
-    const basis=raw+cost, profit=tgt-basis, roi=basis>0?(profit/basis*100):0, up=profit>=0;
-    const verdict=roi>=100?['podium','Podium']:up?['points','Points']:['dnf','DNF'];
-    out.innerHTML='<div class="gc-strip '+(up?'up':'down')+'"><span class="verdict '+verdict[0]+'">'+verdict[1]+'</span>All-in <b>'+money(basis)+'</b> \u2192 PSA 10 <b>'+money(tgt)+
-      '</b> \u00b7 <b class="big">'+(up?'+':'\u2212')+money(Math.abs(profit))+'</b> ('+(up?'+':'\u2212')+Math.abs(roi).toFixed(0)+'%) \u00b7 break-even '+money(basis)+'</div>';
-  };
-  ['gcRaw','gcCost','gcTarget'].forEach(id=>$('#'+id).addEventListener('input',recalc));
-  recalc();
-}
 
 /* ---------- driver board ---------- */
 function driverSales(d){return DATA.sales.filter(s=>s.d===d);}
@@ -1975,7 +1927,6 @@ function renderDriverBoard(d){
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
   $('#dTop10').innerHTML=top.length?top.map(x=>saleCard(x,{board:1})).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
-  renderGradeCalc(d);
   const mine=DATA.gear.filter(g=>g.url&&g.driver_id===d.id);
   const named=mine.filter(g=>g.name).slice(0,5);
   const bare=mine.find(g=>!g.name);
