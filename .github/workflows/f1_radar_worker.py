@@ -815,6 +815,8 @@ def _ebay_img(u):
 # it has real competition (3+ bids) or real money that someone has actually bid ($25+ with a bid). An
 # unbid "current bid" is only the seller's starting price. Quieter auctions are picked up later if they heat up.
 EBAY_MIN_BID, EBAY_MIN_BIDS = 25, 3
+# Read every auction a driver has, 200 per page (Verstappen alone runs ~870; ~130 calls a run for all 93).
+EBAY_PAGE, EBAY_MAX_PER_DRIVER = 200, 2000
 
 
 class EbayBrowseAdapter(Adapter):
@@ -875,20 +877,27 @@ class EbayBrowseAdapter(Adapter):
         # real close -- soonest-ending first. Sellers write "F1" far more often than "Formula 1",
         # and juniors' cards say F2/F3: match any of them alongside the driver's name.
         params = {"q": f"{driver['aliases'][0]} (f1, formula, f2, f3)", "category_ids": "261328",
-                  "filter": "buyingOptions:{AUCTION}", "sort": "endingSoonest", "limit": 50}
-        try:
-            r = requests.get(self.SEARCH, timeout=25, params=params,
-                headers={"Authorization": "Bearer " + tok,
-                         "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-                         "Accept": "application/json"})
-            j = r.json()
-        except Exception as e:
-            print(f"  [ebay] search error {driver['id']}: {str(e)[:120]}"); return []
-        items = (j or {}).get("itemSummaries") or []
-        if not items:
-            warn = j.get("warnings") or j.get("errors")
-            if warn:
-                print(f"  [ebay] {driver['id']}: 0 items — {str(warn)[:160]}")
+                  "filter": "buyingOptions:{AUCTION}", "sort": "endingSoonest", "limit": EBAY_PAGE}
+        items = []
+        for offset in range(0, EBAY_MAX_PER_DRIVER, EBAY_PAGE):
+            params["offset"] = offset
+            try:
+                r = requests.get(self.SEARCH, timeout=25, params=params,
+                    headers={"Authorization": "Bearer " + tok,
+                             "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                             "Accept": "application/json"})
+                j = r.json()
+            except Exception as e:
+                print(f"  [ebay] search error {driver['id']} (offset {offset}): {str(e)[:120]}"); break
+            page = (j or {}).get("itemSummaries") or []
+            if not page and offset == 0:
+                warn = j.get("warnings") or j.get("errors")
+                if warn:
+                    print(f"  [ebay] {driver['id']}: 0 items — {str(warn)[:160]}")
+            items += page
+            if len(page) < EBAY_PAGE:
+                break
+            time.sleep(0.4)
         sales = []
         for it in items:
             opts = it.get("buyingOptions") or []
