@@ -176,6 +176,7 @@ function setPage(slug, s){
 
   const autos = (s.autos || []).map(a => `<li><b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
   const inserts = (s.inserts || []).map(i => `<li>${esc(i[0])}${i[1] ? ' <span class="d">· ' + esc(i[1]) + '</span>' : ''}</li>`).join('');
+  const relics = (s.relics || []).map(a => `<li><b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
   const subs = (s.subsets || []).map(x => `<span class="chip">${esc(x)}</span>`).join('');
   const keys = (s.keyCards || []).map(k => `<li>${esc(k)}</li>`).join('');
 
@@ -197,6 +198,7 @@ ${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s
 ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
 
 ${autos ? `<h2>Autographs</h2><div class="panel"><ul class="plain">${autos}</ul></div>` : ''}
+${relics ? `<h2>Relics</h2><div class="panel"><ul class="plain">${relics}</ul></div>` : ''}
 ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
 <div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</div>`;

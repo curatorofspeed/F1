@@ -1799,6 +1799,53 @@ function homeProductLink(q){return wrapEbay('https://www.ebay.com/sch/i.html?_nk
    ============================================================================ */
 const SETS = {
 
+  '2026-topps-carbon-f1': {
+    year: 2026, brand: 'Topps', line: 'Carbon', tier: 'Premium hobby',
+    name: '2026 Topps Carbon Formula 1',
+    released: 'December 10, 2026', baseSize: 50,
+    blurb: "Topps' carbon-fibre premium release: one five-card pack per box, every box carrying an autograph, a relic and a numbered parallel. The 50-card base runs the 2026 grid twice (Base Cards I and II) with six legends, and every set climbs a carbon-fibre ladder to a SuperFractor 1/1 — plus autographs and relics from team principals including Toto Wolff, Adrian Newey and Fred Vasseur.",
+    config: 'Hobby: 1 pack × 5 cards per box, 5 boxes per case; each box has 1 autograph, 1 relic and 1 numbered parallel. Reported at about $1,300 a box. Odds below are per pack, which here is per box.',
+    subsets: ['Base Cards I (25)', 'Base Cards II (25)', 'F1 Legends', 'Team Principals'],
+    baseNote: 'Cards 1–22 and 26–47 are the 2026 grid in Base Cards I and II; 23–25 are legends Fangio, Prost and Schumacher, 48–50 Hunt, Senna and Räikkönen. Arvid Lindblad (#12, #37) is the only rookie. Base Cards II has no Green parallel.',
+    baseDrivers: [
+      [1, 'Lando Norris', 'McLaren'], [2, 'Oscar Piastri', 'McLaren'], [3, 'George Russell', 'Mercedes'], [4, 'Kimi Antonelli', 'Mercedes'], [5, 'Max Verstappen', 'Red Bull'],
+      [6, 'Isack Hadjar', 'Red Bull'], [7, 'Charles Leclerc', 'Ferrari'], [8, 'Lewis Hamilton', 'Ferrari'], [9, 'Alex Albon', 'Williams'], [10, 'Carlos Sainz', 'Williams'],
+      [11, 'Liam Lawson', 'Racing Bulls'], [12, 'Arvid Lindblad', 'Racing Bulls', 'RC'], [13, 'Fernando Alonso', 'Aston Martin'], [14, 'Lance Stroll', 'Aston Martin'], [15, 'Oliver Bearman', 'Haas'],
+      [16, 'Esteban Ocon', 'Haas'], [17, 'Nico Hulkenberg', 'Audi'], [18, 'Gabriel Bortoleto', 'Audi'], [19, 'Pierre Gasly', 'Alpine'], [20, 'Franco Colapinto', 'Alpine'],
+      [21, 'Sergio Perez', 'Cadillac'], [22, 'Valtteri Bottas', 'Cadillac'], [23, 'Juan Manuel Fangio', 'Legend'], [24, 'Alain Prost', 'Legend'], [25, 'Michael Schumacher', 'Legend'],
+      [26, 'Lando Norris', 'McLaren'], [27, 'Oscar Piastri', 'McLaren'], [28, 'George Russell', 'Mercedes'], [29, 'Kimi Antonelli', 'Mercedes'], [30, 'Max Verstappen', 'Red Bull'],
+      [31, 'Isack Hadjar', 'Red Bull'], [32, 'Charles Leclerc', 'Ferrari'], [33, 'Lewis Hamilton', 'Ferrari'], [34, 'Alex Albon', 'Williams'], [35, 'Carlos Sainz', 'Williams'],
+      [36, 'Liam Lawson', 'Racing Bulls'], [37, 'Arvid Lindblad', 'Racing Bulls', 'RC'], [38, 'Fernando Alonso', 'Aston Martin'], [39, 'Lance Stroll', 'Aston Martin'], [40, 'Oliver Bearman', 'Haas'],
+      [41, 'Esteban Ocon', 'Haas'], [42, 'Nico Hulkenberg', 'Audi'], [43, 'Gabriel Bortoleto', 'Audi'], [44, 'Pierre Gasly', 'Alpine'], [45, 'Franco Colapinto', 'Alpine'],
+      [46, 'Sergio Perez', 'Cadillac'], [47, 'Valtteri Bottas', 'Cadillac'], [48, 'James Hunt', 'Legend'], [49, 'Ayrton Senna', 'Legend'], [50, 'Kimi Räikkönen', 'Legend']
+    ],
+    parallels: [
+      ['Base', null, 'Base version'], ['Green Carbon Fiber', 99, '1:5 · Base Cards I only'], ['Purple Carbon Fiber', 75, '1:7'], ['Gold Carbon Fiber', 50, '1:10'],
+      ['White Carbon Fiber', 30, '1:17'], ['Orange Carbon Fiber', 25, '1:20'], ['Black & White Carbon Fiber', 22, '1:23'],
+      ['Atomic Black Carbon Fiber', 10, '1:51'], ['Red Carbon Fiber', 5, '1:103'], ['SuperFractor', 1, '1:491']
+    ],
+    autos: [
+      ['Carbon Autographs I', '42 cards — the grid, 16 legends and team principals Stella, Vowles, Nielsen and Lowdon; Purple /75 (1:17), Gold /50, White /30, Orange /25, Black & White /22, Atomic Black /10, Red /5, SuperFractor 1/1 (1:292)'],
+      ['Carbon Autographs II', '41 cards — the same signers without Mansell; Purple /75 (1:20) to SuperFractor 1/1 (1:300)'],
+      ['Carbon Bonds Dual Autographs', '11 cards, both drivers of each team (Norris & Piastri, Russell & Antonelli, Verstappen & Hadjar, Leclerc & Hamilton…); Atomic Black /10 (1:140), Red /5 (1:232), SuperFractor 1/1 (1:1,116)'],
+      ['Carbon Moments Autograph Inscriptions', '8 cards — Norris, Piastri, Hadjar, Leclerc, Sainz, Hulkenberg, Lawson, Bortoleto; numbered /3 (1:534), SuperFractor 1/1 (1:1,535)'],
+      ['Carbon White and Gold Signatures', '21 cards — the grid except Stroll; numbered /10 (1:60), SuperFractor 1/1 (1:585)'],
+      ['Carbon Autograph Relics', '40 cards — the grid, 8 legends and 10 team principals; numbered /30 (1:38), Orange /25, Atomic Black /10, Red /5, SuperFractor 1/1 (1:307)'],
+      ['Carbon Dual Relic Autographs', '22 cards — the grid; 1:140, Orange /25, Atomic Black /10, Red /5, SuperFractor 1/1 (1:558)'],
+      ['Bodywork Autograph Relics', '5 cards — Norris, Bearman, Ocon, Gasly, Colapinto; numbered /5 (1:534)']
+    ],
+    relics: [
+      ['Carbon Cuts', '40 cards — the grid, all 11 team principals and 7 legends; Gold /50 (1:9), White /30, Orange /25, Black & White /22, Atomic Black /10, Red /5, SuperFractor 1/1 (1:307)'],
+      ['Carbon Premier Patches', '40 cards — the grid, all 11 team principals and 7 legends; White /30 (1:11) to SuperFractor 1/1 (1:307)'],
+      ['Triple Headers', '33 cards — the grid and all 11 team principals; White /30 (1:16) to SuperFractor 1/1 (1:372)'],
+      ['Bodywork Relics', '8 cards including Ayrton Senna; numbered /5 (1:341)']
+    ],
+    inserts: [
+      ['Carbon Exposure', '11 cards · 1:31 · Gold 1:1,116'], ['Carbonized', '11 cards · 1:31 · Gold 1:1,116']
+    ],
+    keyCards: ['Arvid Lindblad rookie cards (#12 Base I, #37 Base II) — the only RCs in the set', 'Ayrton Senna Bodywork Relic /5 (BR-AS)', 'Carbon Moments Autograph Inscriptions — numbered /3', 'SuperFractor 1/1 of every base, autograph and relic set', 'Team principal autographs and relics — Wolff, Newey, Vasseur, Stella and more']
+  },
+
   '2026-topps-chrome-f1': {
     year: 2026, brand: 'Topps Chrome', line: 'Formula 1', tier: 'Flagship',
     name: '2026 Topps Chrome Formula 1',

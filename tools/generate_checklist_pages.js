@@ -2553,6 +2553,35 @@ for(const d of DRIVERS){
   d.db.splice(at+1,0,...add);
 }
 
+/* ---------------- 2026 Topps Carbon F1 (Dec 10, 2026), from tools/data/carbon26.js ---------------- */
+const KC=require('./data/carbon26.js');
+const KIND_TYPE={Base:'Base',Insert:'Insert',Auto:'Auto',Relic:'Relic'};
+function carbon26For(d){
+  const me=norm26(d.first+' '+d.last), is=n=>norm26(n)===me;
+  const cards=[];let team='';
+  for(const set of KC.sets){
+    const pars=set.ladder.map(([p,pr,odds])=>P(p==='Base'?(set.kind==='Base'?'Base':set.kind==='Insert'?'Base insert':'Base'):p,pr===null?0:pr,/not published/.test(odds||'')?'print run not published':''));
+    for(const [code,name,tm,rc] of set.cards){
+      const people=name.split(' & ');
+      if(!people.some(is))continue;
+      /* two people, one name (the Fittipaldis): legends' cards belong to the legend's page */
+      if(d.subs26&&!d.subs26.includes(tm==='Legend'?'F1 Legends':'F1 Drivers'))continue;
+      if(tm!=='Legend')team=tm;
+      const label=people.length>1?set.name+' \u00b7 with '+people.find(n=>!is(n)).split(' ').slice(-1)[0]:set.name+(set.kind==='Base'&&tm!=='Legend'?' \u00b7 '+tm:'');
+      cards.push(C(code,label,KIND_TYPE[set.kind],pars,rc==='RC'));
+    }
+  }
+  if(!cards.length)return null;
+  const rc=cards.some(c=>c.rc);
+  return {set:"2026 Topps Carbon F1",q:"2026 Topps Carbon "+d.last,
+    meta:"Dec 10, 2026 \u00b7 premium hobby"+(team?" \u00b7 "+team:"")+(rc?" \u00b7 rookie card year":"")+" \u00b7 "+cards.length+" card"+(cards.length===1?"":"s"),cards};
+}
+for(const d of DRIVERS){
+  const add=carbon26For(d); if(!add) continue;
+  let at=-1; d.db.forEach((s,i)=>{ if(/^20\d\d/.test(s.set)) at=i; });
+  d.db.splice(at+1,0,add);
+}
+
 /* ---------------- emit ---------------- */
 const tpl=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');
 const esc=s=>String(s);

@@ -121,6 +121,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.f1cardindex.com/sets/2026-topps-carbon-f1</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.f1cardindex.com/sets/2026-topps-chrome-f1</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
