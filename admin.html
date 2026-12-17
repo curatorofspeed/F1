@@ -154,7 +154,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="toolrow">
       <a href="#queue">🛡️ Approval Queue</a>
       <a href="#social">📱 Social studio</a>
-      <a href="#newsletter" id="nlJump">📬 Newsletter preview</a>
+      <a href="#nlStudio" id="nlJump">📬 Newsletter preview</a>
       <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">🗄️ Supabase ↗</a>
       <a href="https://github.com/curatorofspeed/F1/actions" target="_blank" rel="noopener">⚙️ GitHub Actions ↗</a>
       <a href="https://resend.com/emails" target="_blank" rel="noopener">✉️ Resend ↗</a>
@@ -164,7 +164,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <nav class="jump" id="jumpNav">
       <a href="#queue">🛡️ Queue</a>
       <a href="#social">📱 Social</a>
-      <a href="#newsletter">📬 Newsletter</a>
+      <a href="#nlStudio">📬 Newsletter</a>
       <a href="#verify">📷 Verify</a>
       <a href="#consign">📦 Consign</a>
       <a href="#shop">🛍️ Shop</a>
@@ -243,7 +243,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </details>
 
-    <details class="card fold" id="newsletter" open>
+    <details class="card fold" id="nlStudio" open>
       <summary>📬 Newsletter <span class="soc-now" id="nlNow"></span></summary>
       <div class="nl-adm">
         <div class="soc-row">
@@ -495,7 +495,7 @@ $('loadBtn').onclick=async()=>{
 /* ---- newsletter: preview this week's issue and send a test to one address (api/newsletter-preview) ---- */
 (function(){
   const $i=id=>document.getElementById(id);
-  const sec=()=>($i('secret')||{}).value||'';
+  const sec=()=>(($i('secret')||{}).value||'').trim();
   const say=(t,tone)=>{ const m=$i('nlMsg'); if(m){ m.textContent=t; m.style.color=tone==='err'?'var(--red)':tone==='ok'?'var(--green)':''; } };
   try{ const v=localStorage.getItem('f1ci_nl_test_to'); if(v&&$i('nlTestTo')) $i('nlTestTo').value=v; }catch(e){}
   async function call(body){
@@ -506,7 +506,7 @@ $('loadBtn').onclick=async()=>{
   }
   const esc_=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   /* toolbar shortcut: open the section, scroll to it and build the preview in one click */
-  if($i('nlJump')) $i('nlJump').onclick=()=>{ const s=$i('newsletter'); if(s) s.open=true; setTimeout(()=>{ if($i('nlPreviewBtn')) $i('nlPreviewBtn').click(); },60); };
+  if($i('nlJump')) $i('nlJump').onclick=()=>{ const s=$i('nlStudio'); if(s) s.open=true; setTimeout(()=>{ if($i('nlPreviewBtn')) $i('nlPreviewBtn').click(); },60); };
   if($i('nlPreviewBtn')) $i('nlPreviewBtn').onclick=async()=>{
     if(!sec()){ say('Enter the admin passphrase above first.','err'); return; }
     const b=$i('nlPreviewBtn'); b.disabled=true; say('Building this week’s issue…');
@@ -552,6 +552,7 @@ function render(d){
   $('genAt').textContent='snapshot '+new Date(d.generated_at).toLocaleString();
   SOC.data=socFixTitles(JSON.parse(JSON.stringify(d))); socWire();
   const soc=$('social');
+  if(!window.__nlAuto){ window.__nlAuto=1; setTimeout(()=>{ const nl=$('nlStudio'), b=$('nlPreviewBtn'); if(nl&&nl.open&&b) b.click(); },400); }
   if(soc && !soc.dataset.wired){ soc.dataset.wired='1'; soc.addEventListener('toggle',()=>{ try{localStorage.setItem('f1ci_soc_open',soc.open?'1':'0');}catch(e){} if(soc.open) socRender(); }); }
   socRender();
 

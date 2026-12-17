@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) { res.status(500).json({ error: 'missing Supabase env' }); return; }
   const b = (req.body && typeof req.body === 'object') ? req.body : {};
-  const secret = String(b.secret || '');
+  const secret = String(b.secret || '').trim();
   const ok = secret && await N.sb('rpc/newsletter_admin_ok', { method: 'POST', body: JSON.stringify({ p_secret: secret }) }).catch(() => false);
   if (ok !== true) { await new Promise(r => setTimeout(r, 600)); res.status(401).json({ error: 'wrong passphrase' }); return; }
 
