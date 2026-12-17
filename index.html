@@ -58,10 +58,8 @@ button{font:inherit}
 .brand{text-decoration:none;display:block;padding:0 8px}
 .wm{display:block;font:800 31px/.88 var(--disp);text-transform:uppercase;letter-spacing:.5px}
 .wm .red,.m-brand .red{color:var(--red)}
-.tag{display:block;margin-top:9px;font:600 10px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.stripe{display:flex;gap:3px;margin-top:12px}
-.stripe i{flex:1;height:3px;border-radius:2px}
-.stripe i:nth-child(1){background:var(--teal)}.stripe i:nth-child(2){background:var(--line)}.stripe i:nth-child(3){background:var(--gold)}.stripe i:nth-child(4){background:var(--red)}.stripe i:nth-child(5){background:#f08a24}
+.brand .rule{display:block;width:28px;height:3px;border-radius:2px;background:var(--red);margin:10px 0 8px}
+.tag{display:block;font:600 10px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .side-h{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px;margin:0}
 .side-nav{display:grid;gap:2px}
 .side-nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;text-decoration:none;font-weight:500;color:var(--muted)}
@@ -636,8 +634,8 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <aside class="side">
     <a class="brand" href="#overview">
       <span class="wm">F1 <span class="red">Card Index</span></span>
-      <span class="tag">The live market index</span>
-      <span class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="tag">Live F1 card market</span>
     </a>
     <nav aria-label="The Index">
       <p class="side-h">The Index</p>
