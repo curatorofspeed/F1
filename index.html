@@ -70,6 +70,11 @@ button{font:inherit}
 .side-nav a[aria-current="page"]{background:var(--panel2);color:var(--txt);font-weight:600;box-shadow:inset 3px 0 0 var(--red)}
 .side-nav svg{width:18px;height:18px;flex:none}
 .side-nav .ext{margin-left:auto;font-size:12px}
+.nav-tag{font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#16130b;background:#e3b341;border-radius:999px;padding:4px 7px 3px}   /* same gold as the announcement tag */
+.side-nav .nav-new{color:var(--txt)}
+.side-nav .nav-new .nav-tag{margin-left:auto}
+.side-nav .nav-new svg{color:var(--red)}
+.m-new,.m-new-ic{display:none}
 .side-foot{margin-top:auto;display:grid;gap:12px}
 .theme{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
 .theme button{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:0;background:transparent;color:var(--muted);padding:8px;border-radius:7px;cursor:pointer}
@@ -586,6 +591,11 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .top{padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
   .top-in{flex-wrap:wrap;gap:10px}
   .m-brand{display:block}
+  .m-new{display:inline-flex;align-items:center;gap:7px;margin-left:auto;min-height:32px;padding:0 10px 0 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--txt);font:600 12.5px var(--sans);text-decoration:none;white-space:nowrap}
+  .m-new:hover{border-color:var(--red)}
+  .m-new-ic{width:15px;height:15px;color:var(--red);flex:none}
+  @media (max-width:370px){.m-new-yr{display:none}.m-new{gap:6px;padding:0 9px 0 4px;font-size:12px}}   /* 360px phones: keeps the chip beside the logo */
+  @media (max-width:340px){.m-new .nav-tag{display:none}.m-new-ic{display:block}.m-new{padding:0 10px 0 8px}}   /* 320px: sparkle instead of the NEW tag */
   .crumb{display:none}
   .pill{margin-left:auto}
   .search{order:3;width:100%;margin-left:0}
@@ -736,6 +746,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-sell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.8 4.7L16.5 9.5l-4.7 1.8L10 16l-1.8-4.7L3.5 9.5l4.7-1.8z"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
   <symbol id="i-ones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M12 21L9 9l3-6 3 6z"/></symbol>
   <symbol id="i-autos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c1.6-3.4 3.4-8 5.2-8 1.8 0-.6 7.4 1.2 7.4 1.6 0 2.6-5 4.3-5 1.5 0 .1 4 1.5 4 1.1 0 2.1-1.4 3.8-2.4"/><path d="M3 20.5h18"/></symbol>
@@ -765,6 +776,8 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
       <div class="side-nav">
         <!--MKT <a href="/shop"><svg><use href="#i-shop"/></svg>The Index Shop</a> MKT-->
         <!--MKT <a href="/consign"><svg><use href="#i-sell"/></svg>Sell a card</a> MKT-->
+        <!-- new release: update with the announcement strip and the .m-new chip -->
+        <a class="nav-new" href="/sets/2026-topps-composite-f1"><svg><use href="#i-new"/></svg>2026 Composite<span class="nav-tag">New</span></a>
         <a href="/sets"><svg><use href="#i-sets"/></svg>Set checklists</a>
         <a href="/newsletter"><svg><use href="#i-mail"/></svg>Newsletter</a>
       </div>
@@ -791,6 +804,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
       a.querySelector('.announce-x').addEventListener('click',function(){a.hidden=true;try{localStorage.setItem('f1ci_announce',a.dataset.id);}catch(e){}});})();</script>
     <header class="top"><div class="top-in">
       <a class="m-brand" href="#overview"><svg class="m-helmet" viewBox="0 0 947 850" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M464,6 522,7 576,14 626,26 670,41 718,64 758,90 782,108 802,127 836,164 859,198 869,214 882,240 891,264 894,267 900,267 908,271 914,278 919,294 918,298 914,301 782,305 780,306 622,313 614,315 604,319 593,330 586,344 585,354 586,360 627,468 629,476 637,490 652,505 668,514 762,544 846,567 912,583 934,587 940,592 941,602 939,610 934,618 924,622 916,622 850,606 760,581 698,562 644,544 628,536 616,528 607,518 598,506 587,482 566,422 561,414 554,407 548,403 540,401 330,401 318,394 313,386 312,376 336,272 344,258 358,251 362,250 582,251 584,252 668,254 670,255 706,256 706,257 772,260 772,261 804,262 804,263 853,264 806,249 742,232 696,222 642,213 584,206 540,203 540,202 526,202 526,201 512,201 512,200 388,196 380,190 375,182 375,172 380,148 380,142 377,130 368,117 358,111 350,109 184,109 198,98 246,68 282,50 318,35 356,23 396,14 436,8 464,7ZM46,337 268,337 280,341 287,350 288,366 272,454 272,460 267,472 258,480 250,483 20,483 16,482 8,474 6,470 8,436 15,386 23,352 32,342ZM322,444 524,444 526,445 534,449 540,456 553,492 568,526 574,536 590,551 598,557 610,562 612,562 624,567 628,567 720,598 908,656 912,660 915,666 914,680 879,748 835,826 826,835 816,841 806,844 790,844 744,833 672,813 542,782 418,759 338,748 280,743 272,739 265,732 264,718 275,656 280,646 288,638 292,635 298,633 524,633 534,628 538,624 540,618 541,608 540,600 536,594 528,590 304,590 294,586 286,578 284,572 284,562 299,480 300,468 305,456 312,448ZM26,526 244,526 252,529 256,532 261,540 262,552 253,604 247,652 243,660 234,669 226,672 52,672 44,669 36,662 30,644 21,608 11,550 11,540 13,534 20,528Z"/><path class="lg-r" d="M138,150 318,150 324,153 330,158 332,162 333,174 320,222 308,274 303,284 294,292 284,296 54,296 50,295 46,290 45,286 46,282 73,228 91,200 117,164 128,154Z"/></svg>F1 <span class="red">Card Index</span></a>
+      <a class="m-new" href="/sets/2026-topps-composite-f1"><svg class="m-new-ic" aria-hidden="true"><use href="#i-new"/></svg><span class="nav-tag">New</span><span><span class="m-new-yr">2026 </span>Composite</span></a>
       <div class="crumb">The Index &nbsp;/&nbsp; <b id="crumb">Market overview</b></div>
       <div class="search" role="search">
         <svg class="mag" aria-hidden="true"><use href="#i-search"/></svg>
