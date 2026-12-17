@@ -204,6 +204,11 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .chat-send svg{width:18px;height:18px}
 .chat-foot{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
 .chat-foot .err{color:var(--down)}
+.lbx .holders{padding:0}
+.lbx .holders ol{margin:0}
+.lbx .abbr{font-size:10px}
+.lbx-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.lbx-empty{color:var(--muted);padding:6px 0}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.msg.cm-new .bub{animation:none}}
 .ld-poll{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -973,6 +978,10 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="rows" id="dRecent"></div>
           <p class="sec-more" id="dRecentAll"></p>
         </section>
+        <section class="sec" id="dLbSec" hidden aria-labelledby="h-dlb">
+          <div class="sec-h"><h2 id="h-dlb">Top collectors</h2><a class="more" id="dLbJoin" href="#">Join the leaderboard &rarr;</a></div>
+          <div class="card pad lbx"><div class="holders"><ol id="dLb"></ol></div><p class="lbx-note" id="dLbNote"></p></div>
+        </section>
         <div id="dComments"></div>
       </section>
 
@@ -1019,6 +1028,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
             <p class="lede">Driver collection trackers with every Topps parallel — your progress saves on this device.</p>
           </div>
         </div>
+        <section class="sec" id="clLbSec" aria-labelledby="h-cllb" style="margin-top:0;margin-bottom:22px">
+          <div class="sec-h"><h2 id="h-cllb">Collector leaderboard</h2><span class="label" id="clLbSub">Overall &middot; self-reported</span></div>
+          <div class="card pad lbx"><div class="holders"><ol id="clLb"></ol></div>
+            <p class="lbx-note">Ranked by rarity across every driver checklist: a 1/1 is 500 points, a /5 100, a /25 20, a base card 1. Open a driver&rsquo;s checklist below, tick what you own and press &#127942; Join to appear here.</p></div>
+        </section>
         <div class="card pad sets-cta">
           <div>
             <h2>Set checklists</h2>
@@ -1623,6 +1637,44 @@ function mountComments(el,thread,label,o){
       bodyIn.focus();
     }catch(err){say(err.message,1);}
     finally{send.disabled=false;}
+  });
+}
+
+/* ---------- collector leaderboards ----------
+   Collectors publish from the driver checklists (handle + private code, opt-in per driver); the server
+   scores rarity. Driver boards show that driver's top five, the Checklists view the overall top ten. */
+const lbInit=h=>String(h).replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'#';
+function lbRow(x,i,href,sub){
+  return '<li><a href="'+esc(href)+'"><span class="rank'+(i<3?' pod p'+(i+1):'')+'">P'+(i+1)+'</span>'+
+    '<span class="abbr">'+esc(lbInit(x.handle))+'</span><span class="who"><b>@'+esc(x.handle)+'</b><span>'+sub+'</span></span>'+
+    '<span class="price">'+Number(x.points).toLocaleString('en-US')+' pts</span></a></li>';
+}
+function renderDriverLb(d){
+  const sec=$('#dLbSec'),cl=D.checklistPages[d.id];
+  if(sec.dataset.drv===d.id)return;
+  sec.dataset.drv=d.id;
+  if(!cl){sec.hidden=true;return;}
+  const href='/'+cl+'#lb';
+  $('#dLbJoin').href=href;
+  sbGet('/rest/v1/f1_leaderboard?driver_id=eq.'+encodeURIComponent(d.id)+'&select=handle,owned,numbered,ones,points&order=points.desc,updated_at.asc&limit=5').then(rows=>{
+    if(sec.dataset.drv!==d.id)return;
+    rows=Array.isArray(rows)?rows:[];
+    sec.hidden=false;
+    $('#dLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,href,x.owned+' card'+(x.owned===1?'':'s')+' · '+x.ones+' 1/1'+(x.ones===1?'':'s'))).join(''):
+      '<li class="lbx-empty">No one’s on the '+esc(lastName(d.name))+' leaderboard yet.</li>';
+    $('#dLbNote').innerHTML=rows.length?'Ranked by rarity from collectors’ own checklists (self-reported). <a href="'+esc(href)+'">Track your '+esc(lastName(d.name))+' collection &rarr;</a>':
+      'Tick the '+esc(lastName(d.name))+' cards you own on the <a href="'+esc(href)+'">checklist</a>, then press &#127942; Join to be the first.';
+  });
+}
+let clLbDone=0;
+function renderOverallLb(){
+  if(Date.now()-clLbDone<60000)return;        /* at most once a minute */
+  clLbDone=Date.now();
+  sbGet('/rest/v1/f1_leaderboard_overall?select=handle,points,owned,ones,drivers&order=points.desc,updated_at.asc&limit=10').then(rows=>{
+    rows=Array.isArray(rows)?rows:[];
+    $('#clLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,'#checklists',x.drivers+' driver'+(x.drivers===1?'':'s')+' · '+x.owned+' cards · '+x.ones+' 1/1'+(x.ones===1?'':'s'))).join(''):
+      '<li class="lbx-empty">No collectors yet &mdash; be the first.</li>';
+    $('#clLbSub').textContent=rows.length?'Top '+rows.length+' overall · self-reported':'Overall · self-reported';
   });
 }
 
@@ -2370,6 +2422,7 @@ function renderDriverBoard(d){
   $('#dRecent').innerHTML=recent.map(s=>'<a class="card srow" href="'+saleHref(s)+'">'+
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
     '<div class="p">'+money(s.price)+'</div></a>').join('');
+  renderDriverLb(d);
   if($('#dComments').dataset.thread!=='driver:'+d.id)mountComments($('#dComments'),'driver:'+d.id,lastName(d.name)+'\u2019s cards',{title:lastName(d.name)+' chat',board:true});
   $('#dRecentAll').innerHTML=sales.length>top.length+recent.length?'<a href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' '+esc(lastName(d.name))+' sales &rarr;</a>':'';
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
@@ -2432,6 +2485,7 @@ function renderDrivers(){
 
 const CV={tier:'all'};
 function renderChecklists(){
+  renderOverallLb();
   chips($('#clTier'),TIERS,CV.tier);
   const list=drivers.filter(d=>D.checklistPages[d.id]&&(CV.tier==='all'||tierOf(d)===CV.tier)).sort(byTopSale);
   $('#clCount').textContent=list.length+' collection tracker'+(list.length===1?'':'s');

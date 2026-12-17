@@ -220,6 +220,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="cmList"></div>
     </details>
 
+    <details class="card fold" id="collectors" style="scroll-margin-top:56px">
+      <summary>🏆 Collectors</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <button class="ghost" id="clLoad" type="button">Load collectors</button>
+        <span style="font-size:12.5px;color:var(--muted)" id="clCount"></span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Leaderboard handles (self-reported collections). Hide a handle to take it off every leaderboard; its scores are kept and come back if you unhide it.</p>
+      <div class="msg" id="clMsg"></div>
+      <div id="clList"></div>
+    </details>
+
     <details class="card fold" id="consign" open style="scroll-margin-top:56px">
       <summary>📦 Seller listings</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
@@ -521,6 +532,32 @@ $('cmList').addEventListener('click',async e=>{
   try{ await rpc('admin_hide_comment',{p_secret:$('secret').value.trim(),p_id:id,p_hidden:hide});
        const r=cmRows.find(x=>x.id===id); if(r) r.hidden=hide; cmPaint(); cmSay(hide?'Hidden — it no longer shows on the site.':'Unhidden — it shows on the site again.'); }
   catch(err){ cmSay(err.message,true); b.disabled=false; }
+});
+/* ---- collectors (leaderboard handles; hide offensive ones) ---- */
+let clRows=[];
+function clSay(t,err){ const m=$('clMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
+function clPaint(){
+  $('clCount').textContent=clRows.length+' handles · '+clRows.filter(r=>r.hidden).length+' hidden';
+  $('clList').innerHTML=clRows.length?clRows.map(r=>
+    '<div class="qrow" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)'+(r.hidden?';opacity:.55':'')+'">'+
+      '<div style="font-size:12.5px;color:var(--muted)"><b style="color:var(--txt);font-size:13.5px">@'+cmEsc(r.handle)+'</b>'+(r.hidden?' · <b>hidden</b>':'')+
+      ' · '+r.drivers+' driver'+(r.drivers===1?'':'s')+' · '+Number(r.points).toLocaleString()+' pts · joined '+new Date(r.created_at).toLocaleDateString()+
+      (r.updated_at?' · last update '+new Date(r.updated_at).toLocaleString():'')+'</div>'+
+      '<button type="button" class="ghost" data-cl-h="'+cmEsc(r.handle)+'" data-cl-hide="'+(!r.hidden)+'">'+(r.hidden?'Unhide':'Hide')+'</button></div>').join('')
+    :'<div style="color:var(--muted)">No collectors yet.</div>';
+}
+$('clLoad').onclick=async()=>{
+  clSay('Loading…');
+  try{ clRows=await rpc('admin_collectors',{p_secret:$('secret').value.trim()})||[]; clPaint(); clSay(''); }
+  catch(e){ clSay(e.message,true); }
+};
+$('clList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cl-h]'); if(!b) return;
+  const h=b.dataset.clH, hide=b.dataset.clHide==='true';
+  b.disabled=true;
+  try{ await rpc('admin_hide_collector',{p_secret:$('secret').value.trim(),p_handle:h,p_hidden:hide});
+       const r=clRows.find(x=>x.handle===h); if(r) r.hidden=hide; clPaint(); clSay(hide?'@'+h+' is off the leaderboards.':'@'+h+' is back on the leaderboards.'); }
+  catch(err){ clSay(err.message,true); b.disabled=false; }
 });
 function qSay(t,err){ const m=$('qMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
 function qLive(r){ const f=r.flags; return Array.isArray(f)?f.includes('live_auction'):String(f||'').includes('live_auction'); }

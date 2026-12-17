@@ -126,6 +126,28 @@ h2 .dot{color:var(--gold)}
 
 /* ---------- top values ---------- */
 #topvalues{margin-top:26px}
+/* collector leaderboard */
+#lb{margin:18px 0 4px;padding:14px 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--c1)}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lb-head h2{margin:0}
+.lb-list{list-style:none;margin:8px 0 0;padding:0}
+.lbr{display:flex;align-items:center;gap:11px;padding:9px 4px;border-top:1px solid var(--line)}
+.lbr:first-child{border-top:0}
+.lbr .rk{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--dim);min-width:26px}
+.lbr:nth-child(-n+3) .rk{color:var(--gold)}
+.lbr .t{flex:1;min-width:0;font-size:12.5px}
+.lbr .t b{display:block;font-size:13.5px}
+.lbr .t span{color:var(--mut);font-size:11px}
+.lbr .pz{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:var(--gold);white-space:nowrap}
+.lbr.me{background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:8px}
+.lb-empty{color:var(--mut);font-size:12.5px;padding:8px 0 4px}
+.lb-more{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:8px}
+.lb-more button{background:none;border:0;color:var(--teal);font:inherit;padding:0;cursor:pointer}
+.lb-chk{display:flex!important;align-items:center;gap:8px;margin-top:12px;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--ink)!important}
+.lb-chk input{width:auto!important;margin:0}
+.lb-err{color:var(--red);font-size:12px;min-height:1em;margin-top:8px}
+.lb-codebox{display:flex;align-items:center;gap:8px;margin:10px 0}
+.lb-codebox code{flex:1;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;letter-spacing:.06em;padding:10px 12px;border:1px dashed var(--gold);border-radius:9px;color:var(--gold);text-align:center}
 .pulse{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);background:rgba(25,197,179,.07);border:1px solid rgba(25,197,179,.25);border-radius:8px;padding:8px 11px;margin-bottom:10px}
 .tv{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--c1);margin-bottom:7px}
 .tv .rk{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--dim);min-width:22px}
@@ -142,7 +164,7 @@ h2 .dot{color:var(--gold)}
 .tb.prime{background:var(--teal);border-color:var(--teal);color:#04211d}
 footer{margin-top:26px;color:var(--dim);font-size:11.5px;line-height:1.6}
 footer b{color:var(--mut)}
-dialog{background:var(--c1);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(92vw,420px)}
+dialog{margin:auto;background:var(--c1);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(92vw,420px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
 dialog input,dialog select{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 11px;font:400 14px 'Sora'}
@@ -186,6 +208,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <div id="spectrum" aria-hidden="true"></div>
   <div class="speclabel">The full chase — one segment per variation. Lit = in the collection.</div>
 </header>
+
+<section id="lb" aria-labelledby="lbH">
+  <div class="lb-head"><h2 id="lbH">COLLECTOR LEADERBOARD<span class="dot">.</span></h2><button class="tb prime" id="lbJoin">&#127942; Join</button></div>
+  <div class="gsub" style="margin:4px 0 0">Top Strømsted collectors on the Index, ranked by rarity: a 1/1 is 500 points, a /5 100, a /25 20, a base card 1. Self-reported.</div>
+  <ol class="lb-list" id="lbList"></ol>
+  <div class="lb-more" id="lbMore"></div>
+</section>
 
 <div class="controls">
   <input id="q" type="search" placeholder="Search set, card, parallel… (e.g. 75th, superfractor, auto)">
@@ -252,6 +281,37 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   </div>
 </dialog>
 
+<dialog id="lbdlg">
+  <h2 style="font-size:16px">LEADERBOARD<span class="dot" style="color:var(--teal)">.</span></h2>
+  <div id="lbNew">
+    <div class="gsub" style="margin-top:6px">Pick a public handle. No email or sign-up &mdash; you&rsquo;ll get a private code to use it on your other devices.</div>
+    <label>Handle</label><input id="lbHandle" maxlength="24" placeholder="e.g. SuperFractorSam" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="lb-chk"><input type="checkbox" id="lbPubNew" checked> Show my Strømsted collection on the leaderboard</label>
+    <div class="lb-err" id="lbErr"></div>
+    <div class="drow"><button class="tb" id="lbHave">I have a handle</button><button class="tb prime" id="lbCreate">Create handle</button></div>
+  </div>
+  <div id="lbRestore" hidden>
+    <div class="gsub" style="margin-top:6px">Enter your handle and the private code you saved when you created it.</div>
+    <label>Handle</label><input id="lbRH" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label>Private code</label><input id="lbRC" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="lb-err" id="lbRErr"></div>
+    <div class="drow"><button class="tb" id="lbBack">Back</button><button class="tb prime" id="lbRestoreGo">Use this handle</button></div>
+  </div>
+  <div id="lbCode" hidden>
+    <div class="gsub" style="margin-top:6px">You&rsquo;re <b id="lbCodeH"></b>. Save this private code &mdash; it&rsquo;s the only way to use your handle on another device or browser. We can&rsquo;t recover it.</div>
+    <div class="lb-codebox"><code id="lbCodeV"></code><button class="tb" id="lbCopy">Copy</button></div>
+    <div class="drow"><button class="tb prime" id="lbDone">Done</button></div>
+  </div>
+  <div id="lbMine" hidden>
+    <div class="gsub" style="margin-top:6px">You&rsquo;re <b id="lbMineH"></b> on this device.</div>
+    <label class="lb-chk"><input type="checkbox" id="lbPub"> Show my Strømsted collection on the leaderboard</label>
+    <div class="gsub" id="lbMineInfo" style="margin-top:8px"></div>
+    <div class="gsub">Private code: <code id="lbMineCode" style="font-family:'JetBrains Mono',monospace">&bull;&bull;&bull;&bull;-&bull;&bull;&bull;&bull;-&bull;&bull;&bull;&bull;</code> <button class="tb" id="lbShowCode" style="padding:3px 8px">Show</button></div>
+    <div class="lb-err" id="lbMErr"></div>
+    <div class="drow"><button class="tb" id="lbForget">Use a different handle</button><button class="tb prime" id="lbClose">Close</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlg">
   <h2 style="font-size:16px">ADD TO INDEX<span class="dot" style="color:var(--teal)">.</span></h2>
   <label>Set</label><input id="aSet" list="setlist" placeholder="2025 Topps Dynasty F1"><datalist id="setlist"></datalist>
@@ -315,7 +375,7 @@ const PAGES=[{"key":"antonelli-index-v1","slug":"kimi-antonelli-card-checklist",
 const KEY="stromsted-index-v1";
 let state={owned:{},custom:[]};
 try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};cloudQueue()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};cloudQueue();lbQueue()};
 const id=(s,c,p)=>[s,c.no,c.name,p.p].join("|");
 
 /* merge custom rows into DB view */
@@ -573,9 +633,91 @@ async function initAccount(){
   $id("acctOut").onclick=async()=>{if(sb)await sb.auth.signOut();sess=null;acctUI()};
 })();
 
+/* ---------- collector leaderboard ----------
+   A public handle + private claim code (no email), shared by every checklist page on this browser.
+   Publishing is per driver and opt-in; the server scores the print runs of the cards ticked here. */
+const LB={url:"https://xvpvvzvmozusfvyebvyq.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2cHZ2enZtb3p1c2Z2eWVidnlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NDYwODgsImV4cCI6MjA5ODQyMjA4OH0.pClFgr8Mv5GegFGDEftx-03vhqJ_5AdpEnhlwbzuc7k",driver:"stromsted"};
+const LBK="f1ci_collector",LBP="f1ci_lb_"+LB.driver;
+const lbMe=()=>{try{return JSON.parse(localStorage.getItem(LBK)||"null")}catch(e){return null}};
+const lbOn=()=>{try{return localStorage.getItem(LBP)==="1"}catch(e){return false}};
+const lbSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const lbEsc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lbRows=[],lbAll=false,lbT=null;
+async function lbRpc(fn,body){
+  const r=await fetch(LB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:LB.key,Authorization:"Bearer "+LB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&j.message)||"Something went wrong — try again.");
+  return j;
+}
+function lbRuns(){const runs=[];let total=0;for(const s of DB)for(const c of s.cards)for(const p of c.pars){total++;if(state.owned[id(s.set,c,p)])runs.push(p.pr|0)}return{runs,total}}
+function lbQueue(){try{if(!lbMe()||!lbOn())return;clearTimeout(lbT);lbT=setTimeout(lbPush,1500)}catch(e){}}
+async function lbPush(){
+  const me=lbMe();if(!me||!lbOn()||!LB.url)return;
+  const {runs,total}=lbRuns();
+  try{await lbRpc("collector_submit",{p_handle:me.handle,p_code:me.code,p_driver:LB.driver,p_runs:runs,p_total:total});lbLoad()}
+  catch(e){console.warn("leaderboard publish failed",e)}
+}
+async function lbLoad(){
+  if(!LB.url)return;
+  try{
+    const r=await fetch(LB.url+"/rest/v1/f1_leaderboard?driver_id=eq."+encodeURIComponent(LB.driver)+"&select=handle,owned,numbered,ones,points&order=points.desc,updated_at.asc&limit=100",{headers:{apikey:LB.key,Authorization:"Bearer "+LB.key}});
+    lbRows=r.ok?await r.json():[];
+  }catch(e){lbRows=[]}
+  lbPaint();
+}
+function lbPaint(){
+  const me=lbMe(),mine=me&&lbOn()?String(me.handle).toLowerCase():"";
+  const at=mine?lbRows.findIndex(x=>String(x.handle).toLowerCase()===mine):-1;
+  const show=lbAll?lbRows.slice(0,25):lbRows.slice(0,5);
+  if(at>=show.length)show.push(lbRows[at]);
+  $id("lbList").innerHTML=lbRows.length?show.map(x=>{const i=lbRows.indexOf(x);return `<li class="lbr${i===at?" me":""}"><span class="rk">${i+1}</span><span class="t"><b>@${lbEsc(x.handle)}${i===at?" (you)":""}</b><span>${x.owned} card${x.owned===1?"":"s"} · ${x.numbered} numbered · ${x.ones} 1/1${x.ones===1?"":"s"}</span></span><span class="pz">${Number(x.points).toLocaleString()} pts</span></li>`}).join("")
+    :`<li class="lb-empty">No one’s on the Strømsted leaderboard yet. Tick the cards you own below, then join to be the first.</li>`;
+  $id("lbMore").innerHTML=(lbRows.length>5?`<button type="button" id="lbAllBtn">${lbAll?"Show top 5":"Show top "+Math.min(25,lbRows.length)}</button>`:"<span></span>")+
+    `<span>${lbRows.length} collector${lbRows.length===1?"":"s"}</span>`;
+  const b=$id("lbJoin");
+  b.textContent=me?(lbOn()?(at>=0?"\u{1F3C6} You’re #"+(at+1):"\u{1F3C6} @"+me.handle):"\u{1F3C6} Publish"):"\u{1F3C6} Join";
+}
+(function(){
+  const d=$id("lbdlg"),show=x=>["lbNew","lbRestore","lbCode","lbMine"].forEach(k=>$id(k).hidden=k!==x);
+  const mine=()=>{const me=lbMe();$id("lbMineH").textContent="@"+me.handle;$id("lbPub").checked=lbOn();$id("lbMineCode").textContent="••••-••••-••••";$id("lbShowCode").textContent="Show";
+    const {runs}=lbRuns();$id("lbMineInfo").textContent=runs.length+" Strømsted card"+(runs.length===1?"":"s")+" ticked on this device"+(lbOn()?" — your score updates as you tick cards.":".");$id("lbMErr").textContent="";show("lbMine")};
+  $id("lbJoin").onclick=()=>{if(!LB.url)return;if(lbMe())mine();else{$id("lbErr").textContent="";show("lbNew")}d.showModal()};
+  $id("lbHave").onclick=()=>{$id("lbRErr").textContent="";show("lbRestore")};
+  $id("lbBack").onclick=()=>show("lbNew");
+  $id("lbCreate").onclick=async()=>{
+    const h=$id("lbHandle").value.trim();$id("lbErr").textContent="";
+    if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/.test(h)){$id("lbErr").textContent="Handles are 3–24 characters: letters, numbers, _ . -";return}
+    $id("lbCreate").disabled=true;
+    try{const j=await lbRpc("collector_join",{p_handle:h});lbSet(LBK,JSON.stringify({handle:j.handle,code:j.code}));
+      if($id("lbPubNew").checked){lbSet(LBP,"1");lbPush()}
+      $id("lbCodeH").textContent="@"+j.handle;$id("lbCodeV").textContent=j.code;show("lbCode");lbPaint()}
+    catch(e){$id("lbErr").textContent=e.message}
+    finally{$id("lbCreate").disabled=false}
+  };
+  $id("lbRestoreGo").onclick=async()=>{
+    const h=$id("lbRH").value.trim(),c=$id("lbRC").value.trim().toUpperCase();$id("lbRErr").textContent="";
+    try{const j=await lbRpc("collector_check",{p_handle:h,p_code:c});lbSet(LBK,JSON.stringify({handle:j.handle,code:c}));mine();lbPaint()}
+    catch(e){$id("lbRErr").textContent=e.message}
+  };
+  $id("lbCopy").onclick=async()=>{try{await navigator.clipboard.writeText($id("lbCodeV").textContent);$id("lbCopy").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($id("lbCodeV"));const s=getSelection();s.removeAllRanges();s.addRange(r);$id("lbCopy").textContent="Select & copy"}};
+  $id("lbDone").onclick=()=>{d.close();lbLoad()};
+  $id("lbClose").onclick=()=>d.close();
+  $id("lbShowCode").onclick=()=>{const me=lbMe();const shown=$id("lbShowCode").textContent==="Hide";$id("lbMineCode").textContent=shown?"••••-••••-••••":me.code;$id("lbShowCode").textContent=shown?"Show":"Hide"};
+  $id("lbPub").onchange=async e=>{
+    const me=lbMe();$id("lbMErr").textContent="";
+    if(e.target.checked){lbSet(LBP,"1");await lbPush()}
+    else{lbSet(LBP,null);try{await lbRpc("collector_leave",{p_handle:me.handle,p_code:me.code,p_driver:LB.driver})}catch(err){$id("lbMErr").textContent=err.message}lbLoad()}
+    mine();
+  };
+  $id("lbForget").onclick=()=>{if(confirm("Forget @"+lbMe().handle+" on this device? Your published scores stay on the leaderboard; you can restore the handle later with its code.")){lbSet(LBK,null);lbSet(LBP,null);$id("lbErr").textContent="";show("lbNew");lbPaint()}};
+  $id("lbMore").addEventListener("click",e=>{if(e.target.id==="lbAllBtn"){lbAll=!lbAll;lbPaint()}});
+})();
+
 renderTV();
 render();
 initAccount();
+lbLoad();
+if(lbMe()&&lbOn())lbPush();   /* keep a published score in step with this device */
 </script>
 </body>
 </html>

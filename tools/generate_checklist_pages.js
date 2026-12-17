@@ -2584,6 +2584,10 @@ for(const d of DRIVERS){
 
 /* ---------------- emit ---------------- */
 const tpl=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');
+/* the leaderboard reads/writes through the site's public Supabase endpoint (same as the homepage) */
+const IDX=fs.readFileSync(path.join(__dirname,'..','index-data.js'),'utf8');
+const SB_URL=(IDX.match(/"supabaseUrl":"([^"]+)"/)||[])[1]||'', SB_KEY=(IDX.match(/"supabaseAnonKey":"([^"]+)"/)||[])[1]||'';
+if(!SB_URL||!SB_KEY)throw new Error('supabase url/key not found in index-data.js');
 const esc=s=>String(s);
 for(const d of DRIVERS){
   let out=tpl;
@@ -2603,6 +2607,7 @@ for(const d of DRIVERS){
     '{{ID}}':d.key.replace(/-index-v\d+$/,''),
     /* "Live prices": the driver's price page where one exists, else their homepage board */
     '{{LIVE}}':fs.existsSync(path.join(__dirname,'..','drivers',d.key.replace(/-index-v\d+$/,'')+'.html'))?'/drivers/'+d.key.replace(/-index-v\d+$/,''):'/#'+d.key.replace(/-index-v\d+$/,''),
+    '{{SB_URL}}':SB_URL,'{{SB_KEY}}':SB_KEY,
     '{{PULSE}}':d.pulse,
     '{{PROV}}':d.prov,
     '{{KEY}}':d.key,
