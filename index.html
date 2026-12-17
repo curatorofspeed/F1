@@ -1752,7 +1752,11 @@ function renderOverallLb(){
    update what's on screen; idle otherwise, and paused while the tab is hidden. */
 const POLL_MS=60000,POLL_BEFORE=90*60e3,POLL_AFTER=30*60e3;
 let pollT=null;
-const inPollWindow=a=>{if(normSource(a&&a.source)!=='Goldin')return false;const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
+/* Goldin lots are refreshed by the database every minute near the close; eBay lots by /api/ebay-live, which
+   pollBids calls first. If that function isn't configured, eBay lots drop out of the window for the visit. */
+let EBAY_LIVE=true;
+const liveRefreshed=a=>{const s=normSource(a&&a.source);return s==='Goldin'||(s==='eBay'&&EBAY_LIVE);};
+const inPollWindow=a=>{if(!liveRefreshed(a))return false;const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
 const keepLive=live=>live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(endMs(a)===null||endMs(a)>Date.now()-36e5))
   .map(a=>{a.raw_title=a.title;a.title=fixNames(a.title);return a;});
 function schedulePoll(){
@@ -1764,6 +1768,10 @@ function schedulePoll(){
 }
 async function pollBids(){
   if(document.hidden){schedulePoll();return;}
+  if(EBAY_LIVE&&DATA.auctions.some(a=>normSource(a.source)==='eBay'&&inPollWindow(a))){
+    const r=await timeout(fetch('/api/ebay-live').catch(()=>null),9000);   /* refreshes eBay rows in the database */
+    if(r&&r.status===503)EBAY_LIVE=false;
+  }
   const live=await sbGet('/rest/v1/live_auctions?select=*');
   if(Array.isArray(live)){
     const before=new Map(DATA.auctions.map(a=>[lotId(a),a]));
@@ -1861,7 +1869,7 @@ function renderLotDetail(id){
         (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
-      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours'+(src==='Goldin'?', and every minute as lots close, so the bid above can trail the live one by a minute or two':', so the bid above can trail the live one')+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
+      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours'+(liveRefreshed(a)?', and every few minutes in a lot\u2019s final 90 minutes \u2014 every minute at the very end \u2014 so the bid above can trail the live one by a minute or two':', so the bid above can trail the live one')+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
     '<div id="ldComments"></div></div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
