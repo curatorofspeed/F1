@@ -25,7 +25,7 @@
 <style>
 :root{
   --bg:#eef1f0;--panel:#ffffff;--panel2:#f4f7f6;--line:#dbe2df;
-  --teal:#0b7b71;--gold:#8c6319;--up:#107d39;--down:#dc2626;
+  --teal:#0b7b71;--gold:#8c6319;--up:#107d39;--down:#dc2626;--ink:#2f4fb8;
   --txt:#17201e;--muted:#5a665f;--btn-ink:#ffffff;--red:#ED1C24;
   --shadow:0 1px 2px rgba(16,24,20,.05),0 10px 26px -18px rgba(16,24,20,.22);
   --r:14px;--side-w:248px;--field-line:#7f8a84;
@@ -36,7 +36,7 @@
 }
 html[data-theme="tron"]{
   --field-line:#3f6e78;--bg:#000409;--panel:#04121b;--panel2:#071a24;--line:#0c3a44;
-  --teal:#22e9ff;--gold:#ffd23f;--up:#39e08a;--down:#ff5d5d;
+  --teal:#22e9ff;--gold:#ffd23f;--up:#39e08a;--down:#ff5d5d;--ink:#9db4ff;
   --txt:#d6faff;--muted:#5f8f99;--btn-ink:#021016;
   --shadow:0 0 0 1px rgba(34,233,255,.03),0 14px 32px -20px rgba(0,0,0,.85);
 }
@@ -271,6 +271,9 @@ a.media:hover img{transform:scale(1.03)}
 .ones-head .chips{grid-column:1/-1}
 .card.sale.one{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
 .badge.oo{left:auto;right:10px;background:var(--gold);border-color:var(--gold);color:#16130b}
+.card.sale.au{border-color:color-mix(in srgb,var(--ink) 50%,var(--line))}
+.badge.au{left:auto;right:10px;background:var(--ink);border-color:var(--ink);color:var(--btn-ink)}
+.ones-head.au{border-left-color:var(--ink)}
 @media (max-width:700px){.ones-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ones-head .kv:nth-child(3){grid-column:1/-1}}
 .eshop{border-left:4px solid var(--tc,var(--gold))}
 .eshop-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
@@ -537,8 +540,9 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .search kbd{display:none}
   main{padding:20px 16px 32px}
   .foot{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{display:grid;justify-items:center;gap:3px;padding:6px 2px;text-decoration:none;color:var(--muted);font:600 10px var(--sans);border-radius:10px}
+  .tabbar a{padding:6px 0;font-size:min(10px,2.55vw);letter-spacing:-.01em;white-space:nowrap}   /* seven tabs: "Checklists" fits a 320px phone */
   .tabbar svg{width:21px;height:21px}
   .tabbar a[aria-current="page"]{color:var(--txt)}
   .tabbar a[aria-current="page"] svg{color:var(--red)}
@@ -681,6 +685,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <symbol id="i-sell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></symbol>
   <symbol id="i-ones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18"/><path d="M12 21L9 9l3-6 3 6z"/></symbol>
+  <symbol id="i-autos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c1.6-3.4 3.4-8 5.2-8 1.8 0-.6 7.4 1.2 7.4 1.6 0 2.6-5 4.3-5 1.5 0 .1 4 1.5 4 1.1 0 2.1-1.4 3.8-2.4"/><path d="M3 20.5h18"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
 </svg>
 
@@ -698,6 +703,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <a data-nav="sales" href="#sales"><svg><use href="#i-sales"/></svg>Sales archive</a>
         <a data-nav="auctions" href="#auctions"><svg><use href="#i-auctions"/></svg>Live auctions</a>
         <a data-nav="ones" href="#ones"><svg><use href="#i-ones"/></svg>One of ones</a>
+        <a data-nav="autos" href="#autos"><svg><use href="#i-autos"/></svg>Autographs</a>
         <a data-nav="drivers" href="#drivers"><svg><use href="#i-drivers"/></svg>Drivers</a>
         <a data-nav="checklists" href="#checklists"><svg><use href="#i-checklists"/></svg>Checklists</a>
       </div>
@@ -973,6 +979,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="grid-cards" id="dOnes"></div>
           <p class="sec-more" id="dOnesMore"></p>
         </section>
+        <section class="sec" id="dAutosSec" hidden aria-labelledby="h-dautos">
+          <div class="sec-h"><h2 id="h-dautos">Autographs</h2><span class="sec-h-r"><span class="label" id="dAutosSub"></span><a class="more" href="#autos">Every driver&rsquo;s autographs &rarr;</a></span></div>
+          <div class="card pad ones-head au" id="dAutosHead"></div>
+          <div class="grid-cards" id="dAutos"></div>
+          <p class="sec-more" id="dAutosMore"></p>
+        </section>
         <section class="sec" aria-labelledby="h-dtop">
           <div class="sec-h"><h2 id="h-dtop">Top sales</h2><span class="label" id="dTopSub"></span></div>
           <div class="grid-cards" id="dTop10"></div>
@@ -1028,6 +1040,43 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         </section>
       </section>
 
+      <!-- ===== AUTOGRAPHS (#autos) ===== -->
+      <section data-view="autos" aria-labelledby="h-autos" hidden>
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Signed cards on the Index</p>
+            <h1 id="h-autos" tabindex="-1">Autographs</h1>
+            <p class="lede">Every autographed card sold on the Index &mdash; Dynasty patch autos, Chrome and Sapphire autographs, dual and book autos, cut signatures &mdash; plus the ones on the block right now.</p>
+          </div>
+        </div>
+        <div class="kpis" id="autosTiles"></div>
+        <section class="sec" id="autosLiveSec" hidden aria-labelledby="h-autoslive">
+          <div class="sec-h"><h2 id="h-autoslive">On the block now</h2><span class="label" id="autosLiveSub"></span></div>
+          <div class="grid-cards" id="autosLive"></div>
+          <div class="center"><button type="button" class="btn ghost more-btn" id="autosLiveMore" hidden>Show all live autographs</button></div>
+        </section>
+        <section class="sec" aria-labelledby="h-autosall">
+          <div class="sec-h"><h2 id="h-autosall">Every autograph sold</h2><span class="label">Duplicate reports merged</span></div>
+          <div class="toolbar"><div class="chips" role="group" aria-label="Filter by set" id="autosKinds"></div></div>
+          <div class="toolbar">
+            <div class="chips" role="group" aria-label="Filter by driver group" id="autosTier"></div>
+            <label class="vh" for="autosQ">Filter autographs</label>
+            <input class="field grow" id="autosQ" type="search" placeholder="Filter by driver, set or parallel…" autocomplete="off">
+            <label class="vh" for="autosShow">Which autographs</label>
+            <select id="autosShow"><option value="all">Every autograph</option><option value="rookie">Rookie autos</option><option value="one">1/1 autos</option><option value="10">/10 or rarer</option><option value="25">/25 or rarer</option><option value="99">/99 or rarer</option></select>
+            <label class="vh" for="autosSort">Sort autographs</label>
+            <select id="autosSort"><option value="price-desc">Highest price</option><option value="date-desc">Most recent</option></select>
+          </div>
+          <p class="count" id="autosCount" aria-live="polite">Loading autographs…</p>
+          <div class="grid-cards" id="autosGrid"></div>
+          <div class="center"><button type="button" class="btn ghost more-btn" id="autosMore" hidden>Show more</button></div>
+        </section>
+        <section class="sec" aria-labelledby="h-autosby">
+          <div class="sec-h"><h2 id="h-autosby">Most autographs by driver</h2><span class="label">Combined value</span></div>
+          <div class="card pad"><div class="holders"><ol id="autosBoard"></ol></div></div>
+        </section>
+      </section>
+
       <section data-view="checklists" aria-labelledby="h-checklists" hidden>
         <div class="view-head">
           <div>
@@ -1075,6 +1124,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <a data-nav="sales" href="#sales"><svg aria-hidden="true"><use href="#i-sales"/></svg>Sales</a>
   <a data-nav="auctions" href="#auctions"><svg aria-hidden="true"><use href="#i-auctions"/></svg>Auctions</a>
   <a data-nav="ones" href="#ones"><svg aria-hidden="true"><use href="#i-ones"/></svg>1/1s</a>
+  <a data-nav="autos" href="#autos"><svg aria-hidden="true"><use href="#i-autos"/></svg>Autos</a>
   <a data-nav="drivers" href="#drivers"><svg aria-hidden="true"><use href="#i-drivers"/></svg>Drivers</a>
   <a data-nav="checklists" href="#checklists"><svg aria-hidden="true"><use href="#i-checklists"/></svg>Checklists</a>
 </nav>
@@ -1515,14 +1565,14 @@ function shortCard(d,card){
   return h.length>=6?h:headline(d,c.head);
 }
 function saleCard(s,o){
-  const d=s.d, board=o&&o.board, one=o&&o.one;
+  const d=s.d, board=o&&o.board, one=o&&o.one, au=o&&o.au;
   const open='<a class="media" href="'+saleHref(s)+'" aria-label="'+esc(d.name+': '+s.card+' \u2014 sold for '+money(s.price))+'">';
-  return '<article class="card sale'+(one?' one':'')+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
-    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+(one?'<span class="badge oo">1/1</span>':'')+'</a>'+
+  return '<article class="card sale'+(one?' one':au?' au':'')+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
+    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+(one?'<span class="badge oo">1/1</span>':au?'<span class="badge au">'+esc(autoBadge(s.card))+'</span>':'')+'</a>'+
     '<div class="sale-b">'+(board?'<p class="sale-t" title="'+esc(s.card)+'">'+esc(shortCard(d,s.card))+'</p>':
     '<a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
     '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>')+
-    (one&&o.times>1?'<p class="sale-x">Sold <b>'+o.times+'\u00d7</b> on the Index \u00b7 best shown</p>':'')+
+    ((one||au)&&o.times>1?'<p class="sale-x">'+(au?'Copy sold':'Sold')+' <b>'+o.times+'\u00d7</b> on the Index \u00b7 best shown</p>':'')+
     '<div class="sale-f"><span class="sale-p">'+money(s.price)+'</span><span class="sale-m">'+esc(s.source)+(s.source&&s.date?'<br>':'')+esc(fmtDate(s.date))+'</span></div></div></article>';
 }
 /* ---------- live countdown ----------
@@ -1737,6 +1787,7 @@ function refreshLive(before){
   if(current==='auctions')renderAuctions();
   if(current==='driver'&&currentDriver)renderDriverBoard(byId[currentDriver]);
   if(current==='ones')renderOnesView();
+  if(current==='autos')renderAutosView();
 }
 function startTicker(){
   if(tickT)return;
@@ -1846,7 +1897,7 @@ function fillLotContext(a,s){
 }
 function auctionCard(a,o){
   const d=byId[a.driver_id], board=o&&o.board, ls=lotLastSale(a);
-  return '<article class="card sale'+(o&&o.one?' one':'')+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+  return '<article class="card sale'+(o&&o.one?' one':o&&o.au?' au':'')+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
     '<a class="media" href="'+lotHref(a)+'" aria-label="'+esc(d.name+': '+String(a.title||'').trim()+' \u2014 live, current bid '+money(a.current_bid))+'">'+
     tileHtml(d,!!a.image_url)+imgHtml(a.image_url)+
     (gradeOf(a.title,a.grade)?'<span class="badge">'+esc(gradeOf(a.title,a.grade))+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
@@ -2128,10 +2179,49 @@ function oneKind(t){
     /foilfractor/i.test(t)?'FoilFractor':/rose gold/i.test(t)?'Rose Gold':/black\s+(?:raywave\s+)?refractor/i.test(t)?'Black Refractor':/\bgold\b/i.test(t)?'Gold':
     /dynasty/i.test(t)?'Dynasty patch':'Other';
 }
-function driverOnes(d){
-  const groups=new Map();
-  driverSales(d).filter(s=>isOne(s.card)).forEach(s=>{
-    const k=compKey(d,s.card)||'u|'+s.card;
+/* ---------- autographs ----------
+   An autograph is a card whose title says auto / autograph / signed / signature. "Autos of '77" is
+   a car insert, multi-card lots are left out, and signed memorabilia (hats, passes, photos) only
+   counts when the title also reads as a card. */
+const AUTO_RE=/\b(?:auto|autos|autograph|autographs|autographed|signed|signature|signatures)\b/i;
+const NOT_AUTO_RE=/\bautos of\b|\bunsigned\b|\bnon[- ]?auto\b|\bno auto\b/i;
+const MEMO_RE=/\b(?:hat|cap|visor|helmet|race suit|fire ?suit|shirt|t-shirt|polo|jacket|photo|photograph|poster|canvas|flag|pass|lanyard|ticket|programme|program|die-?cast|scale model|shoe|boot|banner|mug)\b/i;
+const CARD_SIG=/\b(?:topps|panini|futera|leaf|upper deck|bowman|donruss|prizm|fleer|sp game used|cards?|rookie|rc|refractor|fractor|parallel|sapphire|chrome|dynasty|lights out|eccellenza|finest|carbon)\b/i;
+const isAuto=t=>{t=String(t||'');return AUTO_RE.test(t)&&!NOT_AUTO_RE.test(t)&&!/\bpair\s*\(\s*\d+\s*\)|\blot of\b/i.test(t)&&!(MEMO_RE.test(t)&&!CARD_SIG.test(t));};
+function autoKind(t){
+  t=String(t||'');
+  return /dynasty/i.test(t)?'Dynasty':/sapphire/i.test(t)?'Sapphire':/lights\s*out/i.test(t)?'Lights Out':/eccellenza/i.test(t)?'Eccellenza':
+    /\bfinest\b/i.test(t)?'Finest':/\btopps carbon\b/i.test(t)?'Carbon':/turbo attax/i.test(t)?'Turbo Attax':/\btopps now\b/i.test(t)?'Topps Now':/chrome|logofractor/i.test(t)?'Chrome':'Other';
+}
+const AUTO_KINDS=['Dynasty','Chrome','Sapphire','Finest','Lights Out','Eccellenza','Carbon','Topps Now','Turbo Attax','Other'];
+function autoBadge(t){const c=cardSpec({card:t});return 'Auto'+(isOne(t)?' 1/1':c.run?' /'+c.run:'');}
+
+/* ---------- collections: one of ones + autographs ----------
+   One engine, two configs. Each builds a section on every driver board and a tab across all drivers.
+   Sales of the same copy within a week are one sale reported twice (with and without buyer's
+   premium); later resales of that copy count as "sold N times". A 1/1 is identified by its card; an
+   autograph copy only by card + serial number (#04/10), otherwise only exact duplicate reports merge. */
+const ONE_KINDS=['Debut Patch','SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'];
+const ONES={driver:null,kind:'all',all:false}, AUTOS={driver:null,kind:'all',all:false};
+const OV={kind:'all',tier:'all',q:'',sort:'price-desc',limit:24};
+const AUV={kind:'all',tier:'all',q:'',sort:'price-desc',limit:24,show:'all',liveAll:false};
+const COLL={
+  ones:{test:isOne,kind:oneKind,kinds:ONE_KINDS,cls:'one',P:'Ones',board:ONES,view:OV,boardLive:true,liveLimit:Infinity,
+    copy:(d,s)=>compKey(d,s.card)||'u|'+s.card,
+    unit:'one-of-one',units:'one-of-ones',liveUnit:'1/1',kindAll:'All types',
+    tile1:'1/1s sold',tile1s:'each card counted once',tile3:'Drivers with a 1/1',
+    headLabel:'One-of-ones sold',headSub:'each card counted once',resold:n=>n+' resold more than once',across:'at their best sale on file'},
+  autos:{test:isAuto,kind:autoKind,kinds:AUTO_KINDS,cls:'au',P:'Autos',board:AUTOS,view:AUV,boardLive:false,liveLimit:8,
+    copy:(d,s)=>{const k=compKey(d,s.card),c=cardSpec({card:s.card});return k&&c.serial?k+'#'+parseInt(c.serial,10):'x|'+s.card+'|'+s.price+'|'+dateKey(s.date);},
+    unit:'autograph',units:'autographs',liveUnit:'autograph',kindAll:'All sets',
+    tile1:'Autographs sold',tile1s:'duplicate reports merged',tile3:'Drivers with an auto',
+    headLabel:'Autographs sold',headSub:'each sale counted once',resold:n=>n+' numbered cop'+(n===1?'y':'ies')+' resold',across:'across every sale on file'}
+};
+const plural=(n,one,many)=>n===1?one:many;
+function driverColl(key,d){
+  const C=COLL[key], groups=new Map();
+  driverSales(d).filter(s=>C.test(s.card)).forEach(s=>{
+    const k=C.copy(d,s);
     (groups.get(k)||groups.set(k,[]).get(k)).push(s);
   });
   const out=[];
@@ -2144,79 +2234,93 @@ function driverOnes(d){
       else sales.push(s);
     });
     const best=sales.reduce((a,b)=>b.price>a.price?b:a);
-    out.push({s:best,times:sales.length,kind:oneKind(best.card)});
+    out.push({s:best,times:sales.length,kind:C.kind(best.card)});
   });
   return out.sort((a,b)=>b.s.price-a.s.price);
 }
-const ONES={driver:null,kind:'all',all:false};
-const ONE_KINDS=['Debut Patch','SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'];
-/* every driver's one-of-ones, rebuilt only when the sales data changes */
-let ONES_ALL=null,ONES_SIG='';
-function allOnes(){
-  const sig=DATA.sales.length+'|'+DATA.live;
-  if(ONES_ALL&&ONES_SIG===sig)return ONES_ALL;
+function driverOnes(d){return driverColl('ones',d);}
+/* every driver's collection, rebuilt only when the sales data changes */
+const COLL_CACHE={};
+function allColl(key){
+  const sig=DATA.sales.length+'|'+DATA.live, c=COLL_CACHE[key];
+  if(c&&c.sig===sig)return c.list;
   const out=[];
-  drivers.forEach(d=>driverOnes(d).forEach(o=>{o.d=d;out.push(o);}));
-  ONES_SIG=sig;
-  return ONES_ALL=out.sort((a,b)=>b.s.price-a.s.price);
+  drivers.forEach(d=>driverColl(key,d).forEach(o=>{o.d=d;out.push(o);}));
+  COLL_CACHE[key]={sig,list:out.sort((a,b)=>b.s.price-a.s.price)};
+  return COLL_CACHE[key].list;
 }
-const OV={kind:'all',tier:'all',q:'',sort:'price-desc',limit:24};
-function renderOnesView(append){
-  const all=allOnes(), live=DATA.auctions.filter(a=>byId[a.driver_id]&&isOne(a.title)).sort(byEnd);
+function allOnes(){return allColl('ones');}
+function showOk(o,v){
+  if(!v||v==='all')return true;
+  const c=cardSpec({card:o.s.card});
+  return v==='rookie'?c.rookie:v==='one'?isOne(o.s.card):c.run>0&&c.run<=+v;
+}
+function renderCollView(key,append){
+  const C=COLL[key], V=C.view, p=key, opt={[C.cls]:1};
+  const all=allColl(key), live=DATA.auctions.filter(a=>byId[a.driver_id]&&C.test(a.title)).sort(byEnd);
   const loading=DATA.live==='loading';
   const vol=all.reduce((a,o)=>a+o.s.price,0), drvN=new Set(all.map(o=>o.d.id)).size, bid=live.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   const top=all[0];
-  $('#onesTiles').innerHTML=[
-    ['1/1s sold',loading&&!all.length?'—':all.length.toLocaleString('en-US'),loading?'loading the full archive\u2026':'each card counted once'],
+  $('#'+p+'Tiles').innerHTML=[
+    [C.tile1,loading&&!all.length?'—':all.length.toLocaleString('en-US'),loading?'loading the full archive\u2026':C.tile1s],
     ['Combined value',loading&&!all.length?'—':moneyM(vol),top?'biggest '+money(top.s.price)+' \u00b7 '+esc(lastName(top.d.name)):''],
-    ['Drivers with a 1/1',loading&&!all.length?'—':String(drvN),'of '+drivers.length+' tracked'],
+    [C.tile3,loading&&!all.length?'—':String(drvN),'of '+drivers.length+' tracked'],
     ['Live right now',loading?'—':String(live.length),loading?'loading\u2026':live.length?money(bid)+' in current bids':'none on the block']
   ].map(x=>'<div class="card kpi"><div class="label">'+x[0]+'</div><div class="kpi-v">'+x[1]+'</div><div class="kpi-s">'+x[2]+'</div></div>').join('');
-  $('#onesLiveSec').hidden=!live.length;
-  $('#onesLiveSub').textContent=live.length+' live 1/1'+(live.length===1?'':'s');
-  $('#onesLive').innerHTML=live.map(a=>auctionCard(a,{one:1})).join('');
+  $('#'+p+'LiveSec').hidden=!live.length;
+  $('#'+p+'LiveSub').textContent=live.length+' live '+C.liveUnit+(live.length===1?'':'s');
+  const lv=V.liveAll?live:live.slice(0,C.liveLimit);
+  $('#'+p+'Live').innerHTML=lv.map(a=>auctionCard(a,opt)).join('');
+  const lm=$('#'+p+'LiveMore');
+  if(lm){lm.hidden=lv.length>=live.length;lm.textContent='Show all '+live.length+' live '+C.units;}
   const kinds={};all.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
-  chips($('#onesKinds'),[['all','All types']].concat(ONE_KINDS.filter(k=>kinds[k]).map(k=>[k,k+' '+kinds[k]])),OV.kind);
-  chips($('#onesTier'),TIERS,OV.tier);
-  const q=OV.q.toLowerCase();
-  let list=all.filter(o=>(OV.kind==='all'||o.kind===OV.kind)&&(OV.tier==='all'||tierOf(o.d)===OV.tier)&&
+  chips($('#'+p+'Kinds'),[['all',C.kindAll]].concat(C.kinds.filter(k=>kinds[k]).map(k=>[k,k+' '+kinds[k]])),V.kind);
+  chips($('#'+p+'Tier'),TIERS,V.tier);
+  const q=V.q.toLowerCase();
+  let list=all.filter(o=>(V.kind==='all'||o.kind===V.kind)&&(V.tier==='all'||tierOf(o.d)===V.tier)&&showOk(o,V.show)&&
     (!q||(o.d.name+' '+o.d.team+' '+o.s.card+' '+o.kind).toLowerCase().includes(q)));
-  if(OV.sort==='date-desc')list=list.slice().sort((a,b)=>dateKey(b.s.date).localeCompare(dateKey(a.s.date))||b.s.price-a.s.price);
+  if(V.sort==='date-desc')list=list.slice().sort((a,b)=>dateKey(b.s.date).localeCompare(dateKey(a.s.date))||b.s.price-a.s.price);
   const sum=list.reduce((a,o)=>a+o.s.price,0);
-  $('#onesCount').textContent=loading&&!all.length?'Loading one-of-ones\u2026':list.length?list.length.toLocaleString('en-US')+' one-of-one'+(list.length===1?'':'s')+' \u00b7 '+moneyShort(sum)+' combined':'No one-of-ones match these filters';
-  $('#onesGrid').innerHTML=list.length?list.slice(0,OV.limit).map(o=>saleCard(o.s,{one:1,times:o.times})).join(''):(all.length?'<div class="card empty" style="grid-column:1/-1">Nothing matches that combination.<br><button type="button" class="btn ghost" data-reset="ones">Reset filters</button></div>':'');
-  if(!append)refade($('#onesGrid'));
-  $('#onesMore').hidden=list.length<=OV.limit;
+  $('#'+p+'Count').textContent=loading&&!all.length?'Loading '+C.units+'\u2026':list.length?list.length.toLocaleString('en-US')+' '+plural(list.length,C.unit,C.units)+' \u00b7 '+moneyShort(sum)+' combined':'No '+C.units+' match these filters';
+  $('#'+p+'Grid').innerHTML=list.length?list.slice(0,V.limit).map(o=>saleCard(o.s,{[C.cls]:1,times:o.times})).join(''):(all.length?'<div class="card empty" style="grid-column:1/-1">Nothing matches that combination.<br><button type="button" class="btn ghost" data-reset="'+p+'">Reset filters</button></div>':'');
+  if(!append)refade($('#'+p+'Grid'));
+  $('#'+p+'More').hidden=list.length<=V.limit;
   /* who holds the most */
   const by={};all.forEach(o=>{const b=by[o.d.id]||(by[o.d.id]={d:o.d,n:0,v:0});b.n++;b.v+=o.s.price;});
   const lb=Object.values(by).sort((a,b)=>b.n-a.n||b.v-a.v).slice(0,10);
-  $('#onesBoard').innerHTML=lb.map((b,i)=>'<li><a href="'+boardHref(b.d.id)+'" style="--tc:'+tc(b.d.color)+';--tct:'+tct(b.d.color)+'"><span class="rank'+(i<3?' pod p'+(i+1):'')+'">P'+(i+1)+'</span>'+
-    '<span class="abbr">'+esc(b.d.abbr)+'</span><span class="who"><b>'+esc(b.d.name)+'</b><span>'+b.n+' one-of-one'+(b.n===1?'':'s')+'</span></span>'+
+  $('#'+p+'Board').innerHTML=lb.map((b,i)=>'<li><a href="'+boardHref(b.d.id)+'" style="--tc:'+tc(b.d.color)+';--tct:'+tct(b.d.color)+'"><span class="rank'+(i<3?' pod p'+(i+1):'')+'">P'+(i+1)+'</span>'+
+    '<span class="abbr">'+esc(b.d.abbr)+'</span><span class="who"><b>'+esc(b.d.name)+'</b><span>'+b.n+' '+plural(b.n,C.unit,C.units)+'</span></span>'+
     '<span class="price">'+moneyM(b.v)+'</span></a></li>').join('');
 }
-function renderOnes(d){
-  const sec=$('#dOnesSec');
-  if(ONES.driver!==d.id){ONES.driver=d.id;ONES.kind='all';ONES.all=false;}
-  const ones=driverOnes(d), live=DATA.auctions.filter(a=>a.driver_id===d.id&&isOne(a.title)).sort(byEnd);
-  sec.hidden=!ones.length&&!live.length;
+function renderOnesView(append){renderCollView('ones',append);}
+function renderAutosView(append){renderCollView('autos',append);}
+function renderCollBoard(key,d){
+  const C=COLL[key], B=C.board, P='#d'+C.P;
+  const sec=$(P+'Sec');
+  if(B.driver!==d.id){B.driver=d.id;B.kind='all';B.all=false;}
+  const items=driverColl(key,d), liveAll=DATA.auctions.filter(a=>a.driver_id===d.id&&C.test(a.title)).sort(byEnd);
+  const live=C.boardLive?liveAll:[];
+  sec.hidden=!items.length&&!live.length;
   if(sec.hidden)return;
-  const vol=ones.reduce((a,o)=>a+o.s.price,0), top=ones[0];
-  const kinds={};ones.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
-  const order=['Debut Patch','SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'].filter(k=>kinds[k]);
-  $('#dOnesSub').textContent=ones.length+' on the Index'+(live.length?' \u00b7 '+live.length+' live':'');
-  $('#dOnesHead').innerHTML=
-    '<div class="kv"><span class="label">One-of-ones sold</span><b>'+ones.length+'</b><span>each card counted once</span></div>'+
-    '<div class="kv"><span class="label">Across them</span><b>'+moneyM(vol)+'</b><span>'+(ones.some(o=>o.times>1)?ones.filter(o=>o.times>1).length+' resold more than once':'at their best sale on file')+'</span></div>'+
+  const vol=items.reduce((a,o)=>a+o.s.price,0), top=items[0], resold=items.filter(o=>o.times>1).length;
+  const kinds={};items.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
+  const order=C.kinds.filter(k=>kinds[k]);
+  $(P+'Sub').textContent=items.length+' on the Index'+(liveAll.length?' \u00b7 '+liveAll.length+' live':'');
+  $(P+'Head').innerHTML=
+    '<div class="kv"><span class="label">'+C.headLabel+'</span><b>'+items.length+'</b><span>'+C.headSub+'</span></div>'+
+    '<div class="kv"><span class="label">Across them</span><b>'+moneyM(vol)+'</b><span>'+(resold?C.resold(resold):C.across)+'</span></div>'+
     (top?'<div class="kv"><span class="label">Biggest</span><b>'+money(top.s.price)+'</b><span>'+esc(shortCard(d,top.s.card))+'</span></div>':'<div></div>')+
-    (order.length>1?'<div class="chips" role="group" aria-label="Filter one-of-ones" id="dOnesKinds">'+
-      [['all','All '+ones.length]].concat(order.map(k=>[k,k+' '+kinds[k]])).map(o=>'<button type="button" class="chip" data-v="'+esc(o[0])+'" aria-pressed="'+(o[0]===ONES.kind)+'">'+esc(o[1])+'</button>').join('')+'</div>':'');
-  const list=ones.filter(o=>ONES.kind==='all'||o.kind===ONES.kind);
-  const lv=ONES.kind==='all'?live:[];
-  const shown=ONES.all?list:list.slice(0,Math.max(4,10-lv.length));   /* two full rows on desktop, live lots included */
-  $('#dOnes').innerHTML=lv.map(a=>auctionCard(a,{board:1,one:1})).join('')+
-    shown.map(o=>saleCard(o.s,{board:1,one:1,times:o.times})).join('');
-  $('#dOnesMore').innerHTML=list.length>shown.length?'<button type="button" data-ones-all>Show all '+list.length+' &darr;</button>':'';
+    (order.length>1?'<div class="chips" role="group" aria-label="Filter '+C.units+'" id="d'+C.P+'Kinds">'+
+      [['all','All '+items.length]].concat(order.map(k=>[k,k+' '+kinds[k]])).map(o=>'<button type="button" class="chip" data-v="'+esc(o[0])+'" aria-pressed="'+(o[0]===B.kind)+'">'+esc(o[1])+'</button>').join('')+'</div>':'');
+  const list=items.filter(o=>B.kind==='all'||o.kind===B.kind);
+  const lv=B.kind==='all'?live:[];
+  const shown=B.all?list:list.slice(0,Math.max(4,10-lv.length));   /* two full rows on desktop, live lots included */
+  $(P).innerHTML=lv.map(a=>auctionCard(a,{board:1,[C.cls]:1})).join('')+
+    shown.map(o=>saleCard(o.s,{board:1,[C.cls]:1,times:o.times})).join('');
+  $(P+'More').innerHTML=list.length>shown.length?'<button type="button" data-'+key+'-all>Show all '+list.length+' &darr;</button>':'';
 }
+function renderOnes(d){renderCollBoard('ones',d);}
+function renderAutos(d){renderCollBoard('autos',d);}
 
 /* ---------- sales history chart: one dot per verified sale, price over time ---------- */
 function saleTime(s){
@@ -2422,6 +2526,7 @@ function renderDriverBoard(d){
   const aa=$('#dAuctAll');aa.dataset.auctGo=d.id;aa.innerHTML=(auctions.length>8?'All '+auctions.length+' '+esc(lastName(d.name))+' lots':'All live lots')+' &rarr;';
 
   renderOnes(d);
+  renderAutos(d);
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
   $('#dTop10').innerHTML=top.length?top.map(x=>saleCard(x,{board:1})).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
@@ -2514,6 +2619,7 @@ function wireControls(){
     if(!b)return;
     if(b.dataset.reset==='sales'){SV.source='all';SV.tier='all';SV.q='';SV.limit=24;$('#salesQ').value='';renderSales();const c=$('#salesSource .chip');if(c)c.focus();}
     else if(b.dataset.reset==='ones'){OV.kind='all';OV.tier='all';OV.q='';OV.limit=24;$('#onesQ').value='';renderOnesView();const c=$('#onesKinds .chip');if(c)c.focus();}
+    else if(b.dataset.reset==='autos'){AUV.kind='all';AUV.tier='all';AUV.q='';AUV.show='all';AUV.limit=24;$('#autosQ').value='';$('#autosShow').value='all';renderAutosView();const c=$('#autosKinds .chip');if(c)c.focus();}
     else if(b.dataset.reset==='drivers'){DV.tier='all';DV.q='';$('#drvQ').value='';renderDrivers();const c=$('#drvTier .chip');if(c)c.focus();}
   });
   onChip($('#salesSource'),v=>{SV.source=v;SV.limit=24;renderSales();});
@@ -2527,13 +2633,23 @@ function wireControls(){
   document.addEventListener('click',e=>{
     const k=e.target.closest('#dOnesKinds .chip');
     if(k){ONES.kind=k.dataset.v;ONES.all=false;renderOnes(byId[ONES.driver]);return;}
-    if(e.target.closest('[data-ones-all]')){ONES.all=true;renderOnes(byId[ONES.driver]);}
+    if(e.target.closest('[data-ones-all]')){ONES.all=true;renderOnes(byId[ONES.driver]);return;}
+    const ak=e.target.closest('#dAutosKinds .chip');
+    if(ak){AUTOS.kind=ak.dataset.v;AUTOS.all=false;renderAutos(byId[AUTOS.driver]);return;}
+    if(e.target.closest('[data-autos-all]')){AUTOS.all=true;renderAutos(byId[AUTOS.driver]);}
   });
   onChip($('#onesKinds'),v=>{OV.kind=v;OV.limit=24;renderOnesView();});
   onChip($('#onesTier'),v=>{OV.tier=v;OV.limit=24;renderOnesView();});
   $('#onesSort').addEventListener('change',e=>{OV.sort=e.target.value;OV.limit=24;renderOnesView();});
   $('#onesQ').addEventListener('input',e=>{OV.q=e.target.value.trim();OV.limit=24;renderOnesView();});
   $('#onesMore').addEventListener('click',()=>{OV.limit+=24;renderOnesView(true);});
+  onChip($('#autosKinds'),v=>{AUV.kind=v;AUV.limit=24;renderAutosView();});
+  onChip($('#autosTier'),v=>{AUV.tier=v;AUV.limit=24;renderAutosView();});
+  $('#autosSort').addEventListener('change',e=>{AUV.sort=e.target.value;AUV.limit=24;renderAutosView();});
+  $('#autosShow').addEventListener('change',e=>{AUV.show=e.target.value;AUV.limit=24;renderAutosView();});
+  $('#autosQ').addEventListener('input',e=>{AUV.q=e.target.value.trim();AUV.limit=24;renderAutosView();});
+  $('#autosMore').addEventListener('click',()=>{AUV.limit+=24;renderAutosView(true);});
+  $('#autosLiveMore').addEventListener('click',()=>{AUV.liveAll=true;renderAutosView(true);});
   onChip($('#dChartRange'),v=>{if(!CHART.driver)return;CHART.picked={id:CHART.driver.id,range:v};renderSalesChart(CHART.driver);});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
   document.addEventListener('click',e=>{
@@ -2624,7 +2740,7 @@ function initSignup(){
 }
 
 /* ---------- router ---------- */
-const VIEWS={overview:'Market overview',sales:'Sales archive',auctions:'Live auctions',ones:'One of ones',drivers:'Drivers',checklists:'Checklists'};
+const VIEWS={overview:'Market overview',sales:'Sales archive',auctions:'Live auctions',ones:'One of ones',autos:'Autographs',drivers:'Drivers',checklists:'Checklists'};
 let current=null,currentDriver=null,pendingMorph=null;
 function resolveRoute(){
   const h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase();
@@ -2746,13 +2862,13 @@ function initMorph(){
 /* ---------- boot ---------- */
 function renderAll(){
   renderStatus();renderKPIs();renderSpot();renderHolders();renderOvAuctions();renderLandmarks();
-  renderRace();renderShop();renderFind();renderGear();renderRecords();renderCalendar();renderSales();renderAuctions();renderDrivers();renderChecklists();renderOnesView();
+  renderRace();renderShop();renderFind();renderGear();renderRecords();renderCalendar();renderSales();renderAuctions();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
 }
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
 initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();initSalesChart();initPrint();
-renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();
+renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
 
 (async()=>{
   const [all,live,shop,gear,records]=await Promise.all([
