@@ -193,6 +193,15 @@ a.media:hover img{transform:scale(1.03)}
 .sec-h-r{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .chips.sm .chip{min-height:28px;padding:3px 10px;font-size:11px}
 .sec-more{margin:12px 0 0}
+.sec-more button{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:none;border:0;padding:0;cursor:pointer;min-height:24px}
+.sec-more button:hover{text-decoration:underline}
+.ones-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) ;gap:14px 24px;margin-bottom:12px;border-left:4px solid var(--gold)}
+.ones-head .kv b{display:block;font:700 22px var(--mono);font-variant-numeric:tabular-nums;margin-top:4px}
+.ones-head .kv span{font-size:12px;color:var(--muted)}
+.ones-head .chips{grid-column:1/-1}
+.card.sale.one{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.badge.oo{left:auto;right:10px;background:var(--gold);border-color:var(--gold);color:#16130b}
+@media (max-width:700px){.ones-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ones-head .kv:nth-child(3){grid-column:1/-1}}
 .eshop{border-left:4px solid var(--tc,var(--gold))}
 .eshop-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
 .eshop-h h2{margin:4px 0 0}
@@ -875,6 +884,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-dauct">Live auctions</h2><a class="more" href="#auctions" id="dAuctAll">All live lots &rarr;</a></div>
           <div class="grid-cards" id="dAuctions"></div>
         </section>
+        <section class="sec" id="dOnesSec" hidden aria-labelledby="h-dones">
+          <div class="sec-h"><h2 id="h-dones">One of ones</h2><span class="label" id="dOnesSub"></span></div>
+          <div class="card pad ones-head" id="dOnesHead"></div>
+          <div class="grid-cards" id="dOnes"></div>
+          <p class="sec-more" id="dOnesMore"></p>
+        </section>
         <section class="sec" aria-labelledby="h-dtop">
           <div class="sec-h"><h2 id="h-dtop">Top sales</h2><span class="label" id="dTopSub"></span></div>
           <div class="grid-cards" id="dTop10"></div>
@@ -1370,13 +1385,14 @@ function shortCard(d,card){
   return h.length>=6?h:headline(d,c.head);
 }
 function saleCard(s,o){
-  const d=s.d, board=o&&o.board;
+  const d=s.d, board=o&&o.board, one=o&&o.one;
   const open='<a class="media" href="'+saleHref(s)+'" aria-label="'+esc(d.name+': '+s.card+' \u2014 sold for '+money(s.price))+'">';
-  return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
-    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</a>'+
+  return '<article class="card sale'+(one?' one':'')+'" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
+    (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+(one?'<span class="badge oo">1/1</span>':'')+'</a>'+
     '<div class="sale-b">'+(board?'<p class="sale-t" title="'+esc(s.card)+'">'+esc(shortCard(d,s.card))+'</p>':
     '<a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
     '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>')+
+    (one&&o.times>1?'<p class="sale-x">Sold <b>'+o.times+'\u00d7</b> on the Index \u00b7 best shown</p>':'')+
     '<div class="sale-f"><span class="sale-p">'+money(s.price)+'</span><span class="sale-m">'+esc(s.source)+(s.source&&s.date?'<br>':'')+esc(fmtDate(s.date))+'</span></div></div></article>';
 }
 /* ---------- live countdown ----------
@@ -1781,6 +1797,65 @@ function renderCalendar(){
 /* ---------- driver board ---------- */
 function driverSales(d){return DATA.sales.filter(s=>s.d===d);}
 
+/* ---------- one of ones ----------
+   Piloting on one board before every driver gets it. A 1/1 is a card whose title says so
+   (#1/1, SuperFractor, Padparadscha, printing plate). Each physical card shows once: sales of
+   the same card within a week are one sale reported twice (with and without buyer's premium),
+   later resales count as "sold N times". Multi-card lots are left out. */
+const ONES_PILOT=new Set(['hamilton']);
+const isOne=t=>{t=String(t||'');return !/\bpair\s*\(\s*\d+\s*\)|\blot of\b/i.test(t)&&(cardSpec({card:t}).run===1||/superfractor|padparadscha|printing plate/i.test(t));};
+function oneKind(t){
+  t=String(t||'');
+  return /piggybanx/i.test(t)?'PiggyBanx':/superfractor/i.test(t)?'SuperFractor':/padparadscha/i.test(t)?'Padparadscha':/printing plate/i.test(t)?'Printing plate':
+    /foilfractor/i.test(t)?'FoilFractor':/rose gold/i.test(t)?'Rose Gold':/black\s+(?:raywave\s+)?refractor/i.test(t)?'Black Refractor':/\bgold\b/i.test(t)?'Gold':
+    /dynasty/i.test(t)?'Dynasty patch':'Other';
+}
+function driverOnes(d){
+  const groups=new Map();
+  driverSales(d).filter(s=>isOne(s.card)).forEach(s=>{
+    const k=compKey(d,s.card)||'u|'+s.card;
+    (groups.get(k)||groups.set(k,[]).get(k)).push(s);
+  });
+  const out=[];
+  groups.forEach(list=>{
+    list.sort((a,b)=>(saleTime(a.date)||0)-(saleTime(b.date)||0));
+    const sales=[];
+    list.forEach(s=>{
+      const prev=sales[sales.length-1], t=saleTime(s.date);
+      if(prev&&t!==null&&saleTime(prev.date)!==null&&Math.abs(t-saleTime(prev.date))<=7*864e5){if(s.price>prev.price)sales[sales.length-1]=s;}
+      else sales.push(s);
+    });
+    const best=sales.reduce((a,b)=>b.price>a.price?b:a);
+    out.push({s:best,times:sales.length,kind:oneKind(best.card)});
+  });
+  return out.sort((a,b)=>b.s.price-a.s.price);
+}
+const ONES={driver:null,kind:'all',all:false};
+function renderOnes(d){
+  const sec=$('#dOnesSec');
+  if(!ONES_PILOT.has(d.id)){sec.hidden=true;return;}
+  if(ONES.driver!==d.id){ONES.driver=d.id;ONES.kind='all';ONES.all=false;}
+  const ones=driverOnes(d), live=DATA.auctions.filter(a=>a.driver_id===d.id&&isOne(a.title)).sort(byEnd);
+  sec.hidden=!ones.length&&!live.length;
+  if(sec.hidden)return;
+  const vol=ones.reduce((a,o)=>a+o.s.price,0), top=ones[0];
+  const kinds={};ones.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
+  const order=['SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'].filter(k=>kinds[k]);
+  $('#dOnesSub').textContent=ones.length+' on the Index'+(live.length?' \u00b7 '+live.length+' live':'');
+  $('#dOnesHead').innerHTML=
+    '<div class="kv"><span class="label">One-of-ones sold</span><b>'+ones.length+'</b><span>each card counted once</span></div>'+
+    '<div class="kv"><span class="label">Across them</span><b>'+moneyM(vol)+'</b><span>'+(ones.some(o=>o.times>1)?ones.filter(o=>o.times>1).length+' resold more than once':'at their best sale on file')+'</span></div>'+
+    (top?'<div class="kv"><span class="label">Biggest</span><b>'+money(top.s.price)+'</b><span>'+esc(shortCard(d,top.s.card))+'</span></div>':'<div></div>')+
+    (order.length>1?'<div class="chips" role="group" aria-label="Filter one-of-ones" id="dOnesKinds">'+
+      [['all','All '+ones.length]].concat(order.map(k=>[k,k+' '+kinds[k]])).map(o=>'<button type="button" class="chip" data-v="'+esc(o[0])+'" aria-pressed="'+(o[0]===ONES.kind)+'">'+esc(o[1])+'</button>').join('')+'</div>':'');
+  const list=ones.filter(o=>ONES.kind==='all'||o.kind===ONES.kind);
+  const lv=ONES.kind==='all'?live:[];
+  const shown=ONES.all?list:list.slice(0,Math.max(4,10-lv.length));   /* two full rows on desktop, live lots included */
+  $('#dOnes').innerHTML=lv.map(a=>auctionCard(a,{board:1})).join('')+
+    shown.map(o=>saleCard(o.s,{board:1,one:1,times:o.times})).join('');
+  $('#dOnesMore').innerHTML=list.length>shown.length?'<button type="button" data-ones-all>Show all '+list.length+' &darr;</button>':'';
+}
+
 /* ---------- sales history chart: one dot per verified sale, price over time ---------- */
 function saleTime(s){
   s=String(s||'');
@@ -1984,6 +2059,7 @@ function renderDriverBoard(d){
   $('#dAuctions').innerHTML=auctions.slice(0,8).map(a=>auctionCard(a,{board:1})).join('');
   const aa=$('#dAuctAll');aa.dataset.auctGo=d.id;aa.innerHTML=(auctions.length>8?'All '+auctions.length+' '+esc(lastName(d.name))+' lots':'All live lots')+' &rarr;';
 
+  renderOnes(d);
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
   $('#dTop10').innerHTML=top.length?top.map(x=>saleCard(x,{board:1})).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
@@ -2082,6 +2158,11 @@ function wireControls(){
   onChip($('#auctDrivers'),v=>{AV.driver=v;renderAuctions();});
   $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;renderAuctions();});
   onChip($('#drvTier'),v=>{DV.tier=v;renderDrivers();});
+  document.addEventListener('click',e=>{
+    const k=e.target.closest('#dOnesKinds .chip');
+    if(k){ONES.kind=k.dataset.v;ONES.all=false;renderOnes(byId[ONES.driver]);return;}
+    if(e.target.closest('[data-ones-all]')){ONES.all=true;renderOnes(byId[ONES.driver]);}
+  });
   onChip($('#dChartRange'),v=>{if(!CHART.driver)return;CHART.picked={id:CHART.driver.id,range:v};renderSalesChart(CHART.driver);});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
   document.addEventListener('click',e=>{
