@@ -19,8 +19,8 @@
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const EBAY_ID      = process.env.EBAY_CLIENT_ID;
-const EBAY_SECRET  = process.env.EBAY_CLIENT_SECRET;
+const EBAY_ID      = (process.env.EBAY_CLIENT_ID || '').trim();       /* a pasted value can carry a line break */
+const EBAY_SECRET  = (process.env.EBAY_CLIENT_SECRET || '').trim();
 
 const WINDOW_MIN = 90;   // matches the page's POLL_BEFORE
 const MIN_GAP_S  = 50;   // never call eBay more often than this, whatever the cache does
