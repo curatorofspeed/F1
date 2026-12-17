@@ -1,0 +1,34 @@
+# .github/workflows/closing.yml
+# Goldin lots close together at 03:00 UTC (7 PM Pacific; 02:00 UTC in daylight-saving months),
+# running on under extended bidding. The 6-hourly f1-radar run is too coarse for the last hours,
+# so this refreshes only the lots closing soon, every 10 minutes from 01:00 to 04:50 UTC.
+# Light: requests only (no browser), and it exits in seconds when nothing is closing.
+name: f1-radar-closing
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "3-53/10 1-4 * * *"   # :03, :13 … :53 past 01–04 UTC (off the top of the hour, when GitHub's scheduler is busiest)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f1-radar-closing
+  cancel-in-progress: false
+
+jobs:
+  closing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Refresh lots closing soon
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python .github/workflows/f1_radar_worker.py --closing

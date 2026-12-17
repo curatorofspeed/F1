@@ -1553,7 +1553,7 @@ function renderLotDetail(id){
         (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
-      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
+      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every 10 minutes in the hours before lots close, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
     '</div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);

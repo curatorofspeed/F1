@@ -1058,6 +1058,54 @@ def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
 
 
 # ----------------------------------------------------------------------------
+# CLOSING — frequent, focused refresh around Goldin's close (lots end together at
+# 03:00 UTC / 7 PM Pacific, later under extended bidding). Run every ~10 minutes by
+# .github/workflows/closing.yml. Only drivers with a Goldin lot closing within
+# `window` minutes (or closed in the last `lookback`) are re-searched; the live pass
+# refreshes bid / bids / ends_at, the sold pass records final prices right after the close.
+# Statuses are never touched (upsert leaves status alone).
+# ----------------------------------------------------------------------------
+def closing_run(window: int = 150, lookback: int = 90, dry: bool = False):
+    from urllib.parse import quote
+    url = os.environ.get("SUPABASE_URL"); key = os.environ.get("SUPABASE_SERVICE_KEY")
+    if not url or not key:
+        print("  [closing] SUPABASE_URL / SUPABASE_SERVICE_KEY not set — nothing to check.")
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    t0 = (now - dt.timedelta(minutes=lookback)).isoformat(timespec="seconds")
+    t1 = (now + dt.timedelta(minutes=window)).isoformat(timespec="seconds")
+    q = (f"{url.rstrip('/')}/rest/v1/f1_sales?select=driver_id,ends_at&source=eq.goldin"
+         f"&flags=cs.%7Blive_auction%7D&ends_at=gte.{quote(t0)}&ends_at=lte.{quote(t1)}")
+    try:
+        rows = requests.get(q, headers={"apikey": key, "Authorization": f"Bearer {key}"}, timeout=30).json()
+    except Exception as e:
+        print(f"  [closing] supabase error: {e}"); return
+    if not isinstance(rows, list):
+        print(f"  [closing] unexpected response: {str(rows)[:160]}"); return
+    ids = {r.get("driver_id") for r in rows if r.get("driver_id")}
+    print(f"  [closing] {len(rows)} Goldin lots closing {t0[11:16]}–{t1[11:16]} UTC across {len(ids)} driver(s): {', '.join(sorted(ids)) or 'none'}")
+    if not ids:
+        return
+    goldin = next(ad for ad in ADAPTERS if ad.source == "goldin")
+    sales: list[Sale] = []
+    for d in DRIVERS:
+        if d["id"] not in ids:
+            continue
+        try:
+            got = goldin.search(d)
+            print(f"  [closing] {d['id']}: {len(got)} lots ({sum('live_auction' in s.flags for s in got)} live)")
+            sales.extend(got); time.sleep(1.5)
+        except Exception as e:
+            print(f"  [closing] {d['id']} ERROR: {e}", file=sys.stderr)
+    clean = dedup([s for s in sales if s.status != "rejected"])
+    if dry:
+        for s in sorted(clean, key=lambda x: x.ends_at or "")[:15]:
+            print(f"  {('LIVE ' if 'live_auction' in s.flags else 'SOLD ')}${s.price_usd or 0:>9,.0f}  {s.driver_id:12} {(s.ends_at or '')[:16]}  {s.title[:44]}")
+    else:
+        upsert(clean)
+
+
+# ----------------------------------------------------------------------------
 # SELFTEST — proves parser/cleaning/dedup without any network.
 # ----------------------------------------------------------------------------
 def selftest():
@@ -1333,7 +1381,9 @@ if __name__ == "__main__":
     ap.add_argument("--diagnose", action="store_true", help="render Goldin once and report what it returns")
     ap.add_argument("--probe", action="store_true", help="try queryType variants to find sold/ended lots")
     ap.add_argument("--only", default="", help="comma-separated sources to run, e.g. fanatics (default: all)")
+    ap.add_argument("--closing", action="store_true", help="refresh only Goldin lots closing soon (run every ~10 min near the close)")
     a = ap.parse_args()
+    if a.closing: sys.exit(closing_run(dry=a.dry_run))
     if a.selftest: sys.exit(selftest())
     if a.diagnose: sys.exit(diagnose())
     if a.probe: sys.exit(probe_sold())
