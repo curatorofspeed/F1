@@ -793,8 +793,9 @@ def _ebay_img(u):
     return re.sub(r"/s-l\d+\.(jpg|jpeg|png|webp)\b", r"/s-l500.\1", u)
 
 
-# eBay lists ~1,600 F1 auctions at a time and 78% sit under $10 with no bids yet. Keep an auction
-# once it has real money or real competition; a quieter one is picked up by a later run if it heats up.
+# eBay lists ~1,600 F1 auctions at a time and 78% sit under $10 with no bids yet. Keep an auction once
+# it has real competition (3+ bids) or real money that someone has actually bid ($25+ with a bid). An
+# unbid "current bid" is only the seller's starting price. Quieter auctions are picked up later if they heat up.
 EBAY_MIN_BID, EBAY_MIN_BIDS = 25, 3
 
 
@@ -892,7 +893,7 @@ class EbayBrowseAdapter(Adapter):
                            image_url=_ebay_img((it.get("image") or {}).get("imageUrl")))
             if s:
                 if s.status != "rejected":
-                    if (s.price_usd or 0) < EBAY_MIN_BID and (s.bids or 0) < EBAY_MIN_BIDS:
+                    if (s.bids or 0) < EBAY_MIN_BIDS and ((s.bids or 0) < 1 or (s.price_usd or 0) < EBAY_MIN_BID):
                         continue                     # not notable yet (see EBAY_MIN_BID)
                     s.flags.append("live_auction")   # active listing, not a settled comp
                 sales.append(s)
