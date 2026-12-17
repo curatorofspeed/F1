@@ -56,11 +56,25 @@ console.log('Found', slugs.length, 'sets:', slugs.join(', '));
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-function ebayShop(q){
-  let u = 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q);
+function ebayShop(q, params, tag){
+  let u = 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q) + (params || '');
+  if (tag) u += '&customid=' + encodeURIComponent(tag);   // EPN reports by page
   if (EPN_CAMPID) u += '&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid='
     + encodeURIComponent(EPN_CAMPID) + '&toolid=10001';
   return u;
+}
+/* eBay search wording for a set: listings write "F1" or "Formula 1", which eBay treats as different
+   words, so ask for either. "2026 Topps Carbon (F1,Formula)", "2026 Topps Chrome Sapphire (F1,Formula)". */
+function setQuery(s){
+  const line = s.line === 'Formula 1' ? '' : String(s.line || '').replace(/\s*Edition$/, '');
+  return [s.year, s.brand, line].filter(Boolean).join(' ') + ' (F1,Formula)';
+}
+/* a subset's own search: drop the product word the set name repeats ("Carbon Cuts" -> "Cuts") and roman numerals */
+function subsetQuery(s, name){
+  const line = String(s.line || '');
+  let n = String(name).replace(/\s+(I|II|III)$/, '');
+  if (line && line !== 'Formula 1' && n.toLowerCase().startsWith(line.toLowerCase() + ' ')) n = n.slice(line.length + 1);
+  return [s.year, s.brand, line === 'Formula 1' ? '' : line, n].filter(Boolean).join(' ');
 }
 const AD_HEAD = ADSENSE_CLIENT
   ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></scr`+`ipt>`
@@ -107,6 +121,18 @@ ul.plain li .d{color:var(--muted);font-size:13px}
 .shop:hover{text-decoration:underline}
 .cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 16px;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--txt)}
 .cta:hover{border-color:var(--gold);text-decoration:none}
+.eshop{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px 16px;margin:18px 0 0}
+.eshop-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 10px}
+.eshop-h b{font-size:15px}
+.eshop-h span{font-size:11px;color:var(--muted)}
+.eshop-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eshop-t{position:relative;display:block;padding:10px 30px 10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--txt)}
+.eshop-t b{display:block;font-size:14px}
+.eshop-t span{display:block;font-size:12px;color:var(--muted)}
+.eshop-t i{position:absolute;top:9px;right:11px;font-style:normal;color:var(--gold);font-weight:700}
+.eshop-t:hover{border-color:var(--gold);text-decoration:none}
+@media (max-width:560px){.eshop-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ul.plain li .shop{float:right;margin-left:10px}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
 .setcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .14s}
@@ -166,17 +192,33 @@ function setPage(slug, s){
   const title = `${s.name} Checklist — Base Set, Parallels & Autos | F1 Card Index`;
   const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${s.parallels ? s.parallels.length : 0} parallels with print runs and odds, autographs, inserts and key rookie cards.`;
 
+  const tag = 'set-' + slug, sq = setQuery(s);
+  const shopLink = (q, params) => `<a class="shop" href="${ebayShop(q, params, tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a>`;
   const base = (s.baseDrivers || []).map(r =>
-    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td></tr>`
+    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td><td>${shopLink(subsetQuery(s, r[1]))}</td></tr>`
   ).join('');
+  /* Shop on eBay: the searches collectors run for a new set */
+  const rcRow = (s.baseDrivers || []).find(r => r[3] === 'RC');
+  const rcLast = rcRow ? String(rcRow[1]).split(' ').slice(-1)[0] : '';
+  const tiles = [
+    ['Ending soon', 'Auctions closing next', ebayShop(sq, '&_sacat=212&LH_Auction=1&_sop=1', tag)],
+    ['Hobby boxes', 'Sealed boxes and cases', ebayShop(sq + ' hobby (box,case)', '&_sop=15', tag)],
+    ['Autographs', 'Signed cards from the set', ebayShop(sq + ' (auto,autograph,signed)', '&_sacat=212', tag)],
+    ['SuperFractors & 1/1s', 'One-of-ones', ebayShop(sq + ' (superfractor,1/1)', '&_sacat=212', tag)],
+    rcLast ? [rcLast + ' rookies', 'The RCs in this set', ebayShop(subsetQuery(s, rcRow[1]), '&_sacat=212', tag)]
+           : ['Buy It Now', 'Newest listings first', ebayShop(sq, '&_sacat=212&LH_BIN=1&_sop=10', tag)],
+    ['Sold prices', 'What they actually sold for', ebayShop(sq, '&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13', tag)]
+  ];
+  const eshop = `<div class="eshop"><div class="eshop-h"><b>Shop ${esc(s.name)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">` +
+    tiles.map(([t, sub, u]) => `<a class="eshop-t" href="${u}" target="_blank" rel="noopener sponsored"><b>${esc(t)}</b><span>${esc(sub)}</span><i aria-hidden="true">↗</i></a>`).join('') + `</div></div>`;
 
   const par = (s.parallels || []).map(p =>
-    `<tr><td>${esc(p[0])}</td><td class="pr">${p[1] != null ? '/' + p[1] : '—'}</td><td class="odds">${esc(p[2] || '')}</td><td><a class="shop" href="${ebayShop(s.name + ' ' + p[0])}" target="_blank" rel="noopener sponsored">Shop ↗</a></td></tr>`
+    `<tr><td>${esc(p[0])}</td><td class="pr">${p[1] != null ? '/' + p[1] : '—'}</td><td class="odds">${esc(p[2] || '')}</td><td><a class="shop" href="${ebayShop(p[0] === 'Base' ? sq : sq + ' ' + p[0], '&_sacat=212', tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a></td></tr>`
   ).join('');
 
-  const autos = (s.autos || []).map(a => `<li><b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
-  const inserts = (s.inserts || []).map(i => `<li>${esc(i[0])}${i[1] ? ' <span class="d">· ' + esc(i[1]) + '</span>' : ''}</li>`).join('');
-  const relics = (s.relics || []).map(a => `<li><b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
+  const autos = (s.autos || []).map(a => `<li>${shopLink(subsetQuery(s, a[0]))}<b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
+  const inserts = (s.inserts || []).map(i => `<li>${shopLink(subsetQuery(s, i[0]))}${esc(i[0])}${i[1] ? ' <span class="d">· ' + esc(i[1]) + '</span>' : ''}</li>`).join('');
+  const relics = (s.relics || []).map(a => `<li>${shopLink(subsetQuery(s, a[0]))}<b>${esc(a[0])}</b><div class="d">${esc(a[1] || '')}</div></li>`).join('');
   const subs = (s.subsets || []).map(x => `<span class="chip">${esc(x)}</span>`).join('');
   const keys = (s.keyCards || []).map(k => `<li>${esc(k)}</li>`).join('');
 
@@ -185,16 +227,17 @@ function setPage(slug, s){
 <div class="eyebrow">◆ ${esc(s.brand)} · ${esc(s.line)}</div>
 <h1>${esc(s.name)}</h1>
 <p class="meta"><b>${esc(s.year)}</b> · ${esc(s.tier)}${s.released ? ' · Released ' + esc(s.released) : ''}${s.baseSize ? ' · ' + esc(s.baseSize) + '-card base' : ''}</p>
-<a class="cta" href="${ebayShop(s.name)}" target="_blank" rel="noopener sponsored">Shop ${esc(s.name)} on eBay \u2197</a>
+<a class="cta" href="${ebayShop(sq, '', tag)}" target="_blank" rel="noopener sponsored">Shop ${esc(s.name)} on eBay \u2197</a>
 ${s.blurb ? `<p class="blurb">${esc(s.blurb)}</p>` : ''}
 ${s.config ? `<p class="config">${esc(s.config)}</p>` : ''}
+${eshop}
 
 ${keys ? `<h2>Key Cards</h2><ul class="key plain">${keys}</ul>` : ''}
 
 ${par ? `<h2>Parallel Ladder</h2><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Odds / Note</th><th></th></tr></thead><tbody>${par}</tbody></table></div>
 ${AMAZON_ON ? GEAR_ROW : ''}${adSlot()}` : ''}
 
-${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
+${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th><th></th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
 ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
 
 ${autos ? `<h2>Autographs</h2><div class="panel"><ul class="plain">${autos}</ul></div>` : ''}
