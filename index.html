@@ -192,6 +192,14 @@ a.media:hover img{transform:scale(1.03)}
 .sale-c{font-size:12px;line-height:1.45;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
 .sale-f{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .sale-p{font:700 16px var(--mono);font-variant-numeric:tabular-nums}
+.sale-t{font-weight:600;font-size:14px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;text-wrap:pretty}
+.sale-x{margin:0;font-size:11.5px;color:var(--muted)}
+.sale-x b{color:var(--gold);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sec-h-r{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.chips.sm .chip{min-height:28px;padding:3px 10px;font-size:11px}
+.sec-more{margin:12px 0 0}
+.sec-more a{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.sec-more a:hover{text-decoration:underline}
 .sale-m{font-size:11px;line-height:1.35;color:var(--muted);text-align:right}
 .sale-m .ends{color:var(--down);font-weight:600}
 
@@ -238,6 +246,9 @@ html[data-theme="tron"] .dnum,html[data-theme="tron"] .tile{color:var(--tc,var(-
 html[data-theme="tron"] .chart .dot{fill:var(--tc,var(--muted))}
 .chart .dot.on{stroke-width:3}
 .chart .lbl{fill:var(--txt);font:700 11px var(--mono);font-variant-numeric:tabular-nums}
+.chart .band{fill:var(--txt);opacity:.05}
+.chart .bline{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.chart .bandl{fill:var(--muted);font:600 9px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .chart:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 11px;font-size:12px;width:max-content;max-width:260px}
 .tip b{display:block;font:700 15px var(--mono);font-variant-numeric:tabular-nums}
@@ -456,6 +467,19 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .spot h2{font-size:34px}
 }
 @media (max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+@media (max-width:760px){
+  /* driver board: number beside the name, buttons in one scrollable row, price tiles on the first screen */
+  [data-view="driver"] .view-head{margin-bottom:16px;gap:12px}
+  .dhead{flex-wrap:nowrap;gap:12px;align-items:flex-start}
+  #dChartSec .sec-h{flex-wrap:wrap;row-gap:8px}
+  #dChartSec .sec-h-r{width:100%;justify-content:space-between}
+  .dhead>div{min-width:0}
+  .dnum{font-size:46px}
+  [data-view="driver"] h1{font-size:clamp(28px,8.6vw,40px)}
+  #dLinks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;width:calc(100% + 32px)}
+  #dLinks::-webkit-scrollbar{display:none}
+  #dLinks .btn{flex:none;white-space:nowrap}
+}
 @media (max-width:540px){
   .grid-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .sale-b{padding:10px 10px 12px}
@@ -747,6 +771,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <label class="vh" for="salesQ">Filter sales</label>
           <input class="field grow" id="salesQ" type="search" placeholder="Filter by driver, set or parallel…" autocomplete="off">
         </div>
+        <div class="chips" id="salesDrv" hidden></div>
         <p class="count" id="salesCount" aria-live="polite">Loading sales…</p>
         <div class="grid-cards" id="salesGrid"></div>
         <div class="center"><button type="button" class="btn ghost more-btn" id="salesMore" hidden>Show more sales</button></div>
@@ -816,7 +841,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         </div>
         <div class="kpis" id="dTiles"></div>
         <section class="sec" id="dChartSec" hidden aria-labelledby="h-dchart">
-          <div class="sec-h"><h2 id="h-dchart">Sales history</h2><span class="label" id="dChartSub"></span></div>
+          <div class="sec-h"><h2 id="h-dchart">Sales history</h2><span class="sec-h-r"><span class="label" id="dChartSub"></span><span class="chips sm" role="group" aria-label="Chart range" id="dChartRange"></span></span></div>
           <div class="card pad">
             <div class="chart-wrap">
               <div class="chart" id="dChart" tabindex="0" role="group" aria-roledescription="chart" aria-describedby="dChartHelp"></div>
@@ -853,6 +878,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <section class="sec" id="dRecentSec" hidden aria-labelledby="h-drec">
           <div class="sec-h"><h2 id="h-drec">Recent sales</h2><span class="label">Below the top board</span></div>
           <div class="rows" id="dRecent"></div>
+          <p class="sec-more" id="dRecentAll"></p>
+        </section>
+        <section class="sec" aria-labelledby="h-debay">
+          <div class="sec-h"><h2 id="h-debay">More on eBay</h2><span class="label">Affiliate links</span></div>
+          <div class="btn-row" id="dEbay"></div>
         </section>
       </section>
 
@@ -1280,13 +1310,35 @@ function fillSaleContext(s){
     (more.length?'<section class="sec" aria-labelledby="h-sdmore"><div class="sec-h"><h2 id="h-sdmore">More '+esc(ln)+' cards</h2><a class="more" href="'+boardHref(d.id)+'">Full '+esc(ln)+' board &rarr;</a></div>'+
       '<div class="grid-cards">'+more.map(saleCard).join('')+'</div></section>':'');
 }
-function saleCard(s){
-  const d=s.d;
+/* On a driver's own board the name is redundant: lead with the card itself, shortened
+   ("2026 Chrome Disney Cars Auto X-Fractor #AA-LH · 04/10"); the full title stays in the tooltip. */
+function shortCard(d,card){
+  /* some listings separate the grade with an en/em dash ("#349 RC – SGC GD 2 – Pop 1") */
+  const c=cardSpec({card:String(card||'').replace(/\s+[\u2013\u2014]\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|MBA|Topps Encased|Pop\b))/gi,' - ')});
+  let h0=headline(d,c.head);
+  if(/(^|[\s\u00b7])\/\S/.test(h0))h0=c.head;   /* a shared card ("Senna/De Angelis"): keep both names */
+  let h=h0
+    .replace(/\bTopps\s+(?=(?:Chrome|Dynasty|Finest|Eccellenza|Paddock|Lights|Turbo|Sapphire|Formula|F1)\b)/gi,'')
+    .replace(/\b(?:Formula\s*(?:1|One)|F1)\b/gi,'')
+    .replace(/\b(?:Authentic\s+)?Autograph(?:s|ed)?\b/gi,'Auto')
+    .replace(/\bSigned\s+(Rookie\s+)?((?:Race-Used\s+)?(?:Patch|Relic)\s+)?Cards?\b/gi,(m,r,pt)=>(pt||'')+(r?'RC':''))
+    .replace(/\bRookie\s+Cards?\b/gi,'RC')
+    .replace(/\bCards?\s*$/i,'')
+    .replace(/\s+\b(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|MBA)\s+(?:\d|AUTH|Authentic|GEM|MINT|NM|EX|VG|GD|FR|PR|Pristine|Good|Fair|Poor)\b.*$/i,'')  /* grade written into the title */
+    .replace(/\s{2,}/g,' ').trim();
+  const tail=h.match(/\s+((?:Race-Used\s+)?(Patch|Relic))$/i);   /* "Patch Auto … Race-Used Patch" */
+  if(tail&&new RegExp('\\b'+tail[2]+'\\b','i').test(h.slice(0,tail.index)))h=h.slice(0,tail.index);
+  if(c.serial&&!h.replace(/[\s#]/g,'').includes(c.serial))h+=' \u00b7 '+c.serial;
+  return h.length>=6?h:headline(d,c.head);
+}
+function saleCard(s,o){
+  const d=s.d, board=o&&o.board;
   const open='<a class="media" href="'+saleHref(s)+'" aria-label="'+esc(d.name+': '+s.card+' \u2014 sold for '+money(s.price))+'">';
   return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+open+tileHtml(d,!!s.img)+imgHtml(s.img)+
     (s.grade?'<span class="badge">'+esc(s.grade)+'</span>':'')+'</a>'+
-    '<div class="sale-b"><a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
-    '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>'+
+    '<div class="sale-b">'+(board?'<p class="sale-t" title="'+esc(s.card)+'">'+esc(shortCard(d,s.card))+'</p>':
+    '<a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
+    '<p class="sale-c" title="'+esc(s.card)+'">'+esc(s.card)+'</p>')+
     '<div class="sale-f"><span class="sale-p">'+money(s.price)+'</span><span class="sale-m">'+esc(s.source)+(s.source&&s.date?'<br>':'')+esc(fmtDate(s.date))+'</span></div></div></article>';
 }
 /* ---------- live countdown ----------
@@ -1419,14 +1471,16 @@ function fillLotContext(a,s){
     (recent.length?'<section class="sec" aria-labelledby="h-ldrec"><div class="sec-h"><h2 id="h-ldrec">Recent '+esc(ln)+' sales</h2><a class="more" href="'+boardHref(d.id)+'">Full '+esc(ln)+' board &rarr;</a></div>'+
       '<div class="grid-cards">'+recent.map(saleCard).join('')+'</div></section>':'');
 }
-function auctionCard(a){
-  const d=byId[a.driver_id];
+function auctionCard(a,o){
+  const d=byId[a.driver_id], board=o&&o.board, ls=lotLastSale(a);
   return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
     '<a class="media" href="'+lotHref(a)+'" aria-label="'+esc(d.name+': '+String(a.title||'').trim()+' \u2014 live, current bid '+money(a.current_bid))+'">'+
     tileHtml(d,!!a.image_url)+imgHtml(a.image_url)+
     (gradeOf(a.title,a.grade)?'<span class="badge">'+esc(gradeOf(a.title,a.grade))+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
-    '<div class="sale-b"><a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
-    '<p class="sale-c" title="'+esc(a.title)+'">'+esc(a.title)+'</p>'+
+    '<div class="sale-b">'+(board?'<p class="sale-t" title="'+esc(a.title)+'">'+esc(shortCard(d,a.title))+'</p>':
+    '<a class="sale-d" href="'+boardHref(d.id)+'">'+esc(d.name)+'</a>'+
+    '<p class="sale-c" title="'+esc(a.title)+'">'+esc(a.title)+'</p>')+
+    (ls?'<p class="sale-x">Last copy sold <b>'+money(ls.price)+'</b>'+(ls.grade?' \u00b7 '+esc(ls.grade):'')+'</p>':'')+
     '<div class="sale-f"><span><span class="label" style="display:block">Current bid</span><span class="sale-p">'+money(a.current_bid)+'</span></span>'+
     '<span class="sale-m">'+(Number(a.bids)||0)+' bid'+(Number(a.bids)===1?'':'s')+'<br><span class="ends">'+endsLabel(a)+'</span></span></div></div></article>';
 }
@@ -1434,7 +1488,7 @@ function auctionCard(a){
 function lotLastSale(a){
   const d=byId[a.driver_id], key=d&&compKey(d,a.title);
   if(!key)return null;
-  return allDriverSales(d).filter(x=>compKey(x.d,x.card)===key).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date)))[0]||null;
+  return allDriverSales(d).filter(x=>(x._ck===undefined?(x._ck=compKey(x.d,x.card)):x._ck)===key).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date)))[0]||null;
 }
 const endsShort=iso=>{const n=daysUntil(iso);return n<=0?'Ends today':n===1?'Ends tomorrow':'Ends '+fmtDate(iso).replace(/,\s*\d{4}$/,'');};
 /* On the block: feature the biggest bid among the lots closing soonest, then the next five */
@@ -1722,11 +1776,24 @@ function saleTime(s){
   if(/^\d{4}$/.test(s))return Date.UTC(+s,6,1);   /* year-only sales sit mid-year */
   return null;
 }
-const CHART={pts:[],active:-1,log:false,driver:null};
+const CHART={pts:[],active:-1,log:false,driver:null,range:'all',picked:null};
+/* The radar has logged every sale since this date; earlier sales on file are curated records
+   and older auction results, so they skew high. The chart shades that stretch. */
+const TRACK_START='2026-07-01';
 function renderSalesChart(d){
   const all=driverSales(d);
-  const pts=all.map(s=>({s,t:saleTime(s.date)})).filter(p=>p.t!==null&&p.s.price>0).sort((a,b)=>a.t-b.t);
-  const undated=all.length-pts.length;
+  const every=all.map(s=>({s,t:saleTime(s.date)})).filter(p=>p.t!==null&&p.s.price>0).sort((a,b)=>a.t-b.t);
+  const undated=all.length-every.length;
+  /* last 12 months by default when there's enough in it; the reader's pick sticks for this driver */
+  if(CHART.picked&&CHART.picked.id!==d.id)CHART.picked=null;
+  const cut=Date.now()-365*864e5, recentN=every.filter(p=>p.t>=cut).length, older=every.some(p=>p.t<cut);
+  CHART.range=CHART.picked?CHART.picked.range:(recentN>=5&&older?'12m':'all');
+  if(CHART.range==='12m'&&recentN<2)CHART.range='all';
+  CHART.cut=cut;
+  const rg=$('#dChartRange');
+  rg.hidden=!(older&&recentN>=2);
+  if(!rg.hidden)chips(rg,[['12m','12 months'],['all','All time']],CHART.range);
+  const pts=CHART.range==='12m'?every.filter(p=>p.t>=cut):every;
   const sec=$('#dChartSec');
   /* table twin: every sale, newest first, undated last — built with textContent (titles are feed data) */
   const body=$('#dChartRows');body.textContent='';
@@ -1741,9 +1808,11 @@ function renderSalesChart(d){
   sec.hidden=false;
   const lo=Math.min(...pts.map(p=>p.s.price)),hi=Math.max(...pts.map(p=>p.s.price));
   CHART.pts=pts;CHART.active=-1;CHART.log=hi/lo>=20;CHART.driver=d;
-  $('#dChartSub').textContent=pts.length+' dated sales'+(CHART.log?' · log scale':'');
+  $('#dChartSub').textContent=pts.length+(CHART.range==='12m'?' sales in 12 months':' dated sales')+(CHART.log?' · log scale':'');
+  const partial=pts[0].t<Date.parse(TRACK_START+'T00:00:00Z');
   $('#dChartHelp').textContent='Each dot is one verified sale'+(CHART.log?', on a log scale so a record sale doesn\u2019t flatten the rest':'')+
     '. Hover or tap a dot for details; with a keyboard, focus the chart and use \u2190 \u2192 to step through sales.'+
+    (partial?' The Index has logged every sale since '+fmtDate(TRACK_START)+'; the shaded stretch before that holds records and older auction results only, so it runs high.':'')+
     (undated?' '+undated+' undated sale'+(undated===1?' is':'s are')+' in the table but not plotted.':'');
   $('#dChart').setAttribute('aria-label',d.name+' sales history: '+pts.length+' sales from '+fmtDate(new Date(pts[0].t).toISOString())+
     ' to '+fmtDate(new Date(pts[pts.length-1].t).toISOString())+', '+money(lo)+' to '+money(hi)+'.');
@@ -1756,7 +1825,8 @@ function drawSalesChart(){
   if(!pts.length||W<120)return;          /* hidden or not laid out yet — the ResizeObserver redraws */
   const H=W<520?220:260,m={l:58,r:18,t:22,b:30},pw=W-m.l-m.r,ph=H-m.t-m.b;
   let t0=pts[0].t,t1=pts[pts.length-1].t;
-  if(t1-t0<864e5*120){t0-=864e5*60;t1+=864e5*60;}
+  if(CHART.range==='12m'){t0=CHART.cut;t1=Math.max(t1,Date.now());}
+  else if(t1-t0<864e5*120){t0-=864e5*60;t1+=864e5*60;}
   const tp=(t1-t0)*.04;t0-=tp;t1+=tp;
   const X=t=>m.l+(t-t0)/(t1-t0)*pw;
   const prices=pts.map(p=>p.s.price),lo=Math.min(...prices),hi=Math.max(...prices);
@@ -1773,12 +1843,30 @@ function drawSalesChart(){
   }
   const short=v=>v>=1e6?'$'+(v/1e6).toFixed(v%1e6?1:0)+'M':v>=1e3?'$'+(v/1e3).toFixed(v%1e3?1:0)+'K':'$'+Math.round(v);
   const y0=new Date(t0).getUTCFullYear(),y1=new Date(t1).getUTCFullYear();
-  let years=[];for(let y=y0;y<=y1+1;y++){const t=Date.UTC(y,0,1);if(t>=t0&&t<=t1)years.push(y);}
   const maxTicks=Math.max(2,Math.floor(pw/64));
-  while(years.length>maxTicks)years=years.filter((_,i)=>i%2===0);
+  /* x ticks: years for long spans, months (Jan '26, Apr, Jul…) inside about two years */
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let xt=[];
+  if(t1-t0<864e5*800){
+    const span=(t1-t0)/(864e5*30.4), step=[1,2,3,6].find(k=>span/k<=maxTicks)||12;
+    const s0=new Date(t0);let y=s0.getUTCFullYear(),mo=s0.getUTCMonth()+1;
+    for(;;mo++){if(mo>11){mo-=12;y++;}const t=Date.UTC(y,mo,1);if(t>t1)break;if(mo%step===0)xt.push([t,mo===0||!xt.length?MON[mo]+' \u2019'+String(y).slice(2):MON[mo]]);}
+  }else{
+    let years=[];for(let y=y0;y<=y1+1;y++){const t=Date.UTC(y,0,1);if(t>=t0&&t<=t1)years.push(y);}
+    while(years.length>maxTicks)years=years.filter((_,i)=>i%2===0);
+    xt=years.map(y=>[Date.UTC(y,0,1),String(y)]);
+  }
   let svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false">';
+  const ts=Date.parse(TRACK_START+'T00:00:00Z');
+  if(t0<ts){
+    const bx=Math.min(X(ts),W-m.r);
+    svg+='<rect class="band" x="'+m.l+'" y="'+m.t+'" width="'+(bx-m.l).toFixed(1)+'" height="'+ph+'"/>';
+    if(ts<t1)svg+='<line class="bline" x1="'+bx.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y1="'+m.t+'" y2="'+(m.t+ph)+'"/>';
+    if(bx-m.l>96)svg+='<text class="bandl" x="'+(m.l+8)+'" y="'+(m.t+12)+'">Partial history</text>';
+    if(ts<t1&&W-m.r-bx>130)svg+='<text class="bandl" x="'+(bx+8).toFixed(1)+'" y="'+(m.t+12)+'">Every sale tracked</text>';
+  }
   yt.forEach(v=>{const y=Y(v).toFixed(1);svg+='<line class="gl" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'"/><text class="ax" x="'+(m.l-8)+'" y="'+y+'" dy="4" text-anchor="end">'+short(v)+'</text>';});
-  years.forEach(y=>{const x=X(Date.UTC(y,0,1)).toFixed(1);svg+='<text class="ax" x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+y+'</text>';});
+  xt.forEach(([t,l])=>{const x=X(t).toFixed(1);svg+='<text class="ax" x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>';});
   let topI=0;pts.forEach((p,i)=>{if(p.s.price>pts[topI].s.price)topI=i;});
   CHART.xy=pts.map(p=>[X(p.t),Y(p.s.price)]);
   CHART.xy.forEach(([x,y],i)=>{svg+='<circle class="dot'+(i===CHART.active?' on':'')+'" data-i="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i===CHART.active?7:4.5)+'"/>';});
@@ -1855,11 +1943,15 @@ function renderDriverBoard(d){
     '<div class="dmeta-row"><span class="team-pill"><span class="dot"></span>'+esc(d.team)+'</span>'+
     (d.record?'<span class="label">Record · '+esc(d.record.txt||'')+'</span>':'')+'</div></div></div>';
 
-  const links=['<a class="btn ghost" href="'+esc(ebaySearch(d.name,false))+'" target="_blank" rel="noopener sponsored">Auctions ending &nearr;</a>',
-               '<a class="btn ghost" href="'+esc(ebaySearch(d.name,true))+'" target="_blank" rel="noopener sponsored">Recently sold &nearr;</a>'];
-  if(cl)links.unshift('<a class="btn" href="/'+esc(cl)+'">Collection checklist</a>');
+  /* on-site first: the eBay searches live at the foot of the board */
+  const links=[];
+  if(cl)links.push('<a class="btn" href="/'+esc(cl)+'">Collection checklist</a>');
+  if(auctions.length)links.push('<button type="button" class="btn ghost" data-jump="dAuctSec">'+auctions.length+' live lot'+(auctions.length===1?'':'s')+' &darr;</button>');
+  if(sales.length>top.length)links.push('<a class="btn ghost" href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' sales &rarr;</a>');
   if(guide)links.push('<a class="btn ghost" href="/drivers/'+esc(d.id)+'">Price guide</a>');
   $('#dLinks').innerHTML=links.join('');
+  $('#dEbay').innerHTML='<a class="btn ghost" href="'+esc(ebaySearch(d.name,false))+'" target="_blank" rel="noopener sponsored">'+esc(lastName(d.name))+' auctions ending &nearr;</a>'+
+    '<a class="btn ghost" href="'+esc(ebaySearch(d.name,true))+'" target="_blank" rel="noopener sponsored">'+esc(lastName(d.name))+' sold listings &nearr;</a>';
 
   const bidTotal=auctions.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   const wait=DATA.live==='loading';
@@ -1877,11 +1969,11 @@ function renderDriverBoard(d){
     '<a class="btn" href="/shop?driver='+encodeURIComponent(d.id)+'">Shop '+esc(lastName(d.name))+' &rarr;</a>';
 
   $('#dAuctSec').hidden=!auctions.length;
-  $('#dAuctions').innerHTML=auctions.slice(0,8).map(auctionCard).join('');
+  $('#dAuctions').innerHTML=auctions.slice(0,8).map(a=>auctionCard(a,{board:1})).join('');
   const aa=$('#dAuctAll');aa.dataset.auctGo=d.id;aa.innerHTML=(auctions.length>8?'All '+auctions.length+' '+esc(lastName(d.name))+' lots':'All live lots')+' &rarr;';
 
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
-  $('#dTop10').innerHTML=top.length?top.map(saleCard).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
+  $('#dTop10').innerHTML=top.length?top.map(x=>saleCard(x,{board:1})).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
   renderGradeCalc(d);
   const mine=DATA.gear.filter(g=>g.url&&g.driver_id===d.id);
@@ -1896,6 +1988,7 @@ function renderDriverBoard(d){
   $('#dRecent').innerHTML=recent.map(s=>'<a class="card srow" href="'+saleHref(s)+'">'+
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
     '<div class="p">'+money(s.price)+'</div></a>').join('');
+  $('#dRecentAll').innerHTML=sales.length>top.length+recent.length?'<a href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' '+esc(lastName(d.name))+' sales &rarr;</a>':'';
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
 }
 
@@ -1905,17 +1998,20 @@ function chips(el,opts,cur){
 }
 function onChip(el,fn){el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)fn(b.dataset.v);});}
 
-const SV={source:'all',tier:'all',sort:'price-desc',q:'',limit:24};
+const SV={source:'all',tier:'all',sort:'price-desc',q:'',limit:24,driver:'all'};
 function renderSales(append){
   chips($('#salesSource'),[['all','All sources'],['Goldin','Goldin'],['eBay','eBay'],['Fanatics','Fanatics'],['other','Other']],SV.source);
   chips($('#salesTier'),TIERS,SV.tier);
   const q=SV.q.toLowerCase();
-  let list=DATA.sales.filter(s=>(SV.source==='all'||sourceGroup(s.source)===SV.source)&&(SV.tier==='all'||tierOf(s.d)===SV.tier)&&
+  const sd=byId[SV.driver];
+  const fd=$('#salesDrv');fd.hidden=!sd;
+  fd.innerHTML=sd?'<button type="button" class="chip" aria-pressed="true" data-clear-drv style="--tc:'+tc(sd.color)+'"><span class="dot"></span>'+esc(sd.name)+' <span aria-hidden="true">\u00d7</span><span class="vh"> \u2014 show every driver</span></button>':'';
+  let list=DATA.sales.filter(s=>(!sd||s.d===sd)&&(SV.source==='all'||sourceGroup(s.source)===SV.source)&&(SV.tier==='all'||tierOf(s.d)===SV.tier)&&
     (!q||(s.d.name+' '+s.d.team+' '+s.card+' '+s.grade).toLowerCase().includes(q)));
   if(SV.sort==='date-desc')list=list.slice().sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))||b.price-a.price);
   else if(SV.sort==='price-asc')list=list.slice().sort((a,b)=>a.price-b.price);
   const total=list.reduce((a,s)=>a+s.price,0);
-  $('#salesCount').textContent=list.length?list.length.toLocaleString('en-US')+' sales · '+moneyShort(total)+' total':'No sales match these filters';
+  $('#salesCount').textContent=list.length?list.length.toLocaleString('en-US')+(sd?' '+lastName(sd.name):'')+' sales · '+moneyShort(total)+' total':'No sales match these filters';
   $('#salesGrid').innerHTML=list.length?list.slice(0,SV.limit).map(saleCard).join(''):'<div class="card empty" style="grid-column:1/-1">Nothing on the grid for that combination.<br><button type="button" class="btn ghost" data-reset="sales">Reset filters</button></div>';
   if(!append)refade($('#salesGrid'));
   $('#salesMore').hidden=list.length<=SV.limit;
@@ -1975,11 +2071,20 @@ function wireControls(){
   onChip($('#auctDrivers'),v=>{AV.driver=v;renderAuctions();});
   $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;renderAuctions();});
   onChip($('#drvTier'),v=>{DV.tier=v;renderDrivers();});
+  onChip($('#dChartRange'),v=>{if(!CHART.driver)return;CHART.picked={id:CHART.driver.id,range:v};renderSalesChart(CHART.driver);});
   document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-auct-go]');
     if(a&&byId[a.dataset.auctGo]){AV.driver=a.dataset.auctGo;renderAuctions();return;}
-    if(e.target.closest('a[href="#auctions"]')&&AV.driver!=='all'){AV.driver='all';renderAuctions();}   /* plain links show every lot */
+    const g=e.target.closest('[data-sales-go]');
+    if(g&&byId[g.dataset.salesGo]){SV.driver=g.dataset.salesGo;SV.sort='date-desc';SV.limit=24;$('#salesSort').value='date-desc';renderSales();return;}
+    if(e.target.closest('[data-clear-drv]')){SV.driver='all';renderSales();return;}
+    const j=e.target.closest('[data-jump]');
+    if(j){const t=document.getElementById(j.dataset.jump);if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});const h=t.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}return;}
+    /* plain links show everything; "back" links return to the filtered view they came from */
+    const pl=e.target.closest('a[href="#auctions"]:not(.back),a[href="#sales"]:not(.back)');
+    if(pl&&pl.getAttribute('href')==='#auctions'&&AV.driver!=='all'){AV.driver='all';renderAuctions();}
+    if(pl&&pl.getAttribute('href')==='#sales'&&SV.driver!=='all'){SV.driver='all';renderSales();}
   });
   $('#drvQ').addEventListener('input',e=>{DV.q=e.target.value.trim();renderDrivers();});
   onChip($('#clTier'),v=>{CV.tier=v;renderChecklists();});
