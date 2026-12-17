@@ -154,6 +154,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="toolrow">
       <a href="#queue">🛡️ Approval Queue</a>
       <a href="#social">📱 Social studio</a>
+      <a href="#newsletter" id="nlJump">📬 Newsletter preview</a>
       <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">🗄️ Supabase ↗</a>
       <a href="https://github.com/curatorofspeed/F1/actions" target="_blank" rel="noopener">⚙️ GitHub Actions ↗</a>
       <a href="https://resend.com/emails" target="_blank" rel="noopener">✉️ Resend ↗</a>
@@ -242,7 +243,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </details>
 
-    <details class="card fold" id="newsletter">
+    <details class="card fold" id="newsletter" open>
       <summary>📬 Newsletter <span class="soc-now" id="nlNow"></span></summary>
       <div class="nl-adm">
         <div class="soc-row">
@@ -504,6 +505,8 @@ $('loadBtn').onclick=async()=>{
     return j;
   }
   const esc_=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  /* toolbar shortcut: open the section, scroll to it and build the preview in one click */
+  if($i('nlJump')) $i('nlJump').onclick=()=>{ const s=$i('newsletter'); if(s) s.open=true; setTimeout(()=>{ if($i('nlPreviewBtn')) $i('nlPreviewBtn').click(); },60); };
   if($i('nlPreviewBtn')) $i('nlPreviewBtn').onclick=async()=>{
     if(!sec()){ say('Enter the admin passphrase above first.','err'); return; }
     const b=$i('nlPreviewBtn'); b.disabled=true; say('Building this week’s issue…');
