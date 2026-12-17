@@ -475,7 +475,8 @@ class GoldinAdapter(Adapter):
             "sale_type": "buy_now" if lot.get("auction_type") == "Fixed_Price" else "auction",
             "bids": (int(lot["number_of_bids"]) if lot.get("number_of_bids") else None),
             "image_url": (f"{self.IMG_BASE}/{lid}/{pimg}@1x" if (lid and pimg) else None),
-            "live": status in ("live", "open", "active", ""),
+            # Goldin's overtime state is "Extended_Bidding" — still open, still a live bid
+            "live": status in ("live", "open", "active", "") or "extend" in status,
             "premium": lot.get("buyer_premium"),
         }
 
