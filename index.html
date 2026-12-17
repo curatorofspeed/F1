@@ -76,6 +76,24 @@ button{font:inherit}
 .side-link{display:inline-flex;align-items:center;min-height:24px;font-size:12px;color:var(--muted);padding:0 10px}
 
 .col{min-width:0;display:flex;flex-direction:column}
+/* announcement strip: carbon-fibre weave, readable in both themes */
+.announce{position:relative;display:flex;align-items:stretch;color:#f2f2ef;border-bottom:1px solid #2c2c2a;
+  background-color:#141414;background-image:linear-gradient(27deg,#181818 5px,transparent 5px),linear-gradient(207deg,#181818 5px,transparent 5px),
+  linear-gradient(27deg,#202020 5px,transparent 5px),linear-gradient(207deg,#202020 5px,transparent 5px),linear-gradient(90deg,#1b1b1b 10px,transparent 10px),
+  linear-gradient(#1d1d1d 25%,#191919 25%,#191919 50%,transparent 50%,transparent 75%,#232323 75%,#232323);
+  background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0;background-size:20px 20px}
+.announce[hidden]{display:none}
+.announce-a{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 8px 8px 32px;color:inherit;text-decoration:none;min-width:0}
+.announce-tag{flex:none;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#16130b;background:#e3b341;border-radius:999px;padding:4px 9px}
+.announce-t{min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.announce-t b{font-weight:700}
+.announce-d{color:#c9c8c2}
+.announce-short{display:none}
+.announce-go{flex:none;margin-left:auto;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#e3b341}
+.announce-a:hover .announce-go,.announce-a:focus-visible .announce-go{text-decoration:underline}
+.announce-x{flex:none;width:44px;border:0;background:none;color:#c9c8c2;font-size:22px;line-height:1;cursor:pointer}
+.announce-x:hover{color:#fff}
+@media (max-width:760px){.announce-a{padding-left:16px;gap:10px}.announce-d,.announce-go,.announce-full{display:none}.announce-short{display:inline}.announce-tag{padding:4px 8px}}
 .top{position:sticky;top:0;z-index:20;padding:12px 32px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:16px;max-width:1216px;margin:0 auto;width:100%}
 .m-brand{display:none;font:800 22px/.9 var(--disp);text-transform:uppercase;text-decoration:none;letter-spacing:.5px}
@@ -649,6 +667,17 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   </aside>
 
   <div class="col">
+    <!-- announcement strip: change data-id for the next one so it shows again for people who dismissed this -->
+    <div class="announce" id="announce" data-id="carbon26" hidden>
+      <a class="announce-a" href="/sets/2026-topps-carbon-f1">
+        <span class="announce-tag">New<span class="announce-full"> checklist</span></span>
+        <span class="announce-t"><b class="announce-full">2026 Topps Carbon Formula 1</b><b class="announce-short">2026 Topps Carbon checklist&nbsp;&rarr;</b><span class="announce-d"> &mdash; all 383 cards, every carbon-fibre parallel with print runs and odds</span></span>
+        <span class="announce-go">See the checklist&nbsp;&rarr;</span>
+      </a>
+      <button type="button" class="announce-x" aria-label="Dismiss this announcement">&times;</button>
+    </div>
+    <script>(function(){var a=document.getElementById('announce');try{if(localStorage.getItem('f1ci_announce')===a.dataset.id)return;}catch(e){}a.hidden=false;
+      a.querySelector('.announce-x').addEventListener('click',function(){a.hidden=true;try{localStorage.setItem('f1ci_announce',a.dataset.id);}catch(e){}});})();</script>
     <header class="top"><div class="top-in">
       <a class="m-brand" href="#overview">F1 <span class="red">Card Index</span></a>
       <div class="crumb">The Index &nbsp;/&nbsp; <b id="crumb">Market overview</b></div>
