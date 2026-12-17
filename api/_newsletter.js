@@ -301,7 +301,7 @@ function renderIssue(issue, opts = {}) {
   parts.push(`
   <tr><td class="px" style="padding:26px 28px 0">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td><a href="${esc(site(''))}" style="text-decoration:none;font:800 24px/1 ${F.head};letter-spacing:.01em"><span style="color:${C.red}">F1</span> <span style="color:${C.txt}">CARD INDEX</span></a></td>
+      <td><a href="${esc(site(''))}" style="text-decoration:none;font:800 24px/1 ${F.head};letter-spacing:.01em"><img src="${SITE}/img/helmet-email.png" width="31" height="28" alt="" style="display:inline-block;vertical-align:-5px;margin-right:9px;border:0"><span style="color:${C.red}">F1</span> <span style="color:${C.txt}">CARD INDEX</span></a></td>
       <td align="right" style="font:600 10px/1.5 ${F.mono};letter-spacing:.16em;text-transform:uppercase;color:${C.muted}">The Weekly Index<br>${esc(dateLine)}</td>
     </tr></table>
     <div style="width:44px;height:3px;background:${C.red};border-radius:2px;margin-top:14px;font-size:0;line-height:0">&nbsp;</div>

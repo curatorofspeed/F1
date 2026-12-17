@@ -230,10 +230,11 @@ ${ADSENSE_SNIPPET}
 <script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>
 <script type="application/ld+json">${JSON.stringify(itemList)}</script>
 <style>${STYLE}</style>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <header class="site"><div class="wrap">
-<a class="brand" href="/"><span class="chk">&#127937;</span> F1 Card Index</a>
+<a class="brand" href="/"><img src="/img/logo-helmet.svg" alt="" width="26" height="23"> F1 Card Index</a>
 <a class="back" href="/#${d.id}">Live ${esc(ln)} board &rarr;</a>
 </div></header>
 <main><div class="wrap">

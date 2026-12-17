@@ -12,7 +12,7 @@ const esc = N.esc;
 const shell = (title, desc, body) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${N.SITE}/newsletter"><meta name="color-scheme" content="dark">
+<link rel="canonical" href="${N.SITE}/newsletter"><meta name="color-scheme" content="dark"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c0d0e;--panel:#15171a;--panel2:#1b1e22;--line:#2a2e33;--txt:#eef1f3;--muted:#9aa3a9;--gold:#d9b878;--red:#e10600}
@@ -37,7 +37,7 @@ h1{font:800 40px/1.02 'Saira Condensed','Arial Narrow',Arial,sans-serif;text-tra
 .empty{color:var(--muted)}
 .list em.nx{font-style:normal;color:#1a1508;background:var(--gold);border-radius:4px;padding:1px 6px;margin-right:8px;letter-spacing:.1em}a{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style></head><body><div class="wrap">
-<a class="brand" href="${N.SITE}/"><b>F1</b> CARD INDEX</a><div class="bar"></div>
+<a class="brand" href="${N.SITE}/"><img src="/img/logo-helmet.svg" alt="" width="26" height="23" style="vertical-align:-4px;margin-right:9px"><b>F1</b> CARD INDEX</a><div class="bar"></div>
 ${body}
 </div></body></html>`;
 
