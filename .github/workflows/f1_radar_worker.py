@@ -772,6 +772,14 @@ class FanaticsAdapter(Adapter):
         # crawl of the sales-history website that robots.txt governs.
         return True
         
+def _ebay_img(u):
+    """Browse returns a 225 px thumbnail; eBay serves the same photo at other sizes by name."""
+    if not u:
+        return None
+    u = u.replace("/thumbs/images/", "/images/")
+    return re.sub(r"/s-l\d+\.(jpg|jpeg|png|webp)\b", r"/s-l500.\1", u)
+
+
 class EbayBrowseAdapter(Adapter):
     """eBay ACTIVE listings via the official Browse API (OAuth, JSON) — free and
     ToS-clean, unlike scraping search HTML. Browse returns *active* listings
@@ -815,7 +823,11 @@ class EbayBrowseAdapter(Adapter):
         tok = self.token()
         if not tok:
             return []
-        params = {"q": driver["aliases"][0] + " formula 1 card", "limit": 50}
+        # Card singles (261328), auctions only -- Buy It Now listings aren't auctions and have no
+        # real close -- soonest-ending first. Sellers write "F1" far more often than "Formula 1",
+        # and juniors' cards say F2/F3: match any of them alongside the driver's name.
+        params = {"q": f"{driver['aliases'][0]} (f1, formula, f2, f3)", "category_ids": "261328",
+                  "filter": "buyingOptions:{AUCTION}", "sort": "endingSoonest", "limit": 50}
         try:
             r = requests.get(self.SEARCH, timeout=25, params=params,
                 headers={"Authorization": "Bearer " + tok,
@@ -839,14 +851,16 @@ class EbayBrowseAdapter(Adapter):
             if pobj:
                 try: price, cur = float(pobj.get("value")), (pobj.get("currency") or "USD")
                 except Exception: price = None
+            legacy = it.get("legacyItemId")
             s = build_sale(self.source,
-                           it.get("itemId") or it.get("legacyItemId") or "",
-                           it.get("itemWebUrl") or "", it.get("title"), price, cur,
+                           it.get("itemId") or legacy or "",
+                           (f"{self.base}/itm/{legacy}" if legacy else (it.get("itemWebUrl") or "").split("?")[0]),
+                           it.get("title"), price, cur,
                            sale_date=(it.get("itemEndDate") or "")[:10] or None,
                            ends_at=(it.get("itemEndDate") or None),
                            sale_type=("auction" if is_auction else "buy_now"),
                            bids=(it.get("bidCount") if is_auction else None),
-                           image_url=((it.get("image") or {}).get("imageUrl")))
+                           image_url=_ebay_img((it.get("image") or {}).get("imageUrl")))
             if s:
                 if s.status != "rejected":
                     s.flags.append("live_auction")   # active listing, not a settled comp

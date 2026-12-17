@@ -896,7 +896,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div>
             <p class="eyebrow">On the block right now</p>
             <h1 id="h-auctions" tabindex="-1">Live auctions</h1>
-            <p class="lede">Tracked lots on Goldin with current bids and end dates, refreshed by the Index Radar. Bids move fast — confirm on the auction page.</p>
+            <p class="lede">Tracked lots on Goldin and eBay with current bids and end dates, refreshed by the Index Radar. Bids move fast — confirm on the auction page.</p>
           </div>
           <a class="btn ghost" id="auctEbay" href="#" target="_blank" rel="noopener sponsored">More auctions on eBay &nearr;</a>
         </div>
@@ -1749,7 +1749,7 @@ function renderOverallLb(){
    update what's on screen; idle otherwise, and paused while the tab is hidden. */
 const POLL_MS=60000,POLL_BEFORE=90*60e3,POLL_AFTER=30*60e3;
 let pollT=null;
-const inPollWindow=a=>{const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
+const inPollWindow=a=>{if(normSource(a&&a.source)!=='Goldin')return false;const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
 const keepLive=live=>live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(endMs(a)===null||endMs(a)>Date.now()-36e5))
   .map(a=>{a.raw_title=a.title;a.title=fixNames(a.title);return a;});
 function schedulePoll(){
@@ -1858,7 +1858,7 @@ function renderLotDetail(id){
         (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
-      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every minute as lots close, so the bid above can trail the live one by a minute or two'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
+      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours'+(src==='Goldin'?', and every minute as lots close, so the bid above can trail the live one by a minute or two':', so the bid above can trail the live one')+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
     '<div id="ldComments"></div></div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
@@ -1943,7 +1943,7 @@ function renderOvAuctions(){
       (last?'<div class="blk-comp"><p>Last copy sold for <b>'+money(last.price)+'</b>'+([last.grade,fmtDate(last.date)].filter(Boolean).length?' <span style="color:var(--muted)">('+esc([last.grade,fmtDate(last.date)].filter(Boolean).join(' \u00b7 '))+')</span>':'')+'</p>'+
         (pct!=null?'<div class="meter" role="img" aria-label="Current bid is '+pct+'% of the last sale"><i style="width:'+Math.min(100,Math.max(2,pct))+'%"></i></div><p class="label" style="margin:0">'+(pct<100?'Bid at '+pct+'% of the last sale':pct===100?'Bid matches the last sale':(pct-100)+'% above the last sale')+'</p>':'')+'</div>':'')+
       '<div class="btn-row"><a class="btn" href="'+lotHref(f)+'">View lot &rarr;</a>'+
-        (href?'<a class="btn ghost" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on Goldin &nearr;</a>':'')+'</div>'+
+        (href?'<a class="btn ghost" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on '+esc(normSource(f.source)||'Goldin')+' &nearr;</a>':'')+'</div>'+
     '</div>'+
     (rail.length?'<div class="blk-rail"><p class="label" style="margin:0">Closing next</p><ol>'+rail.map(a=>{
       const rd=byId[a.driver_id], rn=daysUntil(a.ends_on), rt=endMs(a);
