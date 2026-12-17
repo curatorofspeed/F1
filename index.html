@@ -1694,10 +1694,10 @@ function renderOverallLb(){
 }
 
 /* ---------- live bid refresh ----------
-   f1-radar-closing refreshes Goldin lots every 10 minutes around the close. While any lot is within
-   90 minutes of closing (or closed under 30 minutes ago), re-read live_auctions every 2 minutes and
+   The database (pg_cron f1_closing_tick) refreshes Goldin lots every minute in the last 20 minutes before a close. While any lot is within
+   90 minutes of closing (or closed under 30 minutes ago), re-read live_auctions every minute and
    update what's on screen; idle otherwise, and paused while the tab is hidden. */
-const POLL_MS=120000,POLL_BEFORE=90*60e3,POLL_AFTER=30*60e3;
+const POLL_MS=60000,POLL_BEFORE=90*60e3,POLL_AFTER=30*60e3;
 let pollT=null;
 const inPollWindow=a=>{const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
 const keepLive=live=>live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(endMs(a)===null||endMs(a)>Date.now()-36e5))
@@ -1799,7 +1799,7 @@ function renderLotDetail(id){
       '<div class="card sd-price"><span class="ld-live">Live on '+esc(src)+'</span>'+
         '<span class="label" style="margin-top:6px">Current bid</span><span class="sd-p" id="ldBid">'+money(s.price)+'</span>'+
         '<span class="sd-when"><span id="ldBids">'+bids+' bid'+(bids===1?'':'s')+'</span>'+(endMs(a)!==null?' \u00b7 <span class="ld-close">Closes in '+clockHtml(a,false)+'</span> \u00b7 '+esc(closeTime(a)):a.ends_on?' \u00b7 <span class="ld-ends">'+esc(lotEnds(a))+'</span>':'')+'</span></div>'+
-      '<p class="ld-poll" id="ldPoll"'+(inPollWindow(a)?'':' hidden')+'><span class="dot" aria-hidden="true"></span>Refreshing every 2 minutes until the close</p>'+
+      '<p class="ld-poll" id="ldPoll"'+(inPollWindow(a)?'':' hidden')+'><span class="dot" aria-hidden="true"></span>Refreshing every minute until the close</p>'+
       '<ul class="sd-ctx" id="ldCtx" hidden></ul>'+
       '<div class="btn-row">'+
         (href?'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on '+esc(src)+' &nearr;</a>':'')+
@@ -1807,7 +1807,7 @@ function renderLotDetail(id){
         (c.set?'<a class="btn ghost" href="/sets/'+esc(c.set)+'">Set checklist</a>':cl?'<a class="btn ghost" href="/'+esc(cl)+'">'+esc(ln)+' checklist</a>':'')+
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
-      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every 10 minutes in the hours before lots close, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
+      '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every minute as lots close, so the bid above can trail the live one by a minute or two'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
     '<div id="ldComments"></div></div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
