@@ -251,6 +251,8 @@ a.media:hover img{transform:scale(1.03)}
 .badge{position:absolute;left:10px;top:10px;font:700 10px var(--mono);letter-spacing:.05em;padding:4px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--txt)}
 .badge.r{left:auto;right:10px}
 .badge.hot{color:var(--down)}
+.badge.bn{left:auto;right:10px;color:var(--teal)}
+.bin-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .sale-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .sale-d{font-weight:600;text-decoration:none;align-self:flex-start}
 .sale-d:hover{color:var(--gold)}
@@ -976,6 +978,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-dauct">Live auctions</h2><a class="more" href="#auctions" id="dAuctAll">All live lots &rarr;</a></div>
           <div class="grid-cards" id="dAuctions"></div>
         </section>
+        <section class="sec" id="dBinSec" hidden aria-labelledby="h-dbin">
+          <div class="sec-h"><h2 id="h-dbin">Buy it now on eBay</h2><span class="sec-h-r"><span class="label" id="dBinSub"></span><a class="more" id="dBinAll" href="#" target="_blank" rel="noopener sponsored">More on eBay &nearr;</a></span></div>
+          <div class="grid-cards" id="dBin"></div>
+          <p class="sec-more" id="dBinMore"></p>
+          <p class="bin-note">Fixed-price listings on eBay, highest asking price first, refreshed about every 90 minutes. Affiliate links &middot; we may earn a commission.</p>
+        </section>
         <section class="sec" id="dOnesSec" hidden aria-labelledby="h-dones">
           <div class="sec-h"><h2 id="h-dones">One of ones</h2><span class="sec-h-r"><span class="label" id="dOnesSub"></span><a class="more" href="#ones">Every driver&rsquo;s 1/1s &rarr;</a></span></div>
           <div class="card pad ones-head" id="dOnesHead"></div>
@@ -1202,6 +1210,41 @@ function ebaySearch(name,sold){
   const q=encodeURIComponent(('Topps Chrome Formula 1 '+(name||'')).trim());
   return wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+q+(sold?'&LH_Sold=1&LH_Complete=1&_sop=13':'&LH_Auction=1&_sop=1'));
 }
+/* ---------- Buy It Now on eBay (driver boards) ----------
+   /api/ebay-bin returns the driver's most valuable fixed-price listings (kept 90 minutes server-side).
+   They link straight to eBay with the EPN campaign and a bin-<driver> tag; nothing is stored here. */
+const BIN={driver:null,items:null,all:false};
+function binCard(d,it){
+  const href=wrapEbay(it.url+'?customid='+encodeURIComponent('bin-'+d.id));
+  return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+    '<a class="media" href="'+esc(href)+'" target="_blank" rel="noopener sponsored" aria-label="'+esc(d.name+': '+it.title+' \u2014 Buy It Now '+money(it.price)+' on eBay (opens eBay)')+'">'+
+    tileHtml(d,!!it.img)+imgHtml(it.img)+'<span class="badge bn">Buy It Now</span></a>'+
+    '<div class="sale-b"><p class="sale-t" title="'+esc(it.title)+'">'+esc(shortCard(d,it.title))+'</p>'+
+    '<div class="sale-f"><span><span class="label" style="display:block">Buy It Now</span><span class="sale-p">'+money(it.price)+'</span></span>'+
+    '<span class="sale-m">on eBay &nearr;</span></div></div></article>';
+}
+function paintBin(d){
+  const sec=$('#dBinSec'), items=BIN.items||[];
+  sec.hidden=!items.length;
+  if(!items.length)return;
+  const shown=BIN.all?items:items.slice(0,8);
+  $('#dBinSub').textContent=items.length+' listed';
+  $('#dBin').innerHTML=shown.map(it=>binCard(d,it)).join('');
+  $('#dBinMore').innerHTML=items.length>shown.length?'<button type="button" data-bin-all>Show all '+items.length+' &darr;</button>':'';
+  const base=tierOf(d)==='legend'?d.name+' card':d.name+' Topps';
+  $('#dBinAll').href=wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(base)+'&_sacat=212&LH_BIN=1&_sop=16&customid='+encodeURIComponent('bin-'+d.id));
+}
+function renderBin(d){
+  if(BIN.driver===d.id){paintBin(d);return;}
+  BIN.driver=d.id;BIN.items=null;BIN.all=false;$('#dBinSec').hidden=true;$('#dBin').innerHTML='';
+  const id=d.id;
+  timeout(fetch('/api/ebay-bin?driver='+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null),12000).then(j=>{
+    if(BIN.driver!==id)return;
+    BIN.items=j&&Array.isArray(j.items)?j.items:[];
+    if(current==='driver'&&currentDriver===id)paintBin(byId[id]);
+  });
+}
+
 /* eBay shortcuts for a driver board: the searches collectors actually run. Modern drivers search
    Topps; legends search the name (vintage cards). customid tags EPN reports by board. */
 function ebayShortcuts(d,o){
@@ -2538,6 +2581,7 @@ function renderDriverBoard(d){
 
   renderOnes(d);
   renderAutos(d);
+  renderBin(d);
   $('#dTopSub').textContent=top.length?top.length+' biggest on file':'';
   $('#dTop10').innerHTML=top.length?top.map(x=>saleCard(x,{board:1})).join(''):'<div class="card empty" style="grid-column:1/-1">'+(DATA.live==='loading'?'Loading '+esc(lastName(d.name))+' sales\u2026':'No verified sales on file for '+esc(d.name)+' yet.')+'</div>';
 
@@ -2660,6 +2704,7 @@ function wireControls(){
     const k=e.target.closest('#dOnesKinds .chip');
     if(k){ONES.kind=k.dataset.v;ONES.all=false;renderOnes(byId[ONES.driver]);return;}
     if(e.target.closest('[data-ones-all]')){ONES.all=true;renderOnes(byId[ONES.driver]);return;}
+    if(e.target.closest('[data-bin-all]')){BIN.all=true;paintBin(byId[BIN.driver]);return;}
     const ak=e.target.closest('#dAutosKinds .chip');
     if(ak){AUTOS.kind=ak.dataset.v;AUTOS.all=false;renderAutos(byId[AUTOS.driver]);return;}
     if(e.target.closest('[data-autos-all]')){AUTOS.all=true;renderAutos(byId[AUTOS.driver]);}
