@@ -162,6 +162,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* brand type (impeccable design) */
 body{font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif}
 h1,h2,h3{font-family:'Saira Condensed',system-ui,sans-serif}
+.grp{margin:26px 0 8px;font-size:20px}.grp .d{font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--muted,#828c93);margin-left:6px;text-transform:uppercase}
 `;
 
 /* live eBay counts on the driver rows ("14 listed · from $8"): sets/ebay-counts.js reads /api/ebay-set */
@@ -194,7 +195,7 @@ ${body}</div>${slug ? countsTag(slug) : ''}<script src="/nl-signup.js" defer></s
 /* Shop on eBay panel: the searches collectors run for a set, tagged per page for EPN reports */
 function eshopPanel(slug, s){
   const tag = 'set-' + slug, sq = setQuery(s);
-  const rcRow = (s.baseDrivers || []).find(r => r[3] === 'RC');
+  const rcRow = (s.baseDrivers || (s.baseGroups || []).flatMap(g => g.rows)).find(r => r[3] === 'RC');
   const rcLast = rcRow ? String(rcRow[1]).split(' ').slice(-1)[0] : '';
   const tiles = [
     ['Ending soon', 'Auctions closing next', ebayShop(sq, '&_sacat=212&LH_Auction=1&_sop=1', tag)],
@@ -210,16 +211,24 @@ function eshopPanel(slug, s){
 }
 
 // ---- per-set checklist page -------------------------------------------------
+/* parallels in a set: one ladder (s.parallels) or one per brand (s.ladders: [{name, rows}]) */
+const parCount = s => s.parallels ? s.parallels.length : (s.ladders || []).reduce((a, L) => a + L.rows.filter(r => r[0] !== 'Base').length, 0);   /* base rows aren't parallels */
 function setPage(slug, s){
   const canonical = `${SITE}/sets/${slug}`;
   const title = `${s.name} Checklist — Base Set, Parallels & Autos | F1 Card Index`;
-  const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${s.parallels ? s.parallels.length : 0} parallels with print runs and odds, autographs, inserts and key rookie cards.`;
+  const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${parCount(s)} parallels with print runs${s.upcoming ? '' : ' and odds'}, autographs, inserts and key rookie cards.`;
 
   const tag = 'set-' + slug, sq = setQuery(s);
   const shopLink = (q, params) => `<a class="shop" href="${ebayShop(q, params, tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a>`;
-  const base = (s.baseDrivers || []).map(r =>
-    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td><td>${shopLink(subsetQuery(s, r[1]))}</td></tr>`
-  ).join('');
+  const baseRow = r =>
+    `<tr><td class="num">#${esc(r[0])}</td><td>${esc(r[1])}${r[3] === 'RC' ? '<span class="rc">RC</span>' : ''}</td><td class="odds">${esc(r[2] || '')}</td><td>${shopLink(subsetQuery(s, r[1]))}</td></tr>`;
+  const base = (s.baseDrivers || []).map(baseRow).join('');
+  /* multi-brand sets: one base table and one parallel ladder per brand */
+  const short = n => String(n).replace(/^Topps /, '');
+  const ladders = (s.ladders || []).map(L => `<h3 class="grp">${esc(L.name)} <span class="d">${L.rows.length} versions</span></h3><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Note</th><th></th></tr></thead><tbody>${
+    L.rows.map(p => `<tr><td>${esc(p[0])}</td><td class="pr">${p[1] == null ? '—' : p[1] === 1 ? '1/1' : '/' + p[1]}</td><td class="odds">${esc(p[2] || '')}</td><td><a class="shop" href="${ebayShop(sq + ' ' + short(L.name) + (p[0] === 'Base' ? '' : ' ' + p[0].replace(/ Refractor$/, '')), '&_sacat=212', tag)}" target="_blank" rel="noopener sponsored">Shop ↗</a></td></tr>`).join('')
+  }</tbody></table></div>`).join('');
+  const groups = (s.baseGroups || []).map(g => `<h3 class="grp">${esc(g.name)} <span class="d">${g.range ? esc(g.range) + ' · ' : ''}${g.rows.length} cards</span></h3>${g.note ? `<p class="config">${esc(g.note)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th><th></th></tr></thead><tbody>${g.rows.map(baseRow).join('')}</tbody></table></div>`).join('');
   const eshop = eshopPanel(slug, s);
 
 
@@ -237,7 +246,7 @@ function setPage(slug, s){
 <a class="back" href="/sets">← All checklists</a>
 <div class="eyebrow">◆ ${esc(s.brand)} · ${esc(s.line)}</div>
 <h1>${esc(s.name)}</h1>
-<p class="meta"><b>${esc(s.year)}</b> · ${esc(s.tier)}${s.released ? ' · Released ' + esc(s.released) : ''}${s.baseSize ? ' · ' + esc(s.baseSize) + '-card base' : ''}</p>
+<p class="meta"><b>${esc(s.year)}</b> · ${esc(s.tier)}${s.released ? (s.upcoming ? ' · Out ' : ' · Released ') + esc(s.released) : ''}${s.baseSize ? ' · ' + esc(s.baseSize) + '-card base' : ''}</p>
 <a class="cta" href="${ebayShop(sq, '', tag)}" target="_blank" rel="noopener sponsored">Shop ${esc(s.name)} on eBay \u2197</a>
 ${s.blurb ? `<p class="blurb">${esc(s.blurb)}</p>` : ''}
 ${s.config ? `<p class="config">${esc(s.config)}</p>` : ''}
@@ -248,6 +257,10 @@ ${keys ? `<h2>Key Cards</h2><ul class="key plain">${keys}</ul>` : ''}
 ${par ? `<h2>Parallel Ladder</h2><div class="panel"><table><thead><tr><th>Parallel</th><th># / Run</th><th>Odds / Note</th><th></th></tr></thead><tbody>${par}</tbody></table></div>
 ${AMAZON_ON ? GEAR_ROW : ''}${adSlot()}` : ''}
 
+${ladders ? `<h2>Parallel Ladders</h2><p class="config">Every brand has its own ladder. Print runs as published by checklist trackers; Topps hasn’t released odds yet.</p>${ladders}
+${AMAZON_ON ? GEAR_ROW : ''}${adSlot()}` : ''}
+
+${groups ? `<h2>Base Set — by brand</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}${groups}` : ''}
 ${base ? `<h2>Base Set — Drivers</h2>${s.baseNote ? `<p class="config">${esc(s.baseNote)}</p>` : ''}<div class="panel"><table><thead><tr><th>#</th><th>Driver</th><th>Team</th><th></th></tr></thead><tbody>${base}</tbody></table></div>` : ''}
 ${subs ? `<div class="chips" style="margin-top:12px">${subs}</div>` : ''}
 
@@ -271,9 +284,9 @@ function indexPage(){
   const cards = order.map(slug => {
     const s = SETS[slug];
     return `<a class="setcard" href="/sets/${slug}">
-      <span class="yr">${esc(s.year)} · ${esc(s.tier)}</span>
+      <span class="yr">${esc(s.year)} · ${esc(s.tier)}${s.upcoming ? ' · out ' + esc(s.released.replace(/, \d{4}$/, '')) : ''}</span>
       <span class="nm">${esc(s.name.replace(s.year + ' ', ''))}</span>
-      <span class="sm">${s.baseSize ? esc(s.baseSize) + '-card base · ' : ''}${(s.parallels || []).length} parallels</span></a>`;
+      <span class="sm">${s.baseSize ? esc(s.baseSize) + '-card base · ' : ''}${parCount(s)} parallels</span></a>`;
   }).join('');
   const body = `
 <a class="back" href="/">← F1 Card Index</a>
@@ -289,6 +302,7 @@ function indexPage(){
 // ---- write ------------------------------------------------------------------
 fs.mkdirSync(OUT, { recursive: true });
 const targets = ONLY || slugs;
+if (process.argv.includes('--index')) { fs.writeFileSync(path.join(OUT, 'index.html'), indexPage()); console.log('Wrote sets/index.html'); process.exit(0); }
 if (!ONLY) fs.writeFileSync(path.join(OUT, 'index.html'), indexPage());
 /* --inject: for pages edited by hand after generation (Chase panels, custom layouts), add the
    Shop on eBay panel and its CSS, tag every eBay link with the page's EPN customid and let their

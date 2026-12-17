@@ -2582,6 +2582,34 @@ for(const d of DRIVERS){
   d.db.splice(at+1,0,add);
 }
 
+/* ---------------- 2026 Topps Composite F1 (Dec 29, 2026), from tools/data/composite26.js ---------------- */
+const KX=require('./data/composite26.js');
+const JUNIOR_TEAMS=new Set(['Campos','MP Motorsport','DAMS','Hitech','Prema','Rodin','Invicta','AIX']);
+function composite26For(d){
+  const me=norm26(d.first+' '+d.last), is=n=>norm26(n)===me;
+  const cards=[], teams={};
+  for(const set of KX.sets){
+    const pars=set.ladder.map(([p,pr,note])=>P(p==='Base'?(set.kind==='Insert'?'Base insert':'Base'):p,pr===null?0:pr,note||''));
+    for(const [code,name,tm,rc] of set.cards){
+      if(!is(name))continue;
+      /* two people, one name (the Fittipaldis): legend cards go to the legend, F2/F3 cards to the junior */
+      const cat=tm==='Legend'?'F1 Legends':JUNIOR_TEAMS.has(tm)?'F2 Drivers':'F1 Drivers';
+      if(d.subs26&&!d.subs26.includes(cat))continue;
+      if(tm&&tm!=='Legend')teams[tm]=(teams[tm]||0)+1;
+      cards.push(C(code,set.name+(set.kind==='Base'&&tm&&tm!=='Legend'?' \u00b7 '+tm:''),KIND_TYPE[set.kind],pars,rc==='RC'));
+    }
+  }
+  if(!cards.length)return null;
+  const team=(Object.entries(teams).sort((a,b)=>b[1]-a[1])[0]||[''])[0], rc=cards.some(c=>c.rc);
+  return {set:"2026 Topps Composite F1",q:"2026 Topps Composite "+d.last,
+    meta:"Out Dec 29, 2026 \u00b7 multi-brand hobby"+(team?" \u00b7 "+team:"")+(rc?" \u00b7 rookie card year":"")+" \u00b7 "+cards.length+" card"+(cards.length===1?"":"s"),cards};
+}
+for(const d of DRIVERS){
+  const add=composite26For(d); if(!add) continue;
+  let at=-1; d.db.forEach((s,i)=>{ if(/^20\d\d/.test(s.set)) at=i; });
+  d.db.splice(at+1,0,add);
+}
+
 /* ---------------- emit ---------------- */
 const tpl=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');
 /* the leaderboard reads/writes through the site's public Supabase endpoint (same as the homepage) */

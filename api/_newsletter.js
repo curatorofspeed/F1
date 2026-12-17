@@ -29,6 +29,9 @@ const DAY = 864e5;
 
 // What's new on the site: shown for 10 days after its date. Newest first.
 const NEWS = [
+  { date: '2026-12-17', title: '2026 Topps Composite Formula 1: the checklist is up',
+    text: 'Out December 29: all 862 cards across seven Topps brands, every parallel ladder, and Arvid Lindblad\u2019s rookie card in every base set.',
+    path: '/sets/2026-topps-composite-f1', label: 'Open the checklist' },
   { date: '2026-12-17', title: 'New on the Index: every one-of-one and autograph',
     text: 'Two new tabs collect every 1/1 and every autograph on file by driver and type, and the newest ones listed on eBay show up as they appear.',
     hash: 'ones', label: 'See the 1/1s' },
