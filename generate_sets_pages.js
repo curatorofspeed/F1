@@ -187,7 +187,7 @@ ${AD_HEAD}
 <a href="/sets">Sets</a>
 <!--MKT <a href="/consign">Sell</a> MKT-->
 </nav>
-${body}</div>${slug ? countsTag(slug) : ''}</body></html>`;
+${body}</div>${slug ? countsTag(slug) : ''}<script src="/nl-signup.js" defer></script></body></html>`;
 }
 
 /* Shop on eBay panel: the searches collectors run for a set, tagged per page for EPN reports */
@@ -254,6 +254,7 @@ ${autos ? `<h2>Autographs</h2><div class="panel"><ul class="plain">${autos}</ul>
 ${relics ? `<h2>Relics</h2><div class="panel"><ul class="plain">${relics}</ul></div>` : ''}
 ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
+<div data-nl-signup data-source="set"></div>
 <div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</div>`;
   return shell(title, desc, canonical, body, slug);
 }
@@ -279,6 +280,7 @@ function indexPage(){
 <h1>F1 Trading Card Set Checklists</h1>
 <p class="meta">Base sets, full parallel ladders with print runs, inserts &amp; autographs — Topps Chrome, Sapphire &amp; Dynasty.</p>
 <div class="grid">${cards}</div>
+<div data-nl-signup data-source="set"></div>
 <div class="foot">Compiled by <a href="/">The F1 Card Index</a>.</div>`;
   return shell('F1 Trading Card Set Checklists — Topps Chrome, Sapphire, Dynasty', 'Complete F1 card set checklists: base sets, parallel ladders with print runs and odds, autographs and inserts for Topps Chrome, Sapphire and Dynasty.', canonical, body);
 }

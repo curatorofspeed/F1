@@ -46,17 +46,19 @@ module.exports = async (req, res) => {
     }
 
     const [subs, last] = await Promise.all([
-      N.sb('subscribers?select=unsubscribed_at,bounced_at,drivers').catch(() => []),
+      N.sb('subscribers?select=unsubscribed_at,bounced_at,drivers,source').catch(() => []),
       N.sb('newsletter_sends?select=week_key,sent_at,recipients&order=sent_at.desc&limit=1').catch(() => []),
     ]);
     const list = Array.isArray(subs) ? subs : [];
+    const bySource = {};
+    list.filter(s => !s.unsubscribed_at && !s.bounced_at).forEach(s => { const k = s.source || 'unknown'; bySource[k] = (bySource[k] || 0) + 1; });
     res.status(200).json({
       weekKey: issue.weekKey, subject, preheader,
       html: N.renderIssue(issue, { unsubUrl: N.SITE + '/newsletter', follow: drivers }),
       audience: { active: list.filter(s => !s.unsubscribed_at && !s.bounced_at).length,
                   paused: list.filter(s => !s.unsubscribed_at && s.bounced_at).length,
                   unsubscribed: list.filter(s => s.unsubscribed_at).length,
-                  following: list.filter(s => !s.unsubscribed_at && (s.drivers || []).length).length },
+                  following: list.filter(s => !s.unsubscribed_at && (s.drivers || []).length).length, bySource },
       lastSend: (last && last[0]) || null,
       sections: { lead: !!issue.lead, records: issue.records.length, topSales: issue.topSales.length, ending: issue.ending.length,
                   justListed: issue.justListed.length, supply: issue.supply.length, news: issue.news.length },
