@@ -171,29 +171,41 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .lights i:nth-child(1){animation:lamp1 3.6s infinite}.lights i:nth-child(2){animation:lamp2 3.6s infinite}
 .lights i:nth-child(3){animation:lamp3 3.6s infinite}.lights i:nth-child(4){animation:lamp4 3.6s infinite}
 .lights i:nth-child(5){animation:lamp5 3.6s infinite}
-/* comments */
-.cm-list{list-style:none;margin:0;padding:0}
-.cm{padding:12px 0;border-bottom:1px solid var(--line)}
-.cm:first-child{padding-top:0}
-.cm-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.cm-h b{font-weight:700}
-.cm-h time{font:500 11px var(--mono);color:var(--muted)}
-.cm p{margin:4px 0 0;overflow-wrap:anywhere;line-height:1.55}
-.cm-new{animation:cmIn 1.2s ease-out}
-@keyframes cmIn{from{background:color-mix(in srgb,var(--gold) 16%,transparent)}to{background:transparent}}
-.cm-empty{margin:0;color:var(--muted)}
-.cm-form{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.cm-list:empty+.cm-empty+.cm-form,.cm-empty[hidden]+.cm-form{margin-top:14px}
-.cm-fields{display:grid;gap:8px}
-.cm-fields input{max-width:300px}
-.cm-fields textarea{width:100%;min-height:88px;resize:vertical;font:inherit;line-height:1.5}
-.cm-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
-.cm-note{font-size:12px;color:var(--muted);flex:1;min-width:200px}
-.cm-count{font:500 11px var(--mono);color:var(--muted)}
-.cm-status{margin:8px 0 0;font-size:13px;min-height:1.2em}
-.cm-status.err{color:var(--down)}
+/* chat (comments) */
+.chat{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.chat-h{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font:600 10.5px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.chat-h b{color:var(--txt);font-weight:700}
+.chat-h .pulse{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 22%,transparent)}
+.chat-h .n{margin-left:auto}
+.chat-log{list-style:none;margin:0;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:340px;min-height:96px;overflow-y:auto;overscroll-behavior:contain}
+.chat-board{margin-top:34px}
+.chat-board .chat-log{max-height:420px}
+.chat-empty{margin:auto;padding:14px 8px;text-align:center;color:var(--muted);font-size:13px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:90%}
+.msg .av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--sans);color:#fff;background:hsl(var(--h,210) 42% 40%)}
+.msg .bub{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 11px}
+.msg .who{display:flex;gap:8px;align-items:baseline;font-size:11.5px;color:var(--muted);margin:0 0 2px}
+.msg .who b{color:var(--txt);font-weight:600}
+.msg p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bub{background:color-mix(in srgb,var(--gold) 16%,var(--panel2));border-color:color-mix(in srgb,var(--gold) 38%,var(--line));border-radius:14px 14px 4px 14px}
+.msg.me .who{justify-content:flex-end}
+.msg.cm-new .bub{animation:cmIn 1.2s ease-out}
+@keyframes cmIn{from{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}to{box-shadow:0 0 0 0 transparent}}
+.chat-in{border-top:1px solid var(--line);padding:10px 12px 8px;display:grid;gap:6px;background:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+.chat-as{font-size:12px;color:var(--muted)}
+.chat-as b{color:var(--txt);font-weight:600}
+.chat-as button{background:none;border:0;padding:0 2px;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline}
+.chat-name{max-width:240px;min-width:0;border-radius:999px;padding:7px 14px}
+.chat-row{display:flex;gap:8px;align-items:flex-end}
+.chat-row textarea{flex:1;min-width:0;resize:none;min-height:40px;max-height:132px;border-radius:20px;padding:9px 15px;font:inherit;line-height:1.4}
+.chat-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--gold);color:#16130b;display:grid;place-items:center;cursor:pointer}
+.chat-send:disabled{opacity:.5;cursor:default}
+.chat-send svg{width:18px;height:18px}
+.chat-foot{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+.chat-foot .err{color:var(--down)}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
-@media (prefers-reduced-motion:reduce){.cm-new{animation:none}}
+@media (prefers-reduced-motion:reduce){.msg.cm-new .bub{animation:none}}
 .ld-poll{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ld-poll .dot{width:7px;height:7px;border-radius:50%;background:var(--down);animation:pollPulse 2s ease-in-out infinite}
 @keyframes pollPulse{0%,100%{opacity:1}50%{opacity:.25}}
@@ -1423,10 +1435,11 @@ function renderSaleDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.raw||s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
-    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div><div id="sdComments"></div>';
+      '<div id="sdComments"></div>'+
+    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
-  mountComments($('#sdComments'),'item:'+id,'this card');
+  mountComments($('#sdComments'),'item:'+id,'this card',{title:'Chat about this card'});
   refade(box);
   /* the driver's full history lands after first paint: refresh only the context, never the hero */
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='sale'&&currentSale===id)fillSaleContext(s);});
@@ -1524,54 +1537,92 @@ let tickT=0;
 const CM={drafts:{},cache:{}};
 function cmKey(){try{let k=localStorage.getItem('f1ci_ckey');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('f1ci_ckey',k);}return k;}catch(e){return '';}}
 function cmName(v){try{if(v!==undefined)localStorage.setItem('f1ci_cname',v);return localStorage.getItem('f1ci_cname')||'';}catch(e){return v||'';}}
+/* ids of comments posted from this browser, so they sit on the right like your own messages */
+function cmMine(id){try{const m=JSON.parse(localStorage.getItem('f1ci_mine')||'[]');if(id){m.push(id);localStorage.setItem('f1ci_mine',JSON.stringify(m.slice(-300)));}return new Set(m);}catch(e){return new Set();}}
 function cmAgo(iso){
   const s=(Date.now()-Date.parse(iso))/1000;
-  return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':s<7*86400?Math.floor(s/86400)+'d ago':fmtDate(String(iso).slice(0,10));
+  return s<60?'just now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':s<7*86400?Math.floor(s/86400)+'d':fmtDate(String(iso).slice(0,10));
 }
-const cmItem=c=>'<li class="cm" id="cm-'+c.id+'"><div class="cm-h"><b>'+esc(c.name)+'</b><time datetime="'+esc(c.created_at)+'">'+esc(cmAgo(c.created_at))+'</time></div><p>'+esc(c.body).replace(/\n/g,'<br>')+'</p></li>';
-function mountComments(el,thread,label){
+const cmHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h;};
+const cmInit=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const cmItem=(c,mine)=>'<li class="msg'+(mine?' me':'')+'" id="cm-'+c.id+'"><span class="av" style="--h:'+cmHue(c.name)+'" aria-hidden="true">'+esc(cmInit(c.name))+'</span>'+
+  '<div class="bub"><div class="who"><b>'+esc(mine?'You':c.name)+'</b><time datetime="'+esc(c.created_at)+'" title="'+esc(new Date(c.created_at).toLocaleString())+'">'+esc(cmAgo(c.created_at))+'</time></div>'+
+  '<p>'+esc(c.body).replace(/\n/g,'<br>')+'</p></div></li>';
+const SEND_SVG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+function mountComments(el,thread,label,o){
   if(!el)return;
+  o=o||{};
+  if(el._cmTimer){clearInterval(el._cmTimer);el._cmTimer=null;}
   el.dataset.thread=thread;
   const uid='cm'+Math.random().toString(36).slice(2,8);
-  el.innerHTML='<section class="sec" aria-labelledby="'+uid+'h"><div class="sec-h"><h2 id="'+uid+'h">Comments</h2><span class="label" data-cm-n></span></div>'+
-    '<div class="card pad"><ol class="cm-list" data-cm-list></ol>'+
-    '<p class="cm-empty" data-cm-empty>No comments yet &mdash; start the conversation about '+esc(label)+'.</p>'+
-    '<form class="cm-form" novalidate><div class="cm-fields">'+
-      '<label class="vh" for="'+uid+'n">Your name</label><input class="field" id="'+uid+'n" name="cm_name" maxlength="40" autocomplete="nickname" placeholder="Your name">'+
-      '<label class="vh" for="'+uid+'b">Comment</label><textarea class="field" id="'+uid+'b" name="cm_body" maxlength="1000" rows="3" placeholder="Add a comment&hellip;"></textarea>'+
-      '<label class="hp" aria-hidden="true">Website <input name="cm_site" tabindex="-1" autocomplete="off"></label></div>'+
-      '<div class="cm-row"><span class="cm-note">Comments are public and post right away. Be civil &mdash; spam and abuse are removed.</span><span class="cm-count" data-cm-c>0/1000</span><button class="btn" type="submit">Post comment</button></div>'+
-      '<p class="cm-status" role="status" data-cm-s></p></form></div></section>';
-  const f=el.querySelector('form'),list=el.querySelector('[data-cm-list]'),st=el.querySelector('[data-cm-s]'),cnt=el.querySelector('[data-cm-c]');
-  const nameIn=f.elements.cm_name,bodyIn=f.elements.cm_body;
-  nameIn.value=cmName();bodyIn.value=CM.drafts[thread]||'';cnt.textContent=bodyIn.value.length+'/1000';
-  const paint=rows=>{
-    list.innerHTML=rows.map(cmItem).join('');
-    el.querySelector('[data-cm-empty]').hidden=rows.length>0;
-    el.querySelector('[data-cm-n]').textContent=rows.length?rows.length+' comment'+(rows.length===1?'':'s'):'';
+  el.innerHTML='<section class="chat'+(o.board?' chat-board':'')+'" aria-labelledby="'+uid+'h">'+
+    '<div class="chat-h"><span class="pulse" aria-hidden="true"></span><b id="'+uid+'h">'+esc(o.title||'Chat')+'</b><span class="n" data-cm-n></span></div>'+
+    '<ol class="chat-log" data-cm-list aria-live="polite" tabindex="0" aria-label="Messages"></ol>'+
+    '<form class="chat-in" novalidate>'+
+      '<div class="chat-as" data-cm-as></div>'+
+      '<label class="vh" for="'+uid+'n">Your name</label><input class="field chat-name" id="'+uid+'n" name="cm_name" maxlength="40" autocomplete="nickname" placeholder="Your name">'+
+      '<div class="chat-row"><label class="vh" for="'+uid+'b">Message</label><textarea class="field" id="'+uid+'b" name="cm_body" maxlength="1000" rows="1" placeholder="Write a message&hellip;"></textarea>'+
+      '<button class="chat-send" type="submit" aria-label="Send">'+SEND_SVG+'</button></div>'+
+      '<label class="hp" aria-hidden="true">Website <input name="cm_site" tabindex="-1" autocomplete="off"></label>'+
+      '<div class="chat-foot"><span data-cm-s role="status">Public &middot; be civil, spam is removed</span><span data-cm-c></span></div>'+
+    '</form></section>';
+  const f=el.querySelector('form'),log=el.querySelector('[data-cm-list]'),st=el.querySelector('[data-cm-s]'),cnt=el.querySelector('[data-cm-c]'),as=el.querySelector('[data-cm-as]');
+  const nameIn=f.elements.cm_name,bodyIn=f.elements.cm_body,send=f.querySelector('.chat-send');
+  /* name: ask once, then "Posting as … · change" */
+  const showName=edit=>{
+    const n=cmName();
+    nameIn.hidden=!!n&&!edit;
+    as.innerHTML=n&&!edit?'Posting as <b>'+esc(n)+'</b> &middot; <button type="button" data-cm-edit>change</button>':'';
+    as.hidden=!(n&&!edit);
+    if(!nameIn.hidden)nameIn.value=n;
   };
-  paint(CM.cache[thread]||[]);
-  sbGet('/rest/v1/f1_comments_public?thread=eq.'+encodeURIComponent(thread)+'&select=id,name,body,created_at&order=created_at.asc&limit=300')
-    .then(rows=>{if(Array.isArray(rows)&&el.dataset.thread===thread&&el.contains(f)){CM.cache[thread]=rows;paint(rows);}});
+  showName(false);
+  as.addEventListener('click',e=>{if(e.target.closest('[data-cm-edit]')){showName(true);nameIn.focus();}});
+  const grow=()=>{bodyIn.style.height='auto';bodyIn.style.height=Math.min(bodyIn.scrollHeight,132)+'px';};
+  bodyIn.value=CM.drafts[thread]||'';grow();
   const say=(t,err)=>{st.textContent=t;st.classList.toggle('err',!!err);};
-  bodyIn.addEventListener('input',()=>{CM.drafts[thread]=bodyIn.value;cnt.textContent=bodyIn.value.length+'/1000';});
+  const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
+  const paint=(rows,stick)=>{
+    const mine=cmMine();
+    log.innerHTML=rows.length?rows.map(c=>cmItem(c,mine.has(c.id))).join(''):'<li class="chat-empty">No messages yet &mdash; start the chat about '+esc(label)+'.</li>';
+    el.querySelector('[data-cm-n]').textContent=rows.length?rows.length+' message'+(rows.length===1?'':'s'):'';
+    if(stick)log.scrollTop=log.scrollHeight;
+  };
+  const q='/rest/v1/f1_comments_public?thread=eq.'+encodeURIComponent(thread)+'&select=id,name,body,created_at&order=created_at.asc&limit=300';
+  paint(CM.cache[thread]||[],true);
+  sbGet(q).then(rows=>{if(Array.isArray(rows)&&el.dataset.thread===thread&&el.contains(f)){CM.cache[thread]=rows;paint(rows,true);}});
+  /* live-ish: pick up other people's messages every 20 s while this chat is on screen */
+  el._cmTimer=setInterval(async()=>{
+    if(!el.isConnected||el.dataset.thread!==thread||!el.contains(f)){clearInterval(el._cmTimer);el._cmTimer=null;return;}
+    if(document.hidden||el.offsetParent===null)return;
+    const have=CM.cache[thread]||[],last=have.length?have[have.length-1].id:0;
+    const rows=await sbGet(q.replace('&order=','&id=gt.'+last+'&order='));
+    if(Array.isArray(rows)&&rows.length&&el.dataset.thread===thread){
+      const stick=nearBottom(),ids=new Set(have.map(c=>c.id)),add=rows.filter(c=>!ids.has(c.id));
+      if(add.length){CM.cache[thread]=have.concat(add);paint(CM.cache[thread],stick);}
+    }
+  },20000);
+  bodyIn.addEventListener('input',()=>{CM.drafts[thread]=bodyIn.value;grow();const n=bodyIn.value.length;cnt.textContent=n>800?n+'/1000':'';});
+  bodyIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit();}});
   f.addEventListener('submit',async e=>{
     e.preventDefault();
-    const name=nameIn.value.trim(),body=bodyIn.value.trim();
-    if(name.length<2){say('Add your name (2\u201340 characters).',1);nameIn.focus();return;}
-    if(body.length<2){say('Write a comment first.',1);bodyIn.focus();return;}
-    const btn=f.querySelector('button');btn.disabled=true;say('Posting\u2026');
+    const name=(nameIn.hidden?cmName():nameIn.value).trim(),body=bodyIn.value.trim();
+    if(name.length<2){showName(true);say('Add your name first (2–40 characters).',1);nameIn.focus();return;}
+    if(body.length<2){say('Write a message first.',1);bodyIn.focus();return;}
+    send.disabled=true;say('Sending…');
     try{
       const r=await fetch(SB+'/rest/v1/rpc/post_comment',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SBH),
         body:JSON.stringify({p_thread:thread,p_name:name,p_body:body,p_key:cmKey(),p_hp:f.elements.cm_site.value})});
       const j=await r.json().catch(()=>null);
-      if(!r.ok||!j||!j.id)throw new Error((j&&j.message)||'Couldn\u2019t post that \u2014 try again.');
-      cmName(name);CM.drafts[thread]='';bodyIn.value='';cnt.textContent='0/1000';
-      const rows=(CM.cache[thread]||[]).concat([j]);CM.cache[thread]=rows;paint(rows);
-      const li=list.lastElementChild;if(li)li.classList.add('cm-new');
-      say('Posted.');
+      if(!r.ok||!j||!j.id)throw new Error((j&&j.message)||'Couldn’t send that — try again.');
+      cmName(name);cmMine(j.id);showName(false);
+      CM.drafts[thread]='';bodyIn.value='';grow();cnt.textContent='';
+      const rows=(CM.cache[thread]||[]).filter(c=>c.id!==j.id).concat([j]);CM.cache[thread]=rows;paint(rows,true);
+      const li=log.lastElementChild;if(li)li.classList.add('cm-new');
+      say('Public · be civil, spam is removed');
+      bodyIn.focus();
     }catch(err){say(err.message,1);}
-    finally{btn.disabled=false;}
+    finally{send.disabled=false;}
   });
 }
 
@@ -1690,10 +1741,10 @@ function renderLotDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
       '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every 10 minutes in the hours before lots close, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
-    '</div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div><div id="ldComments"></div>';
+    '<div id="ldComments"></div></div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
-  mountComments($('#ldComments'),'item:'+id,'this lot');
+  mountComments($('#ldComments'),'item:'+id,'this lot',{title:'Chat about this lot'});
   refade(box);
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='lot'&&currentSale===id)fillLotContext(a,s);});
 }
@@ -2319,7 +2370,7 @@ function renderDriverBoard(d){
   $('#dRecent').innerHTML=recent.map(s=>'<a class="card srow" href="'+saleHref(s)+'">'+
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
     '<div class="p">'+money(s.price)+'</div></a>').join('');
-  if($('#dComments').dataset.thread!=='driver:'+d.id)mountComments($('#dComments'),'driver:'+d.id,lastName(d.name)+'\u2019s cards');
+  if($('#dComments').dataset.thread!=='driver:'+d.id)mountComments($('#dComments'),'driver:'+d.id,lastName(d.name)+'\u2019s cards',{title:lastName(d.name)+' chat',board:true});
   $('#dRecentAll').innerHTML=sales.length>top.length+recent.length?'<a href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' '+esc(lastName(d.name))+' sales &rarr;</a>':'';
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
 }
