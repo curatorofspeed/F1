@@ -1408,7 +1408,9 @@ function ebayShortcuts(d,o){
   o=o||{};
   const legend=tierOf(d)==='legend', ln=lastName(d.name);
   const base=legend?d.name+' card':d.name+' Topps';   /* listings say "F1" or "Formula 1"; eBay treats them as different words */
-  const u=(q,p)=>wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&_sacat=212'+p+'&customid='+encodeURIComponent((o.tag||'board')+'-'+d.id));
+  const u=(q,p,cat)=>wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&_sacat='+(cat||212)+p+'&customid='+encodeURIComponent((o.tag||'board')+'-'+d.id));
+  /* eBay's own item filters (Trading Card Singles, 261328): graded cards must carry grader and grade, so these are exact */
+  const PSA10='&Professional%2520Grader=Professional%2520Sports%2520Authenticator%2520%2528PSA%2529&Grade=10';
   const out=[];
   /* sale and lot pages lead with the card on screen: year + driver + card number finds every copy and parallel */
   if(o.card){
@@ -1419,10 +1421,10 @@ function ebayShortcuts(d,o){
   out.push(['Ending soon','Auctions closing next',u(base,'&LH_Auction=1&_sop=1')]);
   if(!o.card)out.push(['Buy It Now','Newest listings first',u(base,'&LH_BIN=1&_sop=10')]);   /* six tiles either way: "This card" takes its slot */
   out.push(
-    ['PSA 10s','Graded gem mint',u(base+' PSA 10','')],
-    ['Autographs','Signed '+ln+' cards',u(base+' (auto,autograph,signed)','')]
+    ['PSA 10s','Graded gem mint by PSA',u(base,PSA10,261328)],
+    ['Autographs','Signed '+ln+' cards',u(base,'&Autographed=Yes',261328)]
   );
-  if(!legend&&d.rookieYear>=2020)out.push(['Rookie cards',d.rookieYear+' Topps Chrome rookies',u(d.rookieYear+' Topps Chrome '+d.name+' rookie','')]);
+  if(!legend&&d.rookieYear>=2020)out.push(['Rookie cards',d.rookieYear+' Topps Chrome rookies',u(d.rookieYear+' Topps Chrome '+d.name,'&Features=Rookie',261328)]);
   else out.push(['1/1s','SuperFractors and one-of-ones',u(base+' (1/1,superfractor)','')]);
   out.push(['Sold prices','What they actually sold for',u(base,'&LH_Sold=1&LH_Complete=1&_sop=13')]);
   return out;

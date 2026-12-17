@@ -198,9 +198,9 @@ function eshopPanel(slug, s){
   const tiles = [
     ['Ending soon', 'Auctions closing next', ebayShop(sq, '&_sacat=212&LH_Auction=1&_sop=1', tag)],
     ['Hobby boxes', 'Sealed boxes and cases', ebayShop(sq + ' hobby (box,case)', '&_sop=15', tag)],
-    ['Autographs', 'Signed cards from the set', ebayShop(sq + ' (auto,autograph,signed)', '&_sacat=212', tag)],
+    ['Autographs', 'Signed cards from the set', ebayShop(sq, '&_sacat=261328&Autographed=Yes', tag)],
     ['SuperFractors & 1/1s', 'One-of-ones', ebayShop(sq + ' (superfractor,1/1)', '&_sacat=212', tag)],
-    rcLast ? [rcLast + ' rookies', 'The RCs in this set', ebayShop(subsetQuery(s, rcRow[1]), '&_sacat=212', tag)]
+    rcLast ? [rcLast + ' rookies', 'The RCs in this set', ebayShop(subsetQuery(s, rcRow[1]), '&_sacat=261328&Features=Rookie', tag)]
            : ['Buy It Now', 'Newest listings first', ebayShop(sq, '&_sacat=212&LH_BIN=1&_sop=10', tag)],
     ['Sold prices', 'What they actually sold for', ebayShop(sq, '&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13', tag)]
   ];
@@ -363,6 +363,18 @@ function injectRows(slug, h){
   }) + end);
   if (rows || items) h = h.replace('</style>', ROWSHOP_CSS + '\n</style>');
   return [h, rows + ' card rows, ' + items + ' set items'];
+}
+/* --panel-refresh rebuilds only the "Shop on eBay" panel on existing pages (hand-edited ones included) */
+if (process.argv.includes('--panel-refresh')) {
+  for (const slug of targets) {
+    const file = path.join(OUT, slug + '.html');
+    const h = fs.readFileSync(file, 'utf8');
+    const a = h.indexOf('<div class="eshop">'), g = h.indexOf('<div class="eshop-g">', a), b = h.indexOf('</div></div>', g);
+    if (a < 0 || g < 0 || b < 0 || h.indexOf('<div class="eshop">', a + 1) >= 0) throw new Error(slug + ': expected one eBay panel');
+    fs.writeFileSync(file, h.slice(0, a) + eshopPanel(slug, SETS[slug]) + h.slice(b + '</div></div>'.length));
+    console.log(slug + ': panel refreshed');
+  }
+  process.exit(0);
 }
 /* --counts-script adds only the live-counts script to existing pages (hand-edited ones included) */
 if (process.argv.includes('--counts-script')) {
