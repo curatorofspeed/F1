@@ -159,7 +159,7 @@ LOT_PAT = re.compile(r"\b(lot of|lot:|complete set|\(\s*\d+\s*cards?\s*\)|\b\d+\
 NONCARD_PAT = re.compile(r"\b(ticket|program|magazine|poster|display case|toploader|one-?touch|supplies)\b", re.I)
 # sealed product: boxes, cases and packs are not a single card's sale
 SEALED_PAT = re.compile(
-    r"\b(factory[- ]sealed|unopened|sealed (box|case|hobby|blaster|pack)|\d+\s*(packs?|boxes)\b|hobby case|case break|box break|"
+    r"\b(factory[- ]sealed|unopened|sealed (box|case|hobby|blaster|pack)|\d+\s*(packs?|boxes)\b|hobby case(?!\s*hits?\b)|case break|box break|"
     r"video game|super nintendo|snes|playstation|xbox)\b", re.I)
 # memorabilia that is never a card, whatever else the title says
 MEMO_PAT = re.compile(
@@ -179,11 +179,12 @@ CARD_SIGNAL = re.compile(
 # stops "Alexander Hamilton" / "Russell Westbrook" tagging as Lewis / George.
 F1_SIGNAL = re.compile(
     r"(formula\s*1|formula\s*one|\bf1\b|grand\s*prix|eccellenza|lights\s*out|"
+    r"\bf2\b|\bf3\b|formula\s*(?:2|3|two|three)\b|"
     r"(chrome|dynasty|sapphire)\s*(formula|f1)|(formula|f1)\s*(chrome|dynasty|sapphire))",
     re.I)
 # Hard non-F1 markers — reject outright even if a name coincidentally matches.
 NON_F1_PAT = re.compile(
-    r"\b(upper deck|panini|nba|wnba|basketball|nfl|football|mlb|baseball|"
+    r"\b(upper deck|panini|bowman|nba|wnba|basketball|nfl|football|mlb|baseball|"
     r"pokemon|muhammad ali|boxing|hockey|nhl|soccer)\b", re.I)
 
 GRADE_PATS = [
@@ -1076,6 +1077,19 @@ def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
     if dry:
         for s in sorted(clean, key=lambda x: -(x.price_usd or 0))[:15]:
             print(f"  ${s.price_usd or 0:>8,.0f}  {s.driver_id or '?':12} {s.grade:7} {s.title[:48]}")
+        eb = [s for s in clean if s.source == "ebay"]
+        if eb:
+            now = dt.datetime.now(dt.timezone.utc)
+            def hrs(s):
+                try: return (dt.datetime.fromisoformat(s.ends_at.replace("Z", "+00:00")) - now).total_seconds() / 3600
+                except Exception: return None
+            buckets = [(0, 10), (10, 25), (25, 50), (50, 100), (100, 250), (250, 1000), (1000, 10**9)]
+            print(f"\neBay live listings: {len(eb)}")
+            print("  current bid: " + ", ".join(f"${lo}-{hi if hi < 10**9 else ''}: {sum(lo <= (s.price_usd or 0) < hi for s in eb)}" for lo, hi in buckets))
+            print(f"  with at least one bid: {sum((s.bids or 0) >= 1 for s in eb)} | 3+ bids: {sum((s.bids or 0) >= 3 for s in eb)}")
+            h = [hrs(s) for s in eb]
+            print(f"  ending within 6h: {sum(x is not None and x <= 6 for x in h)} | 24h: {sum(x is not None and x <= 24 for x in h)} | 72h: {sum(x is not None and x <= 72 for x in h)}")
+            print(f"  bid >= $25 or 3+ bids: {sum((s.price_usd or 0) >= 25 or (s.bids or 0) >= 3 for s in eb)}")
         rej = [s for s in all_sales if s.status == "rejected"]
         if rej:
             print(f"\nRejected: {len(rej)} (sample)")
@@ -1150,6 +1164,9 @@ def selftest():
          201910, "USD", dict(driver_id="antonelli", set_name="Dynasty", is_one_of_one=True)),
         ("Lot of 25 Formula 1 base cards Verstappen Norris",  500, "USD", "EXCLUDED"),
         ("2024 F1 Ocon Racing Glove Relic AUD listing", 1500, "AUD", dict(driver_id="ocon" if "ocon" in ALIAS_TO_DRIVER else None)),
+        ("Topps 2026 Chrome F2 Alexander Dunne Rodin Motorsport Auto CAC-AD 1/5", 300, "USD", dict(driver_id="dunne", status="pending")),
+        ("2025 Topps Chrome Formula 1 F1 Lance Stroll #HLX-14 Hobby Case Hit SSP", 40, "USD", dict(driver_id="stroll", status="pending")),
+        ("2012 Bowman Carlos Perez Prospect Auto #BPA-CP F3 Combined Shipping!", 20, "USD", "EXCLUDED"),
     ]
     ok = True
     print("SELFTEST — parser / cleaning / currency\n" + "-"*60)
