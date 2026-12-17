@@ -52,7 +52,7 @@ DRIVERS = [
     {"id": "alonso",      "name": "Fernando Alonso",        "aliases": ["alonso"]},
     {"id": "stroll",      "name": "Lance Stroll",          "aliases": ["stroll"]},
     {"id": "sainz",       "name": "Carlos Sainz",          "aliases": ["sainz"]},
-    {"id": "albon",       "name": "Alexander Albon",       "aliases": ["albon"]},
+    {"id": "albon",       "name": "Alexander Albon",       "aliases": ["albon", "alex albon"]},
     {"id": "hadjar",      "name": "Isack Hadjar",          "aliases": ["hadjar"]},
     {"id": "lawson",      "name": "Liam Lawson",           "aliases": ["lawson", "liam lawson"]},
     {"id": "lindblad",    "name": "Arvid Lindblad",        "aliases": ["lindblad", "arvid lindblad"]},
@@ -146,7 +146,7 @@ DRIVERS = [
 ALIAS_TO_DRIVER = {a.lower(): d for d in DRIVERS for a in d["aliases"]}
 # whole-word matching: "christian ho" must not match "Christian Horner", "le" must not match "Leclerc"
 def _phrase(p):
-    return re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)")
+    return re.compile(r"(?<![a-z\u00c0-\u024f])" + re.escape(p) + r"(?![a-z\u00c0-\u024f])")
 DRIVER_PATS = [(d,
                 [_phrase(x) for x in [d["name"].lower()] + [a.lower() for a in d["aliases"] if " " in a]],
                 [_phrase(a.lower()) for a in d["aliases"] if " " not in a]) for d in DRIVERS]
@@ -179,6 +179,7 @@ CARD_SIGNAL = re.compile(
 # stops "Alexander Hamilton" / "Russell Westbrook" tagging as Lewis / George.
 F1_SIGNAL = re.compile(
     r"(formula\s*1|formula\s*one|\bf1\b|grand\s*prix|eccellenza|lights\s*out|"
+    r"(finest|carbon|turbo\s*attax)\s*(formula|f1)|(formula|f1)\s*(finest|carbon)|"
     r"(chrome|dynasty|sapphire)\s*(formula|f1)|(formula|f1)\s*(chrome|dynasty|sapphire))",
     re.I)
 # Juniors' cards say F2 / F3 rather than F1. That wording lets a bare junior surname match
@@ -1252,6 +1253,8 @@ def selftest():
         ("2025 Topps Chrome Formula 1 F1 Lance Stroll #HLX-14 Hobby Case Hit SSP", 40, "USD", dict(driver_id="stroll", status="pending")),
         ("2012 Bowman Carlos Perez Prospect Auto #BPA-CP F3 Combined Shipping!", 20, "USD", "EXCLUDED"),
         ("Topps 2026 Topps Chrome 1st Bowman Pedro Clerot Rodin Motorsport F3 #6", 15, "USD", dict(driver_id="clerot", status="pending")),
+        ("ALEX ALBON 2026 TOPPS FINEST FORMULA FINEST SPEED SP #FS-5 WILLIAMS", 40, "USD", dict(driver_id="albon", status="pending")),
+        ("Sergio Perez2024 Topps Paddock Pass Formula 1 - Close Ups #52 Red Foil", 30, "USD", dict(driver_id="perez", status="pending")),
     ]
     ok = True
     print("SELFTEST — parser / cleaning / currency\n" + "-"*60)
