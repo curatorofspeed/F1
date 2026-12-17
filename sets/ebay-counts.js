@@ -36,7 +36,7 @@
     if (head && live) {
       var p = document.createElement('p');
       p.className = 'eshop-live';
-      p.innerHTML = '<i aria-hidden="true"></i><span><b>' + n(live) + '</b> ' + (j.complete ? 'cards from this set' : 'listings for this set') + ' on eBay right now</span>';
+      p.innerHTML = '<i aria-hidden="true"></i><span><b>' + n(live) + '</b> ' + (j.complete ? (live === 1 ? 'card' : 'cards') + ' from this set' : (live === 1 ? 'listing' : 'listings') + ' for this set') + ' on eBay right now</span>';
       head.insertAdjacentElement('afterend', p);
     }
     if (!rows.length) return;
