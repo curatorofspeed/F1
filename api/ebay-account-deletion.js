@@ -36,7 +36,14 @@ module.exports = async (req, res) => {
       return;
     }
     if (!/^[A-Za-z0-9_-]{32,80}$/.test(token)) {
-      res.status(503).json({ error: 'verification token must be 32-80 characters of A-Z a-z 0-9 _ -', length: token.length });
+      // which kinds of characters are wrong, never the value itself
+      const bad = [...new Set(token.replace(/[A-Za-z0-9_-]/g, ''))];
+      const kinds = [];
+      if (bad.some(c => /\s/.test(c))) kinds.push('spaces or line breaks');
+      if (bad.some(c => '"\'`'.includes(c))) kinds.push('quotes');
+      if (bad.some(c => '+/='.includes(c))) kinds.push('+ / = (base64)');
+      if (bad.some(c => !/\s/.test(c) && !'"\'`+/='.includes(c))) kinds.push('other symbols');
+      res.status(503).json({ error: 'verification token must be 32-80 characters of A-Z a-z 0-9 _ -', length: token.length, contains: kinds });
       return;
     }
     if (!code) {
