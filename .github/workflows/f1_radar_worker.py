@@ -1007,6 +1007,30 @@ def _final_from_sold_search(slug: str, title: str, driver_id: str):
         if hit: return hit, "any-title"
     return None, None
 
+def _ebay_counts(ad, tok, q):
+    """eBay's listing count for a search in Trading Card Singles, split by buying option (one Browse call)."""
+    try:
+        r = requests.get(ad.SEARCH, timeout=25, params={"q": q, "category_ids": "261328", "limit": 1,
+                         "fieldgroups": "BUYING_OPTION_REFINEMENTS"},
+                         headers={"Authorization": "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
+        r.raise_for_status()
+        j = r.json()
+    except Exception as e:
+        return 0, {}, str(e)[:80]
+    dist = {x.get("buyingOption"): x.get("matchCount") for x in ((j.get("refinement") or {}).get("buyingOptionDistributions") or [])}
+    return j.get("total") or 0, dist, None
+
+
+def ebay_supply_rows(ad, tok):
+    """(driver_id, listings, auctions, Buy It Now, error) for every driver: one call each, ~93 a day."""
+    rows = []
+    for d in DRIVERS:
+        t, ds, err = _ebay_counts(ad, tok, f"{d['aliases'][0]} (f1, formula, f2, f3)")
+        rows.append((d["id"], t, ds.get("AUCTION", 0), ds.get("FIXED_PRICE", 0), err))
+        time.sleep(0.4)
+    return rows
+
+
 def ebay_census():
     """How many F1 card listings eBay has right now, by buying option — overall and per driver.
     Read-only: one Browse call per driver (limit=1 plus buying-option counts); nothing is saved."""
@@ -1014,25 +1038,12 @@ def ebay_census():
     tok = ad.token()
     if not tok:
         return
-    def counts(q):
-        try:
-            r = requests.get(ad.SEARCH, timeout=25, params={"q": q, "category_ids": "261328", "limit": 1,
-                             "fieldgroups": "BUYING_OPTION_REFINEMENTS"},
-                             headers={"Authorization": "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
-            j = r.json()
-        except Exception as e:
-            return 0, {}, str(e)[:80]
-        dist = {x.get("buyingOption"): x.get("matchCount") for x in ((j.get("refinement") or {}).get("buyingOptionDistributions") or [])}
-        return j.get("total") or 0, dist, None
-    tot, dist, err = counts("(f1, formula, f2, f3)")
+    tot, dist, err = _ebay_counts(ad, tok, "(f1, formula, f2, f3)")
     print(f"[census] every F1/Formula/F2/F3 card single on eBay US: {tot:,} listings | by buying option: {dist} {err or ''}")
-    rows = []
-    for d in DRIVERS:
-        t, ds, err = counts(f"{d['aliases'][0]} (f1, formula, f2, f3)")
-        rows.append((d["id"], t, ds.get("AUCTION", 0), ds.get("FIXED_PRICE", 0)))
-        if err:
-            print(f"[census] {d['id']}: error {err}")
-        time.sleep(0.4)
+    rows = ebay_supply_rows(ad, tok)
+    for r in rows:
+        if r[4]:
+            print(f"[census] {r[0]}: error {r[4]}")
     print(f"[census] summed over the 93 drivers (a card naming two drivers counts twice): "
           f"{sum(r[1] for r in rows):,} listings, {sum(r[2] for r in rows):,} auctions, {sum(r[3] for r in rows):,} fixed price")
     over50 = [r for r in rows if r[2] > 50]
@@ -1042,6 +1053,43 @@ def ebay_census():
         print(f"[census]   {r[0]:<12} {r[1]:>6,} total | {r[2]:>5,} auctions | {r[3]:>6,} fixed price")
     jr = [r for r in rows if r[0] in JUNIOR_IDS]
     print(f"[census] juniors: {sum(r[1] for r in jr):,} listings ({sum(r[2] for r in jr):,} auctions, {sum(r[3] for r in jr):,} fixed price)")
+
+
+def record_supply():
+    """Once per UTC day: each driver's eBay listing count (total, auctions, Buy It Now), saved to
+    f1_ebay_supply so driver boards can show supply and how it moved over the week. Skipped when
+    today's counts exist; not saved when many searches fail, so a bad run never looks like a drop."""
+    url = os.environ.get("SUPABASE_URL"); key = os.environ.get("SUPABASE_SERVICE_KEY")
+    if not (url and key):
+        return
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    try:
+        r = requests.get(f"{url}/rest/v1/f1_ebay_supply?day=eq.{today}&select=driver_id&limit=1", headers=h, timeout=20)
+        r.raise_for_status()
+        if r.json():
+            print(f"  [ebay] supply already counted for {today}")
+            return
+    except Exception as e:
+        print(f"  [ebay] supply check: {e}", file=sys.stderr)
+        return
+    ad = next(a for a in ADAPTERS if a.source == "ebay")
+    tok = ad.token()
+    if not tok:
+        return
+    rows = ebay_supply_rows(ad, tok)
+    good = [r for r in rows if not r[4]]
+    if len(good) < 0.9 * len(rows):
+        print(f"  [ebay] supply: {len(rows) - len(good)} of {len(rows)} searches failed; not saving today", file=sys.stderr)
+        return
+    body = [{"day": today, "driver_id": d, "total": t, "auctions": a, "fixed_price": f} for d, t, a, f, _ in good]
+    try:
+        r = requests.post(f"{url}/rest/v1/f1_ebay_supply?on_conflict=day,driver_id", json=body,
+                          headers={**h, "Prefer": "resolution=merge-duplicates"}, timeout=30)
+        r.raise_for_status()
+        print(f"  [ebay] supply saved for {today}: {len(body)} drivers, {sum(x['total'] for x in body):,} listings")
+    except Exception as e:
+        print(f"  [ebay] supply save: {e}", file=sys.stderr)
 
 
 def retire_ended_ebay():
@@ -1186,6 +1234,7 @@ def run(dry: bool, ignore_robots: bool, only: Optional[set] = None):
             finalize_closed()
         if any(ad.source == "ebay" for ad in adapters):
             retire_ended_ebay()
+            record_supply()
 
 
 # ----------------------------------------------------------------------------
