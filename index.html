@@ -1254,7 +1254,7 @@ function ebaySearch(name,sold){
    /api/ebay-new: the newest F1 one-of-ones and autographs listed at $100+ (the function refreshes at most
    every 15 minutes). The page checks every 3 minutes while visible; arrivals slide in with a glow and a
    "N new" pill, and the "listed …m ago" stamps tick. Links go straight to eBay with a new-<driver> tag. */
-const JL={items:null,seen:new Set(),fresh:new Set(),at:0,first:true,t:null};
+const JL={items:null,seen:new Set(),fresh:new Set(),at:0,first:true,t:null,last:0};
 function agoText(iso){
   const t=Date.parse(iso||'');if(isNaN(t))return 'new';
   const m=Math.max(0,Math.round((Date.now()-t)/6e4));
@@ -1285,19 +1285,24 @@ function paintJust(){
   }
   JL.first=false;
 }
-async function loadJust(){
+/* the first load always runs (a tab opened in the background still gets the rail); repeat checks pause while
+   hidden, a returning tab refreshes at once if it's been away 3+ minutes, and a failed first load retries in 30 s */
+async function loadJust(first){
   clearTimeout(JL.t);
-  if(!document.hidden){
+  let wait=180000;
+  if(first||!document.hidden){
+    JL.last=Date.now();
     const j=await timeout(fetch('/api/ebay-new').then(r=>r.ok?r.json():null).catch(()=>null),12000);
     if(j&&Array.isArray(j.items)){
       JL.fresh=new Set(JL.items===null?[]:j.items.filter(it=>!JL.seen.has(it.id)).map(it=>it.id));
       j.items.forEach(it=>JL.seen.add(it.id));
       JL.items=j.items;JL.at=Date.parse(j.fetched_at)||Date.now();
       paintJust();
-    }
+    }else if(JL.items===null)wait=30000;
   }
-  JL.t=setTimeout(loadJust,180000);
+  JL.t=setTimeout(loadJust,wait);
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-JL.last>180000)loadJust();});
 setInterval(()=>{
   if(document.hidden||!JL.items)return;
   document.querySelectorAll('time.jl-ago[data-listed]').forEach(el=>{const t=agoText(el.dataset.listed);if(el.textContent!==t)el.textContent=t;});
@@ -3032,7 +3037,7 @@ function renderAll(){
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
-initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust();
+initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust(true);
 renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
 
 (async()=>{
