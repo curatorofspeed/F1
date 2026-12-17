@@ -58,8 +58,8 @@ module.exports = async (req, res) => {
       recipients = [{ email: testTo, unsub_token: 'test-token', drivers: (me && me[0] && me[0].drivers) || [] }];
     } else {
       hygiene = await N.pruneBounces(RESEND_KEY).catch(e => ({ error: String(e.message || e) }));
-      recipients = await N.sb('subscribers?select=email,unsub_token,drivers&unsubscribed_at=is.null&bounced_at=is.null');
-      recipients = (Array.isArray(recipients) ? recipients : []).filter(r => r && r.email);
+      recipients = await N.sb('subscribers?select=email,unsub_token,drivers,source&unsubscribed_at=is.null&bounced_at=is.null');
+      recipients = (Array.isArray(recipients) ? recipients : []).filter(r => r && r.email && !N.isOtherSite(r));   // Pop Card Index signups don't get the F1 email
       if (!recipients.length) { res.status(200).json({ skipped: 'no active subscribers', weekKey }); return; }
       await N.saveIssue(issue);   // the web copy exists before the email lands ("View in browser")
     }

@@ -515,7 +515,7 @@ $('loadBtn').onclick=async()=>{
       const j=await call({action:'preview'});
       const a=j.audience||{}, s=j.sections||{}, ls=j.lastSend;
       $i('nlMeta').innerHTML='<b>Subject:</b> '+esc_(j.subject)+'<br><b>Preview line:</b> '+esc_(j.preheader)+
-        '<br><b>Audience:</b> '+a.active+' active · '+a.paused+' paused for bounces · '+a.unsubscribed+' unsubscribed · '+a.following+' follow drivers'+
+        '<br><b>Audience:</b> '+a.active+' active · '+a.paused+' paused for bounces · '+a.unsubscribed+' unsubscribed · '+a.following+' follow drivers'+(a.otherSite?' · '+a.otherSite+' Pop Card Index signup'+(a.otherSite===1?'':'s')+' not sent the F1 email':'')+
         (a.bySource?'<br><b>Signed up from:</b> '+Object.entries(a.bySource).sort((x,y)=>y[1]-x[1]).map(([k,v])=>esc_(k)+' '+v).join(' · '):'')+
         '<br><b>Sections:</b> '+(s.lead?'lead sale · ':'')+s.records+' records · '+s.topSales+' top sales · '+s.ending+' ending · '+s.justListed+' just listed · '+s.supply+' supply · '+s.news+' news'+
         (ls?'<br><b>Last sent:</b> '+esc_(ls.week_key)+' to '+ls.recipients+' on '+new Date(ls.sent_at).toLocaleDateString():'');

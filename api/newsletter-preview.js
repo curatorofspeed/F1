@@ -49,7 +49,9 @@ module.exports = async (req, res) => {
       N.sb('subscribers?select=unsubscribed_at,bounced_at,drivers,source').catch(() => []),
       N.sb('newsletter_sends?select=week_key,sent_at,recipients&order=sent_at.desc&limit=1').catch(() => []),
     ]);
-    const list = Array.isArray(subs) ? subs : [];
+    const all = Array.isArray(subs) ? subs : [];
+    const list = all.filter(s => !N.isOtherSite(s));   // the F1 audience: Pop Card Index signups are left out of the send
+    const otherSite = all.filter(s => N.isOtherSite(s) && !s.unsubscribed_at && !s.bounced_at).length;
     const bySource = {};
     list.filter(s => !s.unsubscribed_at && !s.bounced_at).forEach(s => { const k = s.source || 'unknown'; bySource[k] = (bySource[k] || 0) + 1; });
     res.status(200).json({
@@ -58,7 +60,7 @@ module.exports = async (req, res) => {
       audience: { active: list.filter(s => !s.unsubscribed_at && !s.bounced_at).length,
                   paused: list.filter(s => !s.unsubscribed_at && s.bounced_at).length,
                   unsubscribed: list.filter(s => s.unsubscribed_at).length,
-                  following: list.filter(s => !s.unsubscribed_at && (s.drivers || []).length).length, bySource },
+                  following: list.filter(s => !s.unsubscribed_at && (s.drivers || []).length).length, bySource, otherSite },
       lastSend: (last && last[0]) || null,
       sections: { lead: !!issue.lead, records: issue.records.length, topSales: issue.topSales.length, ending: issue.ending.length,
                   justListed: issue.justListed.length, supply: issue.supply.length, news: issue.news.length },

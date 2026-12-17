@@ -21,6 +21,10 @@
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SITE = 'https://www.f1cardindex.com';
+// Pop Card Index signs people up into the same subscribers table (source 'pop', Dec 2026). They signed up
+// for pop-culture cards, not F1, so the Friday F1 email leaves them out. Older Pop signups were saved under
+// the default 'homepage' source and can't be told apart.
+const isOtherSite = s => /^pop(?:$|[-_:])/i.test(String((s && s.source) || ''));
 const DAY = 864e5;
 
 // What's new on the site: shown for 10 days after its date. Newest first.
@@ -464,4 +468,4 @@ async function saveIssue(issue) {
       preheader: preheaderFor(issue), html: renderIssue(issue, { web: true }) }) });
 }
 
-module.exports = { buildIssue, renderIssue, subjectFor, preheaderFor, pruneBounces, saveIssue, weekKey, sb, SITE, esc };
+module.exports = { buildIssue, renderIssue, subjectFor, preheaderFor, pruneBounces, saveIssue, weekKey, sb, SITE, esc, isOtherSite };
