@@ -6,13 +6,13 @@
 //
 //  Two newest-first searches (card singles, $100+, auctions and Buy It Now): one-of-ones
 //  (SuperFractor, Padparadscha, 1/1, printing plate) and autographs. Each listing is matched
-//  to a tracked driver by name; unmatched ones are dropped. Refreshed at most every 15 minutes
+//  to a tracked driver by name; unmatched ones are dropped. Up to 30 of each kind are kept. Refreshed at most every 15 minutes
 //  (2 eBay calls from the shared daily budget); the homepage polls it for new arrivals.
 // =============================================================================
 
 const E = require('./_ebay');
 
-const TTL_MIN = 15, KEEP = 48;
+const TTL_MIN = 15, PER_KIND = 30;
 const IS_ONE = /superfractor|padparadscha|printing plate|(^|[^\d])1\/1([^\d]|$)/i;
 const IS_AUTO = /\bauto(graph(ed)?)?s?\b|\bsigned\b/i;
 
@@ -52,7 +52,10 @@ module.exports = async (req, res) => {
       const s = E.slim(it);
       if (!seen.has(s.id)) seen.set(s.id, { ...s, driver: d.id, kinds });
     }
-    const items = [...seen.values()].sort((a, b) => Date.parse(b.listed_at || 0) - Date.parse(a.listed_at || 0)).slice(0, KEEP);
+    // autographs get listed far more often than 1/1s: keep the newest of each kind so both tabs have a full rail
+    const all = [...seen.values()].sort((a, b) => Date.parse(b.listed_at || 0) - Date.parse(a.listed_at || 0));
+    const pick = new Set([...all.filter(x => x.kinds.includes('one')).slice(0, PER_KIND), ...all.filter(x => x.kinds.includes('auto')).slice(0, PER_KIND)]);
+    const items = all.filter(x => pick.has(x));
     const data = { fetched_at: new Date().toISOString(), items };
     await E.cacheSet('new:feed', data);
     res.status(200).json(data);
