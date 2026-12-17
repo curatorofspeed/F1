@@ -222,6 +222,31 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .ld-poll{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ld-poll .dot{width:7px;height:7px;border-radius:50%;background:var(--down);animation:pollPulse 2s ease-in-out infinite}
 @keyframes pollPulse{0%,100%{opacity:1}50%{opacity:.25}}
+/* just listed on eBay: a live rail of new arrivals */
+.jl-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(172px,204px);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:4px 2px 12px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.jl-card{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;text-decoration:none;color:inherit;transition:transform var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease)}
+.jl-card:hover,.jl-card:focus-visible{transform:translateY(-4px);border-color:color-mix(in srgb,var(--tc,var(--gold)) 60%,var(--line));box-shadow:0 18px 32px -20px color-mix(in srgb,var(--tc,var(--gold)) 75%,transparent)}
+.jl-ph{position:relative;display:block;aspect-ratio:4/5;background:radial-gradient(120% 90% at 50% 12%,color-mix(in srgb,var(--tc,var(--gold)) 26%,transparent),transparent 66%),var(--panel2)}
+.jl-ph img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.jl-tag{position:absolute;left:8px;top:8px;font:700 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--gold);color:#16130b}
+.jl-tag.auto{background:var(--ink);color:var(--btn-ink)}
+.jl-ago{position:absolute;right:8px;top:8px;font:600 10px var(--mono);padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--panel) 86%,transparent);color:var(--txt)}
+.jl-b{display:grid;gap:4px;padding:10px 12px 12px}
+.jl-d{display:flex;align-items:center;gap:6px;font:600 11px var(--sans);color:var(--muted);min-width:0}
+.jl-d i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--tc,var(--gold))}
+.jl-t{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.jl-p{font:700 18px var(--mono);font-variant-numeric:tabular-nums}
+.jl-m{font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.jl-live{display:inline-block;width:9px;height:9px;margin-right:10px;vertical-align:middle;border-radius:50%;background:var(--down);animation:jlPulse 1.8s ease-out infinite}
+.jl-pill{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--gold);color:#16130b;animation:jlIn .5s var(--ease) both}
+.jl-note{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.jl-card.enter{animation:jlIn .55s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.jl-card.fresh{animation:jlIn .7s var(--ease) both}
+.jl-card.fresh::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;box-shadow:inset 0 0 0 2px var(--gold),0 0 22px color-mix(in srgb,var(--gold) 45%,transparent);animation:jlGlow 3s ease-out forwards}
+@keyframes jlPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--down) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes jlIn{from{opacity:0;transform:translateX(-28px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes jlGlow{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.jl-live,.jl-pill,.jl-card.enter,.jl-card.fresh,.jl-card.fresh::after{animation:none}.jl-card:hover,.jl-card:focus-visible{transform:none}}
 .sd-p.bump{animation:bidBump 1.6s ease-out}
 @keyframes bidBump{0%{color:var(--gold);text-shadow:0 0 18px color-mix(in srgb,var(--gold) 60%,transparent)}100%{color:inherit;text-shadow:none}}
 @media (prefers-reduced-motion:reduce){.ld-poll .dot,.sd-p.bump{animation:none}}
@@ -777,6 +802,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><a class="more" href="#auctions">All live auctions &rarr;</a></div>
           <div class="card blk" id="ovAuctions"></div>
         </section>
+        <section class="sec jl" id="ovJustSec" hidden aria-labelledby="h-ovjust">
+          <div class="sec-h"><h2 id="h-ovjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="ovJustNew" hidden></span><span class="label" id="ovJustSub"></span></span></div>
+          <div class="jl-rail" id="ovJust" role="list"></div>
+          <p class="jl-note">New one-of-ones and autographs listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
+        </section>
 
         <section class="card pad sets-cta" aria-labelledby="h-new26">
           <div>
@@ -1031,6 +1061,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-oneslive">On the block now</h2><span class="label" id="onesLiveSub"></span></div>
           <div class="grid-cards" id="onesLive"></div>
         </section>
+        <section class="sec jl" id="onesJustSec" hidden aria-labelledby="h-onesjust">
+          <div class="sec-h"><h2 id="h-onesjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="onesJustNew" hidden></span><span class="label" id="onesJustSub"></span></span></div>
+          <div class="jl-rail" id="onesJust" role="list"></div>
+          <p class="jl-note">One-of-ones newly listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
+        </section>
         <section class="sec" aria-labelledby="h-onesall">
           <div class="sec-h"><h2 id="h-onesall">Every 1/1 sold</h2><span class="label">Each card counted once</span></div>
           <div class="toolbar"><div class="chips" role="group" aria-label="Filter by type" id="onesKinds"></div></div>
@@ -1065,6 +1100,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-autoslive">On the block now</h2><span class="label" id="autosLiveSub"></span></div>
           <div class="grid-cards" id="autosLive"></div>
           <div class="center"><button type="button" class="btn ghost more-btn" id="autosLiveMore" hidden>Show all live autographs</button></div>
+        </section>
+        <section class="sec jl" id="autosJustSec" hidden aria-labelledby="h-autosjust">
+          <div class="sec-h"><h2 id="h-autosjust"><span class="jl-live" aria-hidden="true"></span>Just listed on eBay</h2><span class="sec-h-r"><span class="jl-pill" id="autosJustNew" hidden></span><span class="label" id="autosJustSub"></span></span></div>
+          <div class="jl-rail" id="autosJust" role="list"></div>
+          <p class="jl-note">Autographs newly listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
         </section>
         <section class="sec" aria-labelledby="h-autosall">
           <div class="sec-h"><h2 id="h-autosall">Every autograph sold</h2><span class="label">Duplicate reports merged</span></div>
@@ -1210,6 +1250,60 @@ function ebaySearch(name,sold){
   const q=encodeURIComponent(('Topps Chrome Formula 1 '+(name||'')).trim());
   return wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+q+(sold?'&LH_Sold=1&LH_Complete=1&_sop=13':'&LH_Auction=1&_sop=1'));
 }
+/* ---------- Just listed on eBay ----------
+   /api/ebay-new: the newest F1 one-of-ones and autographs listed at $100+ (the function refreshes at most
+   every 15 minutes). The page checks every 3 minutes while visible; arrivals slide in with a glow and a
+   "N new" pill, and the "listed …m ago" stamps tick. Links go straight to eBay with a new-<driver> tag. */
+const JL={items:null,seen:new Set(),fresh:new Set(),at:0,first:true,t:null};
+function agoText(iso){
+  const t=Date.parse(iso||'');if(isNaN(t))return 'new';
+  const m=Math.max(0,Math.round((Date.now()-t)/6e4));
+  return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago';
+}
+function jlCard(it,i){
+  const d=byId[it.driver];if(!d)return '';
+  const one=(it.kinds||[]).includes('one');
+  const href=wrapEbay(it.url+'?customid='+encodeURIComponent('new-'+d.id));
+  const cls='jl-card'+(JL.fresh.has(it.id)?' fresh':JL.first?' enter':'');
+  return '<a class="'+cls+'" role="listitem" style="--tc:'+tc(d.color)+';--i:'+i+'" href="'+esc(href)+'" target="_blank" rel="noopener sponsored" aria-label="'+
+    esc(d.name+': '+it.title+' — '+(it.auction?'auction, current bid ':'Buy It Now ')+money(it.price)+', listed '+agoText(it.listed_at)+' (opens eBay)')+'">'+
+    '<span class="jl-ph">'+(it.img?'<img src="'+esc(it.img)+'" alt="" loading="lazy" decoding="async">':'')+
+    '<span class="jl-tag'+(one?'':' auto')+'">'+(one?'1/1':'Auto')+'</span><time class="jl-ago" data-listed="'+esc(it.listed_at||'')+'">'+agoText(it.listed_at)+'</time></span>'+
+    '<span class="jl-b"><span class="jl-d"><i></i>'+esc(d.name)+'</span><span class="jl-t" title="'+esc(it.title)+'">'+esc(shortCard(d,it.title))+'</span>'+
+    '<span class="jl-p">'+money(it.price)+'</span><span class="jl-m">'+(it.auction?'Auction · '+(it.bids||0)+' bid'+(it.bids===1?'':'s'):'Buy It Now')+' · eBay ↗</span></span></a>';
+}
+function paintJust(){
+  const items=(JL.items||[]).filter(it=>byId[it.driver]);
+  const spots=[['ov',items],['ones',items.filter(it=>(it.kinds||[]).includes('one'))],['autos',items.filter(it=>(it.kinds||[]).includes('auto'))]];
+  for(const [p,list] of spots){
+    const sec=$('#'+p+'JustSec');if(!sec)continue;
+    sec.hidden=!list.length;if(!list.length)continue;
+    $('#'+p+'Just').innerHTML=list.slice(0,24).map(jlCard).join('');
+    $('#'+p+'JustSub').textContent=list.length+' new · updated '+agoText(new Date(JL.at).toISOString());
+    const n=list.filter(it=>JL.fresh.has(it.id)).length, pill=$('#'+p+'JustNew');
+    pill.hidden=!n;pill.textContent=n+' new';
+  }
+  JL.first=false;
+}
+async function loadJust(){
+  clearTimeout(JL.t);
+  if(!document.hidden){
+    const j=await timeout(fetch('/api/ebay-new').then(r=>r.ok?r.json():null).catch(()=>null),12000);
+    if(j&&Array.isArray(j.items)){
+      JL.fresh=new Set(JL.items===null?[]:j.items.filter(it=>!JL.seen.has(it.id)).map(it=>it.id));
+      j.items.forEach(it=>JL.seen.add(it.id));
+      JL.items=j.items;JL.at=Date.parse(j.fetched_at)||Date.now();
+      paintJust();
+    }
+  }
+  JL.t=setTimeout(loadJust,180000);
+}
+setInterval(()=>{
+  if(document.hidden||!JL.items)return;
+  document.querySelectorAll('time.jl-ago[data-listed]').forEach(el=>{const t=agoText(el.dataset.listed);if(el.textContent!==t)el.textContent=t;});
+  ['ov','ones','autos'].forEach(p=>{const el=$('#'+p+'JustSub');if(el&&el.textContent)el.textContent=el.textContent.replace(/updated .*$/,'updated '+agoText(new Date(JL.at).toISOString()));});
+},30000);
+
 /* ---------- Buy It Now on eBay (driver boards) ----------
    /api/ebay-bin returns the driver's most valuable fixed-price listings (kept 90 minutes server-side).
    They link straight to eBay with the EPN campaign and a bin-<driver> tag; nothing is stored here. */
@@ -2938,7 +3032,7 @@ function renderAll(){
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
-initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();initSalesChart();initPrint();
+initSearch();initTheme();initSignup();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust();
 renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
 
 (async()=>{
