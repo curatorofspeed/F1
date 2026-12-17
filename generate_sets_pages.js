@@ -164,7 +164,9 @@ body{font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif}
 h1,h2,h3{font-family:'Saira Condensed',system-ui,sans-serif}
 `;
 
-function shell(title, desc, canonical, body){
+/* live eBay counts on the driver rows ("14 listed · from $8"): sets/ebay-counts.js reads /api/ebay-set */
+const countsTag = slug => `<script src="/sets/ebay-counts.js" data-set="${slug}" defer></script>`;
+function shell(title, desc, canonical, body, slug){
   return `<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
@@ -185,7 +187,7 @@ ${AD_HEAD}
 <a href="/sets">Sets</a>
 <!--MKT <a href="/consign">Sell</a> MKT-->
 </nav>
-${body}</div></body></html>`;
+${body}</div>${slug ? countsTag(slug) : ''}</body></html>`;
 }
 
 /* Shop on eBay panel: the searches collectors run for a set, tagged per page for EPN reports */
@@ -253,7 +255,7 @@ ${relics ? `<h2>Relics</h2><div class="panel"><ul class="plain">${relics}</ul></
 ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
 <div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</div>`;
-  return shell(title, desc, canonical, body);
+  return shell(title, desc, canonical, body, slug);
 }
 
 // ---- /sets index page -------------------------------------------------------
@@ -361,6 +363,18 @@ function injectRows(slug, h){
   }) + end);
   if (rows || items) h = h.replace('</style>', ROWSHOP_CSS + '\n</style>');
   return [h, rows + ' card rows, ' + items + ' set items'];
+}
+/* --counts-script adds only the live-counts script to existing pages (hand-edited ones included) */
+if (process.argv.includes('--counts-script')) {
+  for (const slug of targets) {
+    const file = path.join(OUT, slug + '.html');
+    let h = fs.readFileSync(file, 'utf8');
+    if (h.includes('/sets/ebay-counts.js')) { console.log(slug + ': already has it'); continue; }
+    if (h.split('</body>').length !== 2) throw new Error(slug + ': expected one </body>');
+    fs.writeFileSync(file, h.replace('</body>', countsTag(slug) + '</body>'));
+    console.log(slug + ': added');
+  }
+  process.exit(0);
 }
 if (process.argv.includes('--inject')) {
   for (const slug of targets) {
