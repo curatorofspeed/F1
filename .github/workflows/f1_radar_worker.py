@@ -795,10 +795,13 @@ class EbayBrowseAdapter(Adapter):
     OAUTH = "https://api.ebay.com/identity/v1/oauth2/token"
     SEARCH = "https://api.ebay.com/buy/browse/v1/item_summary/search"
     _token = None
+    _failed = False
 
     def token(self):
         if self._token:
             return self._token
+        if self._failed:          # one failed login per run is enough to report; don't retry for every driver
+            return None
         cid = os.environ.get("EBAY_CLIENT_ID"); sec = os.environ.get("EBAY_CLIENT_SECRET")
         if not (cid and sec):
             print("  [ebay] EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not set — skipping eBay.")
@@ -816,7 +819,15 @@ class EbayBrowseAdapter(Adapter):
             print(f"  [ebay] oauth error: {str(e)[:120]}"); return None
         self._token = j.get("access_token")
         if not self._token:
+            self._failed = True
             print(f"  [ebay] oauth FAILED HTTP{r.status_code}: {str(j)[:200]}")
+            # describe the two credentials without revealing them: length, stray whitespace, and
+            # eBay's production / sandbox markers (production App IDs contain -PRD-, Cert IDs start PRD-)
+            def shape(v):
+                return (f"len={len(v)} whitespace={'yes' if v != v.strip() or any(c.isspace() for c in v) else 'no'} "
+                        f"production={'yes' if 'PRD' in v else 'no'} sandbox={'yes' if 'SBX' in v else 'no'}")
+            print(f"  [ebay] EBAY_CLIENT_ID: {shape(cid)}")
+            print(f"  [ebay] EBAY_CLIENT_SECRET: {shape(sec)}")
         return self._token
 
     def search(self, driver: dict) -> list[Sale]:
