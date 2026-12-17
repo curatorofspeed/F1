@@ -502,7 +502,8 @@ function cmPaint(){
   $('cmList').innerHTML=rows.length?rows.map(r=>
     '<div class="qrow" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)'+(r.hidden?';opacity:.55':'')+'">'+
       '<div><div style="font-size:12.5px;color:var(--muted)"><b style="color:var(--txt)">'+cmEsc(r.name)+'</b> · '+new Date(r.created_at).toLocaleString()+
-        ' · <a href="'+cmLink(r.thread)+'" target="_blank" rel="noopener">'+cmEsc(r.thread)+' ↗</a>'+(r.hidden?' · <b>hidden</b>':'')+'</div>'+
+        ' · <a href="'+cmLink(r.thread)+'" target="_blank" rel="noopener">'+cmEsc(r.thread)+' ↗</a>'+(r.hidden?' · <b>hidden</b>':'')+
+        (r.flag?' · <span class="pill">'+cmEsc(r.flag)+'</span>':'')+(r.reviewed_at?'':' · <span style="color:var(--gold)">not reviewed yet</span>')+'</div>'+
       '<div style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">'+cmEsc(r.body)+'</div></div>'+
       '<button type="button" class="ghost" data-cm-id="'+r.id+'" data-cm-hide="'+(!r.hidden)+'">'+(r.hidden?'Unhide':'Hide')+'</button></div>').join('')
     :'<div style="color:var(--muted)">No comments'+($('cmHiddenOnly').checked?' hidden':' yet')+'.</div>';
