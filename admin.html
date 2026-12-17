@@ -209,6 +209,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="qList"></div>
     </details>
 
+    <details class="card fold" id="comments" open style="scroll-margin-top:56px">
+      <summary>💬 Comments</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <button class="ghost" id="cmLoad" type="button">Load recent comments</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--muted);text-transform:none;letter-spacing:0"><input type="checkbox" id="cmHiddenOnly" style="width:auto;margin:0"> Hidden only</label>
+        <span style="font-size:12.5px;color:var(--muted)" id="cmCount"></span>
+      </div>
+      <div class="msg" id="cmMsg"></div>
+      <div id="cmList"></div>
+    </details>
+
     <details class="card fold" id="consign" open style="scroll-margin-top:56px">
       <summary>📦 Seller listings</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
@@ -480,6 +491,36 @@ async function rpc(fn, body){
   if(!r.ok){ let m=t; try{m=JSON.parse(t).message||t}catch(e){}; throw new Error('HTTP '+r.status+' — '+m); }
   return t?JSON.parse(t):null;
 }
+/* ---- comments (f1_comments; published instantly, hidden here) ---- */
+let cmRows=[];
+function cmSay(t,err){ const m=$('cmMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
+const cmEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cmLink(th){ const [k,id]=String(th).split(':'); return k==='driver'?'/#'+id:'/#lot/'+id; }
+function cmPaint(){
+  const rows=$('cmHiddenOnly').checked?cmRows.filter(r=>r.hidden):cmRows;
+  $('cmCount').textContent=cmRows.length+' loaded · '+cmRows.filter(r=>r.hidden).length+' hidden';
+  $('cmList').innerHTML=rows.length?rows.map(r=>
+    '<div class="qrow" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)'+(r.hidden?';opacity:.55':'')+'">'+
+      '<div><div style="font-size:12.5px;color:var(--muted)"><b style="color:var(--txt)">'+cmEsc(r.name)+'</b> · '+new Date(r.created_at).toLocaleString()+
+        ' · <a href="'+cmLink(r.thread)+'" target="_blank" rel="noopener">'+cmEsc(r.thread)+' ↗</a>'+(r.hidden?' · <b>hidden</b>':'')+'</div>'+
+      '<div style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">'+cmEsc(r.body)+'</div></div>'+
+      '<button type="button" class="ghost" data-cm-id="'+r.id+'" data-cm-hide="'+(!r.hidden)+'">'+(r.hidden?'Unhide':'Hide')+'</button></div>').join('')
+    :'<div style="color:var(--muted)">No comments'+($('cmHiddenOnly').checked?' hidden':' yet')+'.</div>';
+}
+$('cmLoad').onclick=async()=>{
+  cmSay('Loading…');
+  try{ cmRows=await rpc('admin_comments',{p_secret:$('secret').value.trim(),p_limit:300})||[]; cmPaint(); cmSay(cmRows.length?'':'No comments yet.'); }
+  catch(e){ cmSay(e.message,true); }
+};
+$('cmHiddenOnly').onchange=cmPaint;
+$('cmList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cm-id]'); if(!b) return;
+  const id=+b.dataset.cmId, hide=b.dataset.cmHide==='true';
+  b.disabled=true;
+  try{ await rpc('admin_hide_comment',{p_secret:$('secret').value.trim(),p_id:id,p_hidden:hide});
+       const r=cmRows.find(x=>x.id===id); if(r) r.hidden=hide; cmPaint(); cmSay(hide?'Hidden — it no longer shows on the site.':'Unhidden — it shows on the site again.'); }
+  catch(err){ cmSay(err.message,true); b.disabled=false; }
+});
 function qSay(t,err){ const m=$('qMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
 function qLive(r){ const f=r.flags; return Array.isArray(f)?f.includes('live_auction'):String(f||'').includes('live_auction'); }
 /* A live_auction row whose end date has passed is not live any more, but its price is

@@ -171,6 +171,29 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .lights i:nth-child(1){animation:lamp1 3.6s infinite}.lights i:nth-child(2){animation:lamp2 3.6s infinite}
 .lights i:nth-child(3){animation:lamp3 3.6s infinite}.lights i:nth-child(4){animation:lamp4 3.6s infinite}
 .lights i:nth-child(5){animation:lamp5 3.6s infinite}
+/* comments */
+.cm-list{list-style:none;margin:0;padding:0}
+.cm{padding:12px 0;border-bottom:1px solid var(--line)}
+.cm:first-child{padding-top:0}
+.cm-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cm-h b{font-weight:700}
+.cm-h time{font:500 11px var(--mono);color:var(--muted)}
+.cm p{margin:4px 0 0;overflow-wrap:anywhere;line-height:1.55}
+.cm-new{animation:cmIn 1.2s ease-out}
+@keyframes cmIn{from{background:color-mix(in srgb,var(--gold) 16%,transparent)}to{background:transparent}}
+.cm-empty{margin:0;color:var(--muted)}
+.cm-form{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.cm-list:empty+.cm-empty+.cm-form,.cm-empty[hidden]+.cm-form{margin-top:14px}
+.cm-fields{display:grid;gap:8px}
+.cm-fields input{max-width:300px}
+.cm-fields textarea{width:100%;min-height:88px;resize:vertical;font:inherit;line-height:1.5}
+.cm-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.cm-note{font-size:12px;color:var(--muted);flex:1;min-width:200px}
+.cm-count{font:500 11px var(--mono);color:var(--muted)}
+.cm-status{margin:8px 0 0;font-size:13px;min-height:1.2em}
+.cm-status.err{color:var(--down)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.cm-new{animation:none}}
 .ld-poll{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ld-poll .dot{width:7px;height:7px;border-radius:50%;background:var(--down);animation:pollPulse 2s ease-in-out infinite}
 @keyframes pollPulse{0%,100%{opacity:1}50%{opacity:.25}}
@@ -938,6 +961,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="rows" id="dRecent"></div>
           <p class="sec-more" id="dRecentAll"></p>
         </section>
+        <div id="dComments"></div>
       </section>
 
       <!-- ===== CHECKLISTS ===== -->
@@ -1399,9 +1423,10 @@ function renderSaleDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.raw||s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
-    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
+    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div><div id="sdComments"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
+  mountComments($('#sdComments'),'item:'+id,'this card');
   refade(box);
   /* the driver's full history lands after first paint: refresh only the context, never the hero */
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='sale'&&currentSale===id)fillSaleContext(s);});
@@ -1491,6 +1516,65 @@ function endsLabel(a){
   return t!==null&&t-Date.now()<1728e5?(t-Date.now()<=0?clockHtml(a,true):'Ends in '+clockHtml(a,true)):esc(endsText(a.ends_on));
 }
 let tickT=0;
+/* ---------- comments ----------
+   Public threads on sale and lot pages ('item:<id>': a lot and the sale it becomes share an id, so the
+   talk follows the card) and on driver boards ('driver:<id>'). Read from the f1_comments_public view;
+   posted through the post_comment RPC, which validates and rate-limits. Published instantly — the
+   admin hides spam or abuse from /admin. */
+const CM={drafts:{},cache:{}};
+function cmKey(){try{let k=localStorage.getItem('f1ci_ckey');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('f1ci_ckey',k);}return k;}catch(e){return '';}}
+function cmName(v){try{if(v!==undefined)localStorage.setItem('f1ci_cname',v);return localStorage.getItem('f1ci_cname')||'';}catch(e){return v||'';}}
+function cmAgo(iso){
+  const s=(Date.now()-Date.parse(iso))/1000;
+  return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':s<7*86400?Math.floor(s/86400)+'d ago':fmtDate(String(iso).slice(0,10));
+}
+const cmItem=c=>'<li class="cm" id="cm-'+c.id+'"><div class="cm-h"><b>'+esc(c.name)+'</b><time datetime="'+esc(c.created_at)+'">'+esc(cmAgo(c.created_at))+'</time></div><p>'+esc(c.body).replace(/\n/g,'<br>')+'</p></li>';
+function mountComments(el,thread,label){
+  if(!el)return;
+  el.dataset.thread=thread;
+  const uid='cm'+Math.random().toString(36).slice(2,8);
+  el.innerHTML='<section class="sec" aria-labelledby="'+uid+'h"><div class="sec-h"><h2 id="'+uid+'h">Comments</h2><span class="label" data-cm-n></span></div>'+
+    '<div class="card pad"><ol class="cm-list" data-cm-list></ol>'+
+    '<p class="cm-empty" data-cm-empty>No comments yet &mdash; start the conversation about '+esc(label)+'.</p>'+
+    '<form class="cm-form" novalidate><div class="cm-fields">'+
+      '<label class="vh" for="'+uid+'n">Your name</label><input class="field" id="'+uid+'n" name="cm_name" maxlength="40" autocomplete="nickname" placeholder="Your name">'+
+      '<label class="vh" for="'+uid+'b">Comment</label><textarea class="field" id="'+uid+'b" name="cm_body" maxlength="1000" rows="3" placeholder="Add a comment&hellip;"></textarea>'+
+      '<label class="hp" aria-hidden="true">Website <input name="cm_site" tabindex="-1" autocomplete="off"></label></div>'+
+      '<div class="cm-row"><span class="cm-note">Comments are public and post right away. Be civil &mdash; spam and abuse are removed.</span><span class="cm-count" data-cm-c>0/1000</span><button class="btn" type="submit">Post comment</button></div>'+
+      '<p class="cm-status" role="status" data-cm-s></p></form></div></section>';
+  const f=el.querySelector('form'),list=el.querySelector('[data-cm-list]'),st=el.querySelector('[data-cm-s]'),cnt=el.querySelector('[data-cm-c]');
+  const nameIn=f.elements.cm_name,bodyIn=f.elements.cm_body;
+  nameIn.value=cmName();bodyIn.value=CM.drafts[thread]||'';cnt.textContent=bodyIn.value.length+'/1000';
+  const paint=rows=>{
+    list.innerHTML=rows.map(cmItem).join('');
+    el.querySelector('[data-cm-empty]').hidden=rows.length>0;
+    el.querySelector('[data-cm-n]').textContent=rows.length?rows.length+' comment'+(rows.length===1?'':'s'):'';
+  };
+  paint(CM.cache[thread]||[]);
+  sbGet('/rest/v1/f1_comments_public?thread=eq.'+encodeURIComponent(thread)+'&select=id,name,body,created_at&order=created_at.asc&limit=300')
+    .then(rows=>{if(Array.isArray(rows)&&el.dataset.thread===thread&&el.contains(f)){CM.cache[thread]=rows;paint(rows);}});
+  const say=(t,err)=>{st.textContent=t;st.classList.toggle('err',!!err);};
+  bodyIn.addEventListener('input',()=>{CM.drafts[thread]=bodyIn.value;cnt.textContent=bodyIn.value.length+'/1000';});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=nameIn.value.trim(),body=bodyIn.value.trim();
+    if(name.length<2){say('Add your name (2\u201340 characters).',1);nameIn.focus();return;}
+    if(body.length<2){say('Write a comment first.',1);bodyIn.focus();return;}
+    const btn=f.querySelector('button');btn.disabled=true;say('Posting\u2026');
+    try{
+      const r=await fetch(SB+'/rest/v1/rpc/post_comment',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},SBH),
+        body:JSON.stringify({p_thread:thread,p_name:name,p_body:body,p_key:cmKey(),p_hp:f.elements.cm_site.value})});
+      const j=await r.json().catch(()=>null);
+      if(!r.ok||!j||!j.id)throw new Error((j&&j.message)||'Couldn\u2019t post that \u2014 try again.');
+      cmName(name);CM.drafts[thread]='';bodyIn.value='';cnt.textContent='0/1000';
+      const rows=(CM.cache[thread]||[]).concat([j]);CM.cache[thread]=rows;paint(rows);
+      const li=list.lastElementChild;if(li)li.classList.add('cm-new');
+      say('Posted.');
+    }catch(err){say(err.message,1);}
+    finally{btn.disabled=false;}
+  });
+}
+
 /* ---------- live bid refresh ----------
    f1-radar-closing refreshes Goldin lots every 10 minutes around the close. While any lot is within
    90 minutes of closing (or closed under 30 minutes ago), re-read live_auctions every 2 minutes and
@@ -1606,9 +1690,10 @@ function renderLotDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
       '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, and every 10 minutes in the hours before lots close, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
-    '</div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
+    '</div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div><div id="ldComments"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
+  mountComments($('#ldComments'),'item:'+id,'this lot');
   refade(box);
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='lot'&&currentSale===id)fillLotContext(a,s);});
 }
@@ -2234,6 +2319,7 @@ function renderDriverBoard(d){
   $('#dRecent').innerHTML=recent.map(s=>'<a class="card srow" href="'+saleHref(s)+'">'+
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
     '<div class="p">'+money(s.price)+'</div></a>').join('');
+  if($('#dComments').dataset.thread!=='driver:'+d.id)mountComments($('#dComments'),'driver:'+d.id,lastName(d.name)+'\u2019s cards');
   $('#dRecentAll').innerHTML=sales.length>top.length+recent.length?'<a href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' '+esc(lastName(d.name))+' sales &rarr;</a>':'';
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
 }
