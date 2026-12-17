@@ -179,12 +179,22 @@ CARD_SIGNAL = re.compile(
 # stops "Alexander Hamilton" / "Russell Westbrook" tagging as Lewis / George.
 F1_SIGNAL = re.compile(
     r"(formula\s*1|formula\s*one|\bf1\b|grand\s*prix|eccellenza|lights\s*out|"
-    r"\bf2\b|\bf3\b|formula\s*(?:2|3|two|three)\b|"
     r"(chrome|dynasty|sapphire)\s*(formula|f1)|(formula|f1)\s*(chrome|dynasty|sapphire))",
     re.I)
+# Juniors' cards say F2 / F3 rather than F1. That wording lets a bare junior surname match
+# ("Topps 2026 Chrome F2 Alexander Dunne"), but not an F1 driver's ("Bowman Carlos Perez ... F3").
+# Keep in step with the site's tier:'prospect' drivers.
+JUNIOR_SIGNAL = re.compile(r"\bf2\b|\bf3\b|formula\s*(?:2|3|two|three)\b", re.I)
+JUNIOR_IDS = {"badoer", "beganovic", "benavides", "bennett", "bhirombhakdi", "bilinski", "boya", "browning", "camara",
+              "clerot", "colnaghi", "crawford", "deligny", "delpino", "depalo", "dunne", "durksen", "fbarrichello",
+              "fittipaldijr", "fornaroli", "giusti", "gladysz", "goethe", "herta", "ho", "inthraphuvasak", "kanatole",
+              "kato", "lacorte", "leon", "maini", "martins", "mclaughlin", "mini", "miyata", "montoya", "nael",
+              "nakamura", "sharp", "shields", "slater", "stenshorne", "stromsted", "taponen", "tsolov", "ugochukwu",
+              "vanhoepen", "varrone", "verschoor", "villagomez", "wharton", "xie", "yamakoshi", "yevandavid"}
+
 # Hard non-F1 markers — reject outright even if a name coincidentally matches.
 NON_F1_PAT = re.compile(
-    r"\b(upper deck|panini|bowman|nba|wnba|basketball|nfl|football|mlb|baseball|"
+    r"\b(upper deck|panini|nba|wnba|basketball|nfl|football|mlb|baseball|"
     r"pokemon|muhammad ali|boxing|hockey|nhl|soccer)\b", re.I)
 
 GRADE_PATS = [
@@ -259,8 +269,10 @@ def parse_title(title: str) -> dict:
     # surname only matches when an F1 signal is present in the title.
     low = t.lower()
     has_f1 = bool(F1_SIGNAL.search(t))
+    has_jr = bool(JUNIOR_SIGNAL.search(t))
     for d, strong, surnames in DRIVER_PATS:
-        if any(p.search(low) for p in strong) or (has_f1 and any(p.search(low) for p in surnames)):
+        if any(p.search(low) for p in strong) or \
+           ((has_f1 or (has_jr and d["id"] in JUNIOR_IDS)) and any(p.search(low) for p in surnames)):
             out["driver_id"] = d["id"]; out["driver_name"] = d["name"]; break
 
     # year
@@ -781,6 +793,11 @@ def _ebay_img(u):
     return re.sub(r"/s-l\d+\.(jpg|jpeg|png|webp)\b", r"/s-l500.\1", u)
 
 
+# eBay lists ~1,600 F1 auctions at a time and 78% sit under $10 with no bids yet. Keep an auction
+# once it has real money or real competition; a quieter one is picked up by a later run if it heats up.
+EBAY_MIN_BID, EBAY_MIN_BIDS = 25, 3
+
+
 class EbayBrowseAdapter(Adapter):
     """eBay ACTIVE listings via the official Browse API (OAuth, JSON) — free and
     ToS-clean, unlike scraping search HTML. Browse returns *active* listings
@@ -875,6 +892,8 @@ class EbayBrowseAdapter(Adapter):
                            image_url=_ebay_img((it.get("image") or {}).get("imageUrl")))
             if s:
                 if s.status != "rejected":
+                    if (s.price_usd or 0) < EBAY_MIN_BID and (s.bids or 0) < EBAY_MIN_BIDS:
+                        continue                     # not notable yet (see EBAY_MIN_BID)
                     s.flags.append("live_auction")   # active listing, not a settled comp
                 sales.append(s)
         return sales
@@ -1167,6 +1186,7 @@ def selftest():
         ("Topps 2026 Chrome F2 Alexander Dunne Rodin Motorsport Auto CAC-AD 1/5", 300, "USD", dict(driver_id="dunne", status="pending")),
         ("2025 Topps Chrome Formula 1 F1 Lance Stroll #HLX-14 Hobby Case Hit SSP", 40, "USD", dict(driver_id="stroll", status="pending")),
         ("2012 Bowman Carlos Perez Prospect Auto #BPA-CP F3 Combined Shipping!", 20, "USD", "EXCLUDED"),
+        ("Topps 2026 Topps Chrome 1st Bowman Pedro Clerot Rodin Motorsport F3 #6", 15, "USD", dict(driver_id="clerot", status="pending")),
     ]
     ok = True
     print("SELFTEST — parser / cleaning / currency\n" + "-"*60)

@@ -901,8 +901,10 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <a class="btn ghost" id="auctEbay" href="#" target="_blank" rel="noopener sponsored">More auctions on eBay &nearr;</a>
         </div>
         <div class="toolbar">
-          <div class="chips" role="group" aria-label="Filter by driver" id="auctDrivers"></div>
+          <div class="chips" role="group" aria-label="Filter by auction house" id="auctSources"></div>
           <span class="grow"></span>
+          <label class="vh" for="auctDriver">Filter by driver</label>
+          <select id="auctDriver"><option value="all">All drivers</option></select>
           <label class="vh" for="auctSort">Sort auctions</label>
           <select id="auctSort">
             <option value="ending">Ending soonest</option>
@@ -912,6 +914,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         </div>
         <p class="count" id="auctCount" aria-live="polite">Loading auctions…</p>
         <div class="grid-cards" id="auctGrid"></div>
+        <div class="center"><button type="button" class="btn ghost more-btn" id="auctMore" hidden>Show more</button></div>
       </section>
 
       <!-- ===== DRIVERS ===== -->
@@ -2573,24 +2576,36 @@ function renderSales(append){
   $('#salesMore').hidden=list.length<=SV.limit;
 }
 
-const AV={driver:'all',sort:'ending'};
-function renderAuctions(){
-  const ids=[...new Set(DATA.auctions.map(a=>a.driver_id))].map(id=>byId[id]).sort((a,b)=>a.name.localeCompare(b.name));
-  chips($('#auctDrivers'),[['all','All drivers']].concat(ids.map(d=>[d.id,lastName(d.name),d.color])),AV.driver);
-  let list=DATA.auctions.filter(a=>AV.driver==='all'||a.driver_id===AV.driver);
+const AV={driver:'all',sort:'ending',source:'all',limit:48};
+function renderAuctions(append){
+  /* sources first (Goldin / eBay), then a driver drop-down listing who has lots under that source */
+  const srcN={};DATA.auctions.forEach(a=>{const k=normSource(a.source)||'Other';srcN[k]=(srcN[k]||0)+1;});
+  const srcs=Object.keys(srcN).sort((a,b)=>srcN[b]-srcN[a]);
+  if(AV.source!=='all'&&!srcN[AV.source])AV.source='all';
+  chips($('#auctSources'),srcs.length>1?[['all','All '+DATA.auctions.length]].concat(srcs.map(k=>[k,k+' '+srcN[k]])):[],AV.source);
+  const bySrc=DATA.auctions.filter(a=>AV.source==='all'||normSource(a.source)===AV.source);
+  const drvN={};bySrc.forEach(a=>{drvN[a.driver_id]=(drvN[a.driver_id]||0)+1;});
+  const ids=Object.keys(drvN).map(id=>byId[id]).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+  if(AV.driver!=='all'&&!drvN[AV.driver]&&byId[AV.driver]&&DATA.live!=='loading')ids.push(byId[AV.driver]);   /* keep a picked driver selectable */
+  const sel=$('#auctDriver');
+  sel.innerHTML='<option value="all">All drivers ('+ids.length+')</option>'+ids.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+' ('+(drvN[d.id]||0)+')</option>').join('');
+  sel.value=AV.driver;
+  let list=bySrc.filter(a=>AV.driver==='all'||a.driver_id===AV.driver);
   list=list.slice().sort(AV.sort==='bid'?(a,b)=>b.current_bid-a.current_bid:AV.sort==='bids'?(a,b)=>(b.bids||0)-(a.bids||0):byEnd);
   const d=byId[AV.driver];
   $('#auctEbay').href=ebaySearch(d?d.name:'',false);
   if(DATA.live==='loading'){$('#auctCount').textContent='Loading auctions…';return;}
   if(!DATA.auctions.length){
     $('#auctCount').textContent='Live auction feed unavailable';
-    $('#auctGrid').innerHTML='<div class="card empty" style="grid-column:1/-1">The Goldin feed didn\'t load. Browse <a href="'+esc(ebaySearch('',false))+'" target="_blank" rel="noopener sponsored">F1 auctions ending soon on eBay &nearr;</a></div>';
+    $('#auctGrid').innerHTML='<div class="card empty" style="grid-column:1/-1">The auction feed didn\'t load. Browse <a href="'+esc(ebaySearch('',false))+'" target="_blank" rel="noopener sponsored">F1 auctions ending soon on eBay &nearr;</a></div>';
     return;
   }
   const bidTotal=list.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   $('#auctCount').textContent=list.length+' live lot'+(list.length===1?'':'s')+' · '+moneyShort(bidTotal)+' in current bids';
-  $('#auctGrid').innerHTML=list.map(auctionCard).join('');
-  refade($('#auctGrid'));
+  $('#auctGrid').innerHTML=list.length?list.slice(0,AV.limit).map(auctionCard).join(''):
+    '<div class="card empty" style="grid-column:1/-1">No live lots match. <button type="button" class="btn ghost" data-reset="auctions">Show all live lots</button></div>';
+  if(!append)refade($('#auctGrid'));
+  $('#auctMore').hidden=list.length<=AV.limit;
 }
 
 const DV={tier:'all',q:''};
@@ -2620,6 +2635,7 @@ function wireControls(){
     if(b.dataset.reset==='sales'){SV.source='all';SV.tier='all';SV.q='';SV.limit=24;$('#salesQ').value='';renderSales();const c=$('#salesSource .chip');if(c)c.focus();}
     else if(b.dataset.reset==='ones'){OV.kind='all';OV.tier='all';OV.q='';OV.limit=24;$('#onesQ').value='';renderOnesView();const c=$('#onesKinds .chip');if(c)c.focus();}
     else if(b.dataset.reset==='autos'){AUV.kind='all';AUV.tier='all';AUV.q='';AUV.show='all';AUV.limit=24;$('#autosQ').value='';$('#autosShow').value='all';renderAutosView();const c=$('#autosKinds .chip');if(c)c.focus();}
+    else if(b.dataset.reset==='auctions'){AV.driver='all';AV.source='all';AV.limit=48;renderAuctions();}
     else if(b.dataset.reset==='drivers'){DV.tier='all';DV.q='';$('#drvQ').value='';renderDrivers();const c=$('#drvTier .chip');if(c)c.focus();}
   });
   onChip($('#salesSource'),v=>{SV.source=v;SV.limit=24;renderSales();});
@@ -2627,8 +2643,10 @@ function wireControls(){
   $('#salesSort').addEventListener('change',e=>{SV.sort=e.target.value;SV.limit=24;renderSales();});
   $('#salesQ').addEventListener('input',e=>{SV.q=e.target.value.trim();SV.limit=24;renderSales();});
   $('#salesMore').addEventListener('click',()=>{SV.limit+=24;renderSales(true);});
-  onChip($('#auctDrivers'),v=>{AV.driver=v;renderAuctions();});
-  $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;renderAuctions();});
+  onChip($('#auctSources'),v=>{AV.source=v;AV.limit=48;renderAuctions();});
+  $('#auctDriver').addEventListener('change',e=>{AV.driver=e.target.value;AV.limit=48;renderAuctions();});
+  $('#auctSort').addEventListener('change',e=>{AV.sort=e.target.value;AV.limit=48;renderAuctions();});
+  $('#auctMore').addEventListener('click',()=>{AV.limit+=48;renderAuctions(true);});
   onChip($('#drvTier'),v=>{DV.tier=v;renderDrivers();});
   document.addEventListener('click',e=>{
     const k=e.target.closest('#dOnesKinds .chip');
@@ -2654,7 +2672,7 @@ function wireControls(){
   document.addEventListener('click',e=>{const a=e.target.closest('[data-tier-go]');if(a){DV.tier=a.dataset.tierGo;renderDrivers();}});
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-auct-go]');
-    if(a&&byId[a.dataset.auctGo]){AV.driver=a.dataset.auctGo;renderAuctions();return;}
+    if(a&&byId[a.dataset.auctGo]){AV.driver=a.dataset.auctGo;AV.source='all';AV.limit=48;renderAuctions();return;}
     const g=e.target.closest('[data-sales-go]');
     if(g&&byId[g.dataset.salesGo]){SV.driver=g.dataset.salesGo;SV.sort='date-desc';SV.limit=24;$('#salesSort').value='date-desc';renderSales();return;}
     if(e.target.closest('[data-clear-drv]')){SV.driver='all';renderSales();return;}
