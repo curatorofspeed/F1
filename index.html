@@ -1798,15 +1798,14 @@ function renderCalendar(){
 function driverSales(d){return DATA.sales.filter(s=>s.d===d);}
 
 /* ---------- one of ones ----------
-   Piloting on one board before every driver gets it. A 1/1 is a card whose title says so
+   A 1/1 is a card whose title says so
    (#1/1, SuperFractor, Padparadscha, printing plate). Each physical card shows once: sales of
    the same card within a week are one sale reported twice (with and without buyer's premium),
    later resales count as "sold N times". Multi-card lots are left out. */
-const ONES_PILOT=new Set(['hamilton']);
 const isOne=t=>{t=String(t||'');return !/\bpair\s*\(\s*\d+\s*\)|\blot of\b/i.test(t)&&(cardSpec({card:t}).run===1||/superfractor|padparadscha|printing plate/i.test(t));};
 function oneKind(t){
   t=String(t||'');
-  return /piggybanx/i.test(t)?'PiggyBanx':/superfractor/i.test(t)?'SuperFractor':/padparadscha/i.test(t)?'Padparadscha':/printing plate/i.test(t)?'Printing plate':
+  return /piggybanx/i.test(t)?'PiggyBanx':/debut patch/i.test(t)?'Debut Patch':/superfractor/i.test(t)?'SuperFractor':/padparadscha/i.test(t)?'Padparadscha':/printing plate/i.test(t)?'Printing plate':
     /foilfractor/i.test(t)?'FoilFractor':/rose gold/i.test(t)?'Rose Gold':/black\s+(?:raywave\s+)?refractor/i.test(t)?'Black Refractor':/\bgold\b/i.test(t)?'Gold':
     /dynasty/i.test(t)?'Dynasty patch':'Other';
 }
@@ -1833,14 +1832,13 @@ function driverOnes(d){
 const ONES={driver:null,kind:'all',all:false};
 function renderOnes(d){
   const sec=$('#dOnesSec');
-  if(!ONES_PILOT.has(d.id)){sec.hidden=true;return;}
   if(ONES.driver!==d.id){ONES.driver=d.id;ONES.kind='all';ONES.all=false;}
   const ones=driverOnes(d), live=DATA.auctions.filter(a=>a.driver_id===d.id&&isOne(a.title)).sort(byEnd);
   sec.hidden=!ones.length&&!live.length;
   if(sec.hidden)return;
   const vol=ones.reduce((a,o)=>a+o.s.price,0), top=ones[0];
   const kinds={};ones.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
-  const order=['SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'].filter(k=>kinds[k]);
+  const order=['Debut Patch','SuperFractor','Padparadscha','Printing plate','Gold','Dynasty patch','FoilFractor','Black Refractor','Rose Gold','PiggyBanx','Other'].filter(k=>kinds[k]);
   $('#dOnesSub').textContent=ones.length+' on the Index'+(live.length?' \u00b7 '+live.length+' live':'');
   $('#dOnesHead').innerHTML=
     '<div class="kv"><span class="label">One-of-ones sold</span><b>'+ones.length+'</b><span>each card counted once</span></div>'+
