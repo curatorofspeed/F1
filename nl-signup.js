@@ -49,6 +49,8 @@
     var last = (el.getAttribute('data-name') || '').trim().split(/\s+/).pop();
     if (!drv || !last) { drv = ''; if (subscribed) { el.hidden = true; return; } }
     var id = 'nls-' + i;
+    /* outside the page's content column (price pages, guides): take on its width */
+    if (!el.closest('.wrap')) el.classList.add('wrap');
     el.innerHTML = '<section class="nls" aria-labelledby="' + id + '-h"><div><p class="nls-e">Free · every Friday</p>' +
       '<h2 id="' + id + '-h">' + (drv ? 'Follow ' + esc(last) + ' in the Friday email' : 'The F1 card market, every Friday') + '</h2>' +
       '<p class="nls-t">' + (drv
