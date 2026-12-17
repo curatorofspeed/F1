@@ -278,6 +278,14 @@ a.media:hover img{transform:scale(1.03)}
 .badge.hot{color:var(--down)}
 .badge.bn{left:auto;right:10px;color:var(--teal)}
 .bin-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.cp-sum{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.5}
+.cp-sum b{color:var(--txt);font-family:var(--mono)}
+.cp-other{margin-top:14px}
+.cp-other>summary{cursor:pointer;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:6px 0;list-style:none}
+.cp-other>summary::-webkit-details-marker{display:none}
+.cp-other>summary::before{content:"+ "}
+.cp-other[open]>summary::before{content:"\2212 "}
+.cp-other .grid-cards{margin-top:10px}
 .sale-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .sale-d{font-weight:600;text-decoration:none;align-self:flex-start}
 .sale-d:hover{color:var(--gold)}
@@ -1309,6 +1317,56 @@ setInterval(()=>{
   ['ov','ones','autos'].forEach(p=>{const el=$('#'+p+'JustSub');if(el&&el.textContent)el.textContent=el.textContent.replace(/updated .*$/,'updated '+agoText(new Date(JL.at).toISOString()));});
 },30000);
 
+/* ---------- Copies for sale now (sale and lot pages) ----------
+   /api/ebay-card lists live eBay listings of the card on screen (same year and card number, auctions and Buy It
+   Now, cached an hour). The same parallel (compKey) comes first with its asking range against the sale; other
+   parallels of the card number fold away below. A 1/1 has no other copies, so it lists the card's parallels. */
+const COPIES={};
+function copyCard(d,it){
+  const href=wrapEbay(it.url+'?customid='+encodeURIComponent('copies-'+d.id)), g=gradeOf(it.title,'');
+  return '<article class="card sale" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+    '<a class="media" href="'+esc(href)+'" target="_blank" rel="noopener sponsored" aria-label="'+esc(d.name+': '+it.title+' — '+(it.auction?'auction, current bid ':'Buy It Now ')+money(it.price)+' (opens eBay)')+'">'+
+    tileHtml(d,!!it.img)+imgHtml(it.img)+(g&&g!=='Raw'?'<span class="badge">'+esc(g)+'</span>':'')+
+    '<span class="badge '+(it.auction?'r hot':'bn')+'">'+(it.auction?'Auction':'Buy It Now')+'</span></a>'+
+    '<div class="sale-b"><p class="sale-t" title="'+esc(it.title)+'">'+esc(shortCard(d,it.title))+'</p>'+
+    '<div class="sale-f"><span><span class="label" style="display:block">'+(it.auction?'Current bid':'Buy It Now')+'</span><span class="sale-p">'+money(it.price)+'</span></span>'+
+    '<span class="sale-m">'+(it.auction?(it.bids||0)+' bid'+(it.bids===1?'':'s')+(it.ends_at?'<br>'+clockHtml({ends_at:it.ends_at},true):''):'on eBay &nearr;')+'</span></div></div></article>';
+}
+function paintCopies(el,d,card,c,ctx,items){
+  const self=String(ctx.url||'').split('?')[0];
+  items=items.filter(it=>!self||it.url!==self);
+  if(!items.length){el.innerHTML='';return;}
+  const key=compKey(d,card), one=c.run===1;
+  const same=key&&!one?items.filter(it=>compKey(d,it.title)===key):items;
+  const other=key&&!one?items.filter(it=>!same.includes(it)):[];
+  const bin=same.filter(it=>!it.auction).map(it=>it.price).sort((x,y)=>x-y), auc=same.filter(it=>it.auction);
+  const parts=[];
+  if(same.length)parts.push('<b>'+same.length+'</b> listed now');
+  if(bin.length)parts.push(bin.length>1?'asking <b>'+money(bin[0])+'–'+money(bin[bin.length-1])+'</b> (median '+money(bin[Math.floor((bin.length-1)/2)])+')':'asking <b>'+money(bin[0])+'</b>');
+  if(auc.length)parts.push(auc.length+' auction'+(auc.length===1?'':'s')+' live');
+  if(ctx.price&&!one)parts.push((ctx.kind==='sale'?'this sold for ':'last sold for ')+'<b>'+money(ctx.price)+'</b>');
+  const id='h-'+el.id, head=one?'Parallels of this card for sale':same.length?'Copies for sale now':'Other parallels for sale';
+  el.innerHTML='<section class="sec" aria-labelledby="'+id+'"><div class="sec-h"><h2 id="'+id+'">'+head+'</h2><span class="label">on eBay'+(c.num?' · #'+esc(c.num):'')+'</span></div>'+
+    (parts.length?'<p class="cp-sum">'+parts.join(' · ')+'</p>':'')+
+    (same.length?'<div class="grid-cards">'+same.slice(0,8).map(it=>copyCard(d,it)).join('')+'</div>':'')+
+    (other.length?(same.length?'<details class="cp-other"><summary>Other parallels of '+(c.num?'#'+esc(c.num):'this card')+' ('+other.length+')</summary><div class="grid-cards">'+other.slice(0,12).map(it=>copyCard(d,it)).join('')+'</div></details>'
+                               :'<div class="grid-cards">'+other.slice(0,8).map(it=>copyCard(d,it)).join('')+'</div>'):'')+
+    '<p class="bin-note">Live listings on eBay for this card number, refreshed about hourly. Affiliate links &middot; we may earn a commission.</p></section>';
+}
+function loadCopies(el,d,card,ctx){
+  if(!el)return;
+  el.innerHTML='';
+  const c=cardSpec({card});
+  if(!c.year)return;
+  const words=c.num?'':c.line.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!/^(topps|f1|formula|1|one|edition|card|cards)$/.test(w)).slice(0,3).join(' ');
+  if(!c.num&&!words)return;
+  const qs='driver='+encodeURIComponent(d.id)+'&year='+c.year+(c.num?'&num='+encodeURIComponent(c.num):'&words='+encodeURIComponent(words));
+  const owner=el.id+'|'+qs+'|'+(ctx.url||'');el.dataset.owner=owner;
+  const go=j=>{if(el.isConnected&&el.dataset.owner===owner)paintCopies(el,d,card,c,ctx,(j&&j.items)||[]);};
+  if(COPIES[qs]){go(COPIES[qs]);return;}
+  timeout(fetch('/api/ebay-card?'+qs).then(r=>r.ok?r.json():null).catch(()=>null),12000).then(j=>{if(j)COPIES[qs]=j;go(j);});
+}
+
 /* ---------- Buy It Now on eBay (driver boards) ----------
    /api/ebay-bin returns the driver's most valuable fixed-price listings (kept 90 minutes server-side).
    They link straight to eBay with the EPN campaign and a bin-<driver> tag; nothing is stored here. */
@@ -1653,9 +1711,10 @@ function renderSaleDetail(id){
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.raw||s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
       '<div id="sdComments"></div>'+
-    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
+    '</div></div>'+'<div id="sdCopies"></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
+  loadCopies($('#sdCopies'),d,s.card,{kind:'sale',price:s.price,url:s.url});
   mountComments($('#sdComments'),'item:'+id,'this card',{title:'Chat about this card'});
   refade(box);
   /* the driver's full history lands after first paint: refresh only the context, never the hero */
@@ -2012,9 +2071,10 @@ function renderLotDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
       '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours'+(liveRefreshed(a)?', and every few minutes in a lot\u2019s final 90 minutes \u2014 every minute at the very end \u2014 so the bid above can trail the live one by a minute or two':', so the bid above can trail the live one')+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
-    '<div id="ldComments"></div></div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
+    '<div id="ldComments"></div></div></div>'+'<div id="ldCopies"></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
+  loadCopies($('#ldCopies'),d,a.title,{kind:'lot',price:(lotLastSale(a)||{}).price,url:a.url});
   mountComments($('#ldComments'),'item:'+id,'this lot',{title:'Chat about this lot'});
   refade(box);
   if(!DRV_EXTRA[d.id])loadDriverSales(d.id).then(()=>{if(current==='lot'&&currentSale===id)fillLotContext(a,s);});
