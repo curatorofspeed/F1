@@ -229,6 +229,11 @@ a.media:hover img{transform:scale(1.03)}
 .dcard{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 14px}
 .dcard:hover{border-color:var(--muted)}
 .dcard .abbr{height:40px}
+.dcard{grid-template-columns:66px minmax(0,1fr) auto}
+.dcard .who>span+span{margin-top:2px}
+.dthumb{position:relative;display:grid;place-items:center;width:66px;height:90px;border-radius:7px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--tc,var(--line))}
+.dthumb img{width:100%;height:100%;object-fit:contain;padding:3px 3px 3px 6px}
+.dthumb .abbr{width:100%;height:100%;border:0;border-radius:0;background:none}
 .dcard .who a{text-decoration:none}
 .dcard .go{color:var(--muted);font-size:14px}
 .stretch::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
@@ -1107,7 +1112,8 @@ function buildSales(){
   (D.feed||[]).forEach(f=>add(byId[f.driver],f));
   out.sort((a,b)=>b.price-a.price);
   DATA.sales=out;
-  DATA.topByDriver={};
+  DATA.topByDriver={};DATA.topImgByDriver={};
+  out.forEach(s=>{if(s.img&&!DATA.topImgByDriver[s.d.id])DATA.topImgByDriver[s.d.id]=s;});   /* most valuable card with a photo */
   out.forEach(s=>{if(!DATA.topByDriver[s.d.id])DATA.topByDriver[s.d.id]=s;});
 }
 const SB=String(D.supabaseUrl||'').replace(/\/+$/,'');
@@ -1694,10 +1700,13 @@ function driverCard(d,mode){
   }else if(mode!=='compact'){
     if(cl)links.push('<a href="/'+esc(cl)+'">Checklist</a>');
     if(guide)links.push('<a href="/drivers/'+esc(d.id)+'">Price guide</a>');
-    links.push('<a href="'+esc(ebaySearch(d.name,false))+'" target="_blank" rel="noopener sponsored">eBay &nearr;</a>');
+    links.push('<a href="'+esc(ebayShortcuts(d,{tag:'grid'})[0][2])+'" target="_blank" rel="noopener sponsored">eBay &nearr;</a>');   /* "Ending soon", same wording as the board panel */
   }
-  return '<article class="card dcard" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'"><span class="abbr">'+esc(d.abbr)+'</span>'+
-    '<div class="who"><a class="stretch" href="'+esc(primary)+'"><b>'+esc(d.name)+'</b></a><span>'+esc(d.team)+' · '+meta+'</span></div>'+
+  /* the driver's most valuable card with a photo; initials if there's none (or it fails to load) */
+  const pic=(DATA.topImgByDriver||{})[d.id];
+  const thumb='<span class="dthumb">'+(pic?'<span class="abbr" hidden>'+esc(d.abbr)+'</span><img src="'+esc(pic.img)+'" alt="" title="'+esc(pic.card+' \u2014 '+money(pic.price))+'" loading="lazy" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'<span class="abbr">'+esc(d.abbr)+'</span>')+'</span>';
+  return '<article class="card dcard" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+thumb+
+    '<div class="who"><a class="stretch" href="'+esc(primary)+'"><b>'+esc(d.name)+'</b></a><span>'+esc(d.team)+'</span><span>'+meta+'</span></div>'+
     '<span class="go" aria-hidden="true">&rarr;</span>'+(links.length?'<div class="dlinks">'+links.join('')+'</div>':'')+'</article>';
 }
 const byTopSale=(a,b)=>((DATA.topByDriver[b.id]||{}).price||0)-((DATA.topByDriver[a.id]||{}).price||0)||a.name.localeCompare(b.name);
