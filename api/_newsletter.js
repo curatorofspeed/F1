@@ -117,7 +117,8 @@ async function sb(path, opts = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts,
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
   if (!r.ok) throw new Error(`Supabase ${path.split('?')[0]} → ${r.status}`);
-  return r.status === 204 || r.status === 201 ? null : r.json();
+  const t = await r.text();          // writes with return=minimal answer 201/200/204 with no body
+  return t ? JSON.parse(t) : null;
 }
 
 // the site's own data file: driver names, team colours, hand-entered top-10 boards, EPN campaign
