@@ -209,6 +209,14 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .lbx .abbr{font-size:10px}
 .lbx-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .lbx-empty{color:var(--muted);padding:6px 0}
+.lbx .vfc{color:var(--gold);font-weight:700}
+.vfstrip{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vfstrip h3{margin:0 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.vfstrip .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.vfstrip a{display:block;color:var(--muted);font-size:11px;line-height:1.3;text-decoration:none}
+.vfstrip a:hover{color:var(--text)}
+.vfstrip img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg2,#0b0c0e);margin-bottom:5px}
+.vfstrip b{display:block;color:var(--text);font-weight:600}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.msg.cm-new .bub{animation:none}}
 .ld-poll{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -980,7 +988,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         </section>
         <section class="sec" id="dLbSec" hidden aria-labelledby="h-dlb">
           <div class="sec-h"><h2 id="h-dlb">Top collectors</h2><a class="more" id="dLbJoin" href="#">Join the leaderboard &rarr;</a></div>
-          <div class="card pad lbx"><div class="holders"><ol id="dLb"></ol></div><p class="lbx-note" id="dLbNote"></p></div>
+          <div class="card pad lbx"><div class="holders"><ol id="dLb"></ol></div><div class="vfstrip" id="dLbVf" hidden></div><p class="lbx-note" id="dLbNote"></p></div>
         </section>
         <div id="dComments"></div>
       </section>
@@ -1656,11 +1664,18 @@ function renderDriverLb(d){
   if(!cl){sec.hidden=true;return;}
   const href='/'+cl+'#lb';
   $('#dLbJoin').href=href;
-  sbGet('/rest/v1/f1_leaderboard?driver_id=eq.'+encodeURIComponent(d.id)+'&select=handle,owned,numbered,ones,points&order=points.desc,updated_at.asc&limit=5').then(rows=>{
+  const vfImg=(k,t)=>SB+'/storage/v1/object/public/f1-verify/v/'+k+(t?'-t':'')+'.jpg';
+  sbGet('/rest/v1/f1_verified_cards?driver_id=eq.'+encodeURIComponent(d.id)+'&select=handle,card_label,print_run,photo_key&order=reviewed_at.desc&limit=8').then(rows=>{
+    if(sec.dataset.drv!==d.id)return;
+    rows=Array.isArray(rows)?rows:[];
+    const el=$('#dLbVf');el.hidden=!rows.length;
+    el.innerHTML=rows.length?'<h3>Verified cards &#10003;</h3><div class="g">'+rows.map(x=>'<a href="'+esc(vfImg(x.photo_key,false))+'" target="_blank" rel="noopener"><img src="'+esc(vfImg(x.photo_key,true))+'" alt="'+esc(x.card_label)+'" loading="lazy"><b>@'+esc(x.handle)+'</b>'+esc(x.card_label)+'</a>').join('')+'</div>':'';
+  });
+  sbGet('/rest/v1/f1_leaderboard?driver_id=eq.'+encodeURIComponent(d.id)+'&select=handle,owned,numbered,ones,points,verified&order=points.desc,updated_at.asc&limit=5').then(rows=>{
     if(sec.dataset.drv!==d.id)return;
     rows=Array.isArray(rows)?rows:[];
     sec.hidden=false;
-    $('#dLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,href,x.owned+' card'+(x.owned===1?'':'s')+' · '+x.ones+' 1/1'+(x.ones===1?'':'s'))).join(''):
+    $('#dLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,href,x.owned+' card'+(x.owned===1?'':'s')+' \u00b7 '+x.ones+' 1/1'+(x.ones===1?'':'s')+(x.verified?' \u00b7 <span class="vfc">\u2713 '+x.verified+' verified</span>':''))).join(''):
       '<li class="lbx-empty">No one’s on the '+esc(lastName(d.name))+' leaderboard yet.</li>';
     $('#dLbNote').innerHTML=rows.length?'Ranked by rarity from collectors’ own checklists (self-reported). <a href="'+esc(href)+'">Track your '+esc(lastName(d.name))+' collection &rarr;</a>':
       'Tick the '+esc(lastName(d.name))+' cards you own on the <a href="'+esc(href)+'">checklist</a>, then press &#127942; Join to be the first.';
@@ -1670,9 +1685,9 @@ let clLbDone=0;
 function renderOverallLb(){
   if(Date.now()-clLbDone<60000)return;        /* at most once a minute */
   clLbDone=Date.now();
-  sbGet('/rest/v1/f1_leaderboard_overall?select=handle,points,owned,ones,drivers&order=points.desc,updated_at.asc&limit=10').then(rows=>{
+  sbGet('/rest/v1/f1_leaderboard_overall?select=handle,points,owned,ones,drivers,verified&order=points.desc,updated_at.asc&limit=10').then(rows=>{
     rows=Array.isArray(rows)?rows:[];
-    $('#clLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,'#checklists',x.drivers+' driver'+(x.drivers===1?'':'s')+' · '+x.owned+' cards · '+x.ones+' 1/1'+(x.ones===1?'':'s'))).join(''):
+    $('#clLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,'#checklists',x.drivers+' driver'+(x.drivers===1?'':'s')+' \u00b7 '+x.owned+' cards \u00b7 '+x.ones+' 1/1'+(x.ones===1?'':'s')+(x.verified?' \u00b7 <span class="vfc">\u2713 '+x.verified+' verified</span>':''))).join(''):
       '<li class="lbx-empty">No collectors yet &mdash; be the first.</li>';
     $('#clLbSub').textContent=rows.length?'Top '+rows.length+' overall · self-reported':'Overall · self-reported';
   });

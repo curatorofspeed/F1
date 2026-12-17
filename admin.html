@@ -129,6 +129,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <nav class="jump" id="jumpNav">
       <a href="#social">📱 Social</a>
       <a href="#queue">🛡️ Queue</a>
+      <a href="#verify">📷 Verify</a>
       <a href="#consign">📦 Consign</a>
       <a href="#shop">🛍️ Shop</a>
       <a href="#offers">🤝 Offers</a>
@@ -218,6 +219,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <div class="msg" id="cmMsg"></div>
       <div id="cmList"></div>
+    </details>
+
+    <details class="card fold" id="verify" open style="scroll-margin-top:56px">
+      <summary>📷 Photo verifications</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <select id="vfStatus" style="width:auto"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+        <button class="ghost" id="vfLoad" type="button">Load</button>
+        <span style="font-size:12.5px;color:var(--muted)" id="vfCount"></span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Approve only when the photo shows <b>this card</b>, its <b>serial number</b> matching the print run, and the <b>handwritten code</b> shown in gold. Rejecting deletes the photo; approving adds a ✓ and verified points, and the photo appears in the collector&rsquo;s gallery and on the driver board.</p>
+      <div class="msg" id="vfMsg"></div>
+      <div id="vfList"></div>
     </details>
 
     <details class="card fold" id="collectors" style="scroll-margin-top:56px">
@@ -532,6 +545,57 @@ $('cmList').addEventListener('click',async e=>{
   try{ await rpc('admin_hide_comment',{p_secret:$('secret').value.trim(),p_id:id,p_hidden:hide});
        const r=cmRows.find(x=>x.id===id); if(r) r.hidden=hide; cmPaint(); cmSay(hide?'Hidden — it no longer shows on the site.':'Unhidden — it shows on the site again.'); }
   catch(err){ cmSay(err.message,true); b.disabled=false; }
+});
+/* ---- photo verifications (collectors' /25-and-rarer cards; approve or reject) ---- */
+let vfRows=[];
+const VF_REASONS=['The handwritten code isn\u2019t visible','The serial number isn\u2019t readable','The photo doesn\u2019t match this card','The photo is too blurry or dark','Not allowed'];
+function vfSay(t,err){ const m=$('vfMsg'); m.textContent=t; m.className='msg'+(err?' err':''); }
+function vfImgUrl(k,t){ return $('sbUrl').value.trim().replace(/\/+$/,'')+'/storage/v1/object/public/f1-verify/v/'+k+(t?'-t':'')+'.jpg'; }
+function vfPr(n){ return n===-4?'printing plate (1/1)':n===1?'1/1':'/'+n; }
+function vfCert(r){
+  if(!r.cert) return r.grader?cmEsc(r.grader)+' (no cert entered)':'raw';
+  const u=r.grader==='PSA'?'https://www.psacard.com/cert/'+encodeURIComponent(r.cert):r.grader==='CGC'?'https://www.cgccards.com/certlookup/'+encodeURIComponent(r.cert)+'/':r.grader==='SGC'?'https://gosgc.com/card-lookup':'https://www.beckett.com/grading/card-lookup';
+  return cmEsc(r.grader||'')+' cert <a href="'+u+'" target="_blank" rel="noopener">'+cmEsc(r.cert)+' ↗</a>';
+}
+function vfPaint(){
+  $('vfCount').textContent=vfRows.length+' loaded';
+  const st=$('vfStatus').value;
+  $('vfList').innerHTML=vfRows.length?vfRows.map(r=>
+    '<div class="qrow" style="display:grid;grid-template-columns:minmax(160px,300px) 1fr;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)">'+
+      (r.status==='rejected'?'<div style="color:var(--muted);font-size:12px">photo deleted</div>':'<a href="'+vfImgUrl(r.photo_key,false)+'" target="_blank" rel="noopener"><img src="'+vfImgUrl(r.photo_key,false)+'" alt="" loading="lazy" style="width:100%;max-height:380px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#000"></a>')+
+      '<div><div style="font-family:var(--mono,monospace);font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--gold,#d9b878)">'+cmEsc(r.challenge)+'</div>'+
+      '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">code that should be written in the photo</div>'+
+      '<div style="font-weight:700">'+cmEsc(r.card_label)+'</div>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">serial should read '+vfPr(r.print_run)+' · '+vfCert(r)+' · <b style="color:var(--txt)">@'+cmEsc(r.handle)+'</b>'+(r.collector_hidden?' (hidden)':'')+
+        ' · <a href="/'+cmEsc(r.driver)+'" target="_blank" rel="noopener">'+cmEsc(r.driver)+' ↗</a> · '+(r.submitted_at?'sent '+new Date(r.submitted_at).toLocaleString():'')+(r.reason?' · <b>'+cmEsc(r.reason)+'</b>':'')+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+
+        (st!=='approved'&&r.status!=='rejected'?'<button type="button" style="background:var(--green);color:#052" data-vf-ok="'+r.id+'">✓ Approve</button>':'')+
+        (r.status!=='rejected'?'<select data-vf-why="'+r.id+'" style="width:auto">'+VF_REASONS.map(x=>'<option>'+cmEsc(x)+'</option>').join('')+'</select><button type="button" style="background:var(--red);color:#400" data-vf-no="'+r.id+'">'+(r.status==='approved'?'Revoke & delete photo':'✕ Reject & delete photo')+'</button>':'')+
+      '</div></div></div>').join('')
+    :'<div style="color:var(--muted)">Nothing '+({pending:'waiting for review',approved:'approved yet',rejected:'rejected'}[st])+'.</div>';
+}
+$('vfLoad').onclick=async()=>{
+  vfSay('Loading…');
+  try{ vfRows=await rpc('admin_verifications',{p_secret:$('secret').value.trim(),p_status:$('vfStatus').value})||[]; vfPaint(); vfSay(''); }
+  catch(e){ vfSay(e.message,true); }
+};
+$('vfStatus').onchange=()=>$('vfLoad').click();
+$('vfList').addEventListener('click',async e=>{
+  const ok=e.target.closest('[data-vf-ok]'), no=e.target.closest('[data-vf-no]'); if(!ok&&!no) return;
+  const id=(ok||no).dataset[ok?'vfOk':'vfNo'], r=vfRows.find(x=>x.id===id); if(!r) return;
+  (ok||no).disabled=true;
+  try{
+    if(ok){ await rpc('admin_review_verification',{p_secret:$('secret').value.trim(),p_id:id,p_approve:true}); vfSay('Approved — @'+r.handle+'\u2019s card now shows ✓.'); }
+    else{
+      const why=document.querySelector('[data-vf-why="'+id+'"]').value;
+      await rpc('admin_review_verification',{p_secret:$('secret').value.trim(),p_id:id,p_approve:false,p_reason:why});
+      const url=$('sbUrl').value.trim().replace(/\/+$/,''), key=$('sbKey').value.trim();
+      await fetch(url+'/storage/v1/object/f1-verify',{method:'DELETE',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+        body:JSON.stringify({prefixes:['v/'+r.photo_key+'.jpg','v/'+r.photo_key+'-t.jpg']})});
+      vfSay('Rejected and the photo deleted. @'+r.handle+' sees: '+why+'.');
+    }
+    vfRows=vfRows.filter(x=>x.id!==id); vfPaint();
+  }catch(err){ vfSay(err.message,true); (ok||no).disabled=false; }
 });
 /* ---- collectors (leaderboard handles; hide offensive ones) ---- */
 let clRows=[];

@@ -106,7 +106,29 @@ h1 .dot{color:var(--teal);font-style:normal}
 .row.own{background:rgba(25,197,179,.07)}
 .row.own .tick{color:var(--teal)}
 .tick{width:14px;text-align:center;color:var(--dim);font-size:13px}
-.noteline{margin:-2px 6px 6px 33px}
+.noteline{margin:-2px 6px 6px 33px;display:flex;gap:6px;align-items:center}
+.noteline input{flex:1;min-width:0}
+.vfb{flex:0 0 auto;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--c1);color:var(--mut);font:700 11.5px 'Sora',system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.vfb:hover{color:var(--ink);border-color:var(--mut)}
+.vfb.ok{color:var(--c0);background:var(--gold);border-color:var(--gold)}
+.vfb.wait{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+.vfb.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.vf-card{font-size:13px;font-weight:700;margin:8px 0 4px}
+.vf-chal{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:.08em;text-align:center;padding:12px;border:2px dashed var(--gold);border-radius:10px;color:var(--gold);margin:10px 0}
+.vf-steps{margin:6px 0 0 18px;padding:0;font-size:12.5px;color:var(--mut)}
+.vf-steps li{margin:3px 0}
+.vf-img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--c0);margin:10px 0}
+.vf-row{display:flex;gap:8px}
+.vf-row>*{flex:1;min-width:0}
+.vf-tog{display:inline-flex;gap:4px;margin-top:8px}
+.vf-tog button{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--c1);color:var(--mut);font:700 11.5px 'Sora',system-ui,sans-serif;cursor:pointer}
+.vf-tog button.on{background:var(--ink);color:var(--c0);border-color:var(--ink)}
+.lbr{cursor:default}
+.lbr.has-vf{cursor:pointer}
+.lbr .vfc{color:var(--gold);font-weight:700}
+.lb-gal{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:6px 4px 12px 41px}
+.lb-gal a{display:block;color:var(--mut);font-size:10.5px;line-height:1.3}
+.lb-gal img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin-bottom:4px;background:var(--c0)}
 .noteline input{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:7px;color:var(--dia);font:400 12px 'JetBrains Mono';padding:6px 9px}
 .noteline input::placeholder{color:var(--dim)}
 
@@ -212,6 +234,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <section id="lb" aria-labelledby="lbH">
   <div class="lb-head"><h2 id="lbH">COLLECTOR LEADERBOARD<span class="dot">.</span></h2><button class="tb prime" id="lbJoin">&#127942; Join</button></div>
   <div class="gsub" style="margin:4px 0 0">Top Senna collectors on the Index, ranked by rarity: a 1/1 is 500 points, a /5 100, a /25 20, a base card 1. Self-reported.</div>
+  <div class="vf-tog" role="group" aria-label="Leaderboard"><button type="button" class="on" data-lbmode="all">All</button><button type="button" data-lbmode="vf">Verified &#10003;</button></div>
   <ol class="lb-list" id="lbList"></ol>
   <div class="lb-more" id="lbMore"></div>
 </section>
@@ -309,6 +332,37 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="gsub">Private code: <code id="lbMineCode" style="font-family:'JetBrains Mono',monospace">&bull;&bull;&bull;&bull;-&bull;&bull;&bull;&bull;-&bull;&bull;&bull;&bull;</code> <button class="tb" id="lbShowCode" style="padding:3px 8px">Show</button></div>
     <div class="lb-err" id="lbMErr"></div>
     <div class="drow"><button class="tb" id="lbForget">Use a different handle</button><button class="tb prime" id="lbClose">Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="vfdlg">
+  <h2 style="font-size:16px">VERIFY WITH A PHOTO<span class="dot" style="color:var(--teal)">.</span></h2>
+  <div class="vf-card" id="vfCard"></div>
+  <div id="vfStart">
+    <div class="gsub" style="margin-top:4px">Verified cards get a &#10003; on the leaderboard and count toward the Verified board. We&rsquo;ll give you a one-time code to photograph next to the card; we check the photo before it goes public.</div>
+    <div class="vf-row"><div><label>Graded? (optional)</label><select id="vfGrader"><option value="">Not graded</option><option>PSA</option><option>BGS</option><option>SGC</option><option>CGC</option></select></div>
+      <div><label>Cert number (optional)</label><input id="vfCert" inputmode="numeric" maxlength="20" placeholder="e.g. 84732910"></div></div>
+    <div class="lb-err" id="vfErr1"></div>
+    <div class="drow"><button class="tb" data-vfclose>Cancel</button><button class="tb prime" id="vfGo">Get my code</button></div>
+  </div>
+  <div id="vfShoot" hidden>
+    <div class="vf-chal" id="vfChal"></div>
+    <ol class="vf-steps">
+      <li>Write this code on a piece of paper.</li>
+      <li>Put the paper next to the card so the code and the serial number are both readable.</li>
+      <li>Take one clear photo and upload it below. It&rsquo;s resized and location data is removed before upload.</li>
+    </ol>
+    <label>Photo</label><input type="file" id="vfFile" accept="image/*">
+    <img class="vf-img" id="vfPrev" alt="" hidden>
+    <div class="gsub" id="vfExp" style="margin-top:6px"></div>
+    <div class="lb-err" id="vfErr2"></div>
+    <div class="drow"><button class="tb" data-vfclose>Later</button><button class="tb prime" id="vfSend" disabled>Submit for review</button></div>
+  </div>
+  <div id="vfState" hidden>
+    <img class="vf-img" id="vfStImg" alt="">
+    <div class="gsub" id="vfStTxt" style="margin-top:4px"></div>
+    <div class="lb-err" id="vfErr3"></div>
+    <div class="drow"><button class="tb" id="vfDrop">Remove</button><button class="tb" id="vfAgain" hidden>Try again</button><button class="tb prime" data-vfclose>Close</button></div>
   </div>
 </dialog>
 
@@ -447,7 +501,7 @@ function render(){
           <span class="nm">${p.p}${p.x?`<span class="ex">${p.x}</span>`:""}</span>
           <span class="pr ${p.pr>0&&p.pr<=25||isOne(p)?"hot":""}">${prTxt(p)}</span>
           <a class="go" href="${ebay(q)}" target="_blank" rel="noopener" aria-label="Search eBay">↗</a>
-        </div>${o?`<div class="noteline"><input data-note="${encodeURIComponent(pid)}" placeholder="serial · grade · paid" value="${(state.owned[pid].n||"").replace(/"/g,"&quot;")}"></div>`:""}`);
+        </div>${o?`<div class="noteline"><input data-note="${encodeURIComponent(pid)}" placeholder="serial · grade · paid" value="${(state.owned[pid].n||"").replace(/"/g,"&quot;")}">${vfBtn(pid,p)}</div>`:""}`);
       }
       if(!rows.length)continue;
       const cardQ=`${s.q} ${c.no!=="—"&&c.no!=="TN"?c.no:""}`.trim();
@@ -642,7 +696,7 @@ const lbMe=()=>{try{return JSON.parse(localStorage.getItem(LBK)||"null")}catch(e
 const lbOn=()=>{try{return localStorage.getItem(LBP)==="1"}catch(e){return false}};
 const lbSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const lbEsc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let lbRows=[],lbAll=false,lbT=null;
+let lbRows=[],lbAll=false,lbT=null,lbMode="all",lbOpen="";
 async function lbRpc(fn,body){
   const r=await fetch(LB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:LB.key,Authorization:"Bearer "+LB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>null);
@@ -660,7 +714,8 @@ async function lbPush(){
 async function lbLoad(){
   if(!LB.url)return;
   try{
-    const r=await fetch(LB.url+"/rest/v1/f1_leaderboard?driver_id=eq."+encodeURIComponent(LB.driver)+"&select=handle,owned,numbered,ones,points&order=points.desc,updated_at.asc&limit=100",{headers:{apikey:LB.key,Authorization:"Bearer "+LB.key}});
+    const r=await fetch(LB.url+"/rest/v1/f1_leaderboard?driver_id=eq."+encodeURIComponent(LB.driver)+"&select=handle,owned,numbered,ones,points,verified,verified_points"+
+      (lbMode==="vf"?"&verified=gt.0&order=verified_points.desc,updated_at.asc":"&order=points.desc,updated_at.asc")+"&limit=100",{headers:{apikey:LB.key,Authorization:"Bearer "+LB.key}});
     lbRows=r.ok?await r.json():[];
   }catch(e){lbRows=[]}
   lbPaint();
@@ -670,13 +725,132 @@ function lbPaint(){
   const at=mine?lbRows.findIndex(x=>String(x.handle).toLowerCase()===mine):-1;
   const show=lbAll?lbRows.slice(0,25):lbRows.slice(0,5);
   if(at>=show.length)show.push(lbRows[at]);
-  $id("lbList").innerHTML=lbRows.length?show.map(x=>{const i=lbRows.indexOf(x);return `<li class="lbr${i===at?" me":""}"><span class="rk">${i+1}</span><span class="t"><b>@${lbEsc(x.handle)}${i===at?" (you)":""}</b><span>${x.owned} card${x.owned===1?"":"s"} · ${x.numbered} numbered · ${x.ones} 1/1${x.ones===1?"":"s"}</span></span><span class="pz">${Number(x.points).toLocaleString()} pts</span></li>`}).join("")
-    :`<li class="lb-empty">No one’s on the Senna leaderboard yet. Tick the cards you own below, then join to be the first.</li>`;
+  const vfm=lbMode==="vf";
+  $id("lbList").innerHTML=lbRows.length?show.map(x=>{const i=lbRows.indexOf(x),open=lbOpen===String(x.handle);return `<li class="lbr${i===at?" me":""}${x.verified?" has-vf":""}"${x.verified?` data-lbh="${lbEsc(x.handle)}" tabindex="0" role="button" aria-expanded="${open}"`:""}><span class="rk">${i+1}</span><span class="t"><b>@${lbEsc(x.handle)}${i===at?" (you)":""}</b><span>${x.owned} card${x.owned===1?"":"s"} \u00b7 ${x.numbered} numbered \u00b7 ${x.ones} 1/1${x.ones===1?"":"s"}${x.verified?` \u00b7 <span class="vfc">\u2713 ${x.verified} verified</span>`:""}</span></span><span class="pz">${Number(vfm?x.verified_points:x.points).toLocaleString()} pts</span></li>${open?`<li class="lb-gal" id="lbGal">Loading photos\u2026</li>`:""}`}).join("")
+    :`<li class="lb-empty">${vfm?"No verified Senna collections yet. Verify a /25-or-rarer card with a photo to be the first.":"No one\u2019s on the Senna leaderboard yet. Tick the cards you own below, then join to be the first."}</li>`;
+  if(lbOpen&&$id("lbGal"))lbGallery(lbOpen);
   $id("lbMore").innerHTML=(lbRows.length>5?`<button type="button" id="lbAllBtn">${lbAll?"Show top 5":"Show top "+Math.min(25,lbRows.length)}</button>`:"<span></span>")+
     `<span>${lbRows.length} collector${lbRows.length===1?"":"s"}</span>`;
   const b=$id("lbJoin");
   b.textContent=me?(lbOn()?(at>=0?"\u{1F3C6} You’re #"+(at+1):"\u{1F3C6} @"+me.handle):"\u{1F3C6} Publish"):"\u{1F3C6} Join";
 }
+/* ---------- photo verification ----------
+   /25-and-rarer cards (and printing plates) on this checklist can be verified: the server issues a one-time code,
+   the collector photographs the card beside it, the browser re-encodes the photo (dropping EXIF/GPS) into a full
+   image and a thumbnail, uploads both to the one path issued for that card, then submits it for review. */
+const VFOK=p=>p.pr===-4||(p.pr>=1&&p.pr<=25);
+const DBPIDS=new Set();for(const s0 of DB)for(const c0 of s0.cards)for(const p0 of c0.pars)DBPIDS.add(id(s0.set,c0,p0));
+let VF={},vfCur=null,vfBlobs=null;
+const vfImg=(k,t)=>LB.url+"/storage/v1/object/public/f1-verify/v/"+k+(t?"-t":"")+".jpg";
+function vfBtn(pid,p){
+  if(!VFOK(p)||!DBPIDS.has(pid)||!LB.url)return"";
+  const v=VF[pid],e=encodeURIComponent(pid);
+  if(!v)return `<button type="button" class="vfb" data-vf="${e}">\u{1F4F7} Verify</button>`;
+  const m={approved:["ok","✓ Verified"],pending:["wait","⏳ In review"],awaiting_photo:["wait","\u{1F4F7} Finish"],rejected:["bad","✕ Not approved"],expired:["","\u{1F4F7} Verify"]}[v.status]||["","\u{1F4F7} Verify"];
+  return `<button type="button" class="vfb ${m[0]}" data-vf="${e}">${m[1]}</button>`;
+}
+async function vfLoad(){
+  const me=lbMe();if(!me||!LB.url){VF={};return}
+  try{const rows=await lbRpc("verify_mine",{p_handle:me.handle,p_code:me.code,p_driver:LB.driver});VF={};for(const v of rows)if(!VF[v.card_key])VF[v.card_key]=v;render()}catch(e){console.warn("verify list failed",e)}
+}
+function vfLabel(pid){
+  for(const s0 of DB)for(const c0 of s0.cards)for(const p0 of c0.pars)if(id(s0.set,c0,p0)===pid)
+    return{label:(s0.set+" · #"+c0.no+" "+c0.name+" · "+p0.p+" "+prTxt(p0)).replace(/\s+/g," ").trim().slice(0,200),pr:p0.pr};
+  return null;
+}
+const vfD=()=>$id("vfdlg");
+function vfShow(x){["vfStart","vfShoot","vfState"].forEach(k=>$id(k).hidden=k!==x);["vfErr1","vfErr2","vfErr3"].forEach(k=>$id(k).textContent="")}
+function vfOpen(pid){
+  const me=lbMe();
+  if(!me){$id("lbJoin").click();$id("lbErr").textContent="Create a handle first — verified cards count toward your leaderboard score.";return}
+  const info=vfLabel(pid);if(!info)return;
+  vfCur={pid,info,v:VF[pid]||null};vfBlobs=null;
+  $id("vfCard").textContent=info.label;
+  const v=vfCur.v;
+  if(!v||v.status==="expired"){$id("vfGrader").value="";$id("vfCert").value="";vfShow("vfStart")}
+  else if(v.status==="awaiting_photo")vfShoot(v);
+  else vfState(v);
+  vfD().showModal();
+}
+function vfShoot(v){
+  vfCur.v=v;vfBlobs=null;
+  $id("vfChal").textContent=v.challenge;$id("vfFile").value="";$id("vfPrev").hidden=true;$id("vfSend").disabled=true;
+  $id("vfExp").textContent="This code works until "+new Date(v.expires_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".";
+  vfShow("vfShoot");
+}
+function vfState(v){
+  vfCur.v=v;
+  const img=$id("vfStImg");img.hidden=v.status==="rejected";if(!img.hidden)img.src=vfImg(v.photo_key,false);
+  $id("vfStTxt").innerHTML=v.status==="approved"?"<b>✓ Verified.</b> This card counts toward the Verified board"+(lbOn()?"":" once you show your Senna collection on the leaderboard")+", and the photo appears in your leaderboard gallery."
+    :v.status==="pending"?"<b>⏳ Waiting for review.</b> Photos are usually checked within a day. Code: "+lbEsc(v.challenge)+"."
+    :"<b>✕ Not approved:</b> "+lbEsc(v.reason||"the photo didn’t show the card clearly")+". You can try again with a new photo.";
+  $id("vfAgain").hidden=v.status!=="rejected";
+  $id("vfDrop").hidden=v.status==="rejected";
+  $id("vfDrop").textContent=v.status==="approved"?"Remove verification":"Withdraw";
+  vfShow("vfState");
+}
+async function vfShrink(file,max,q){
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  let b=null;for(let qq=q;qq>=.5;qq-=.1){b=await new Promise(r=>cv.toBlob(r,"image/jpeg",qq));if(b&&b.size<1900000)break}
+  return b;
+}
+async function vfUpload(name,blob){
+  const r=await fetch(LB.url+"/storage/v1/object/f1-verify/"+name,{method:"POST",headers:{apikey:LB.key,Authorization:"Bearer "+LB.key,"Content-Type":"image/jpeg","cache-control":"max-age=86400"},body:blob});
+  if(r.ok)return;
+  const t=await r.text().catch(()=>"");
+  if(/exist|duplicate/i.test(t))return;          /* a retry after a half-finished upload */
+  throw new Error("Upload failed — try again.");
+}
+(function(){
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-vf]");if(b){e.preventDefault();e.stopPropagation();vfOpen(decodeURIComponent(b.dataset.vf))}},true);
+  document.querySelectorAll("[data-vfclose]").forEach(b=>b.onclick=()=>vfD().close());
+  $id("vfGo").onclick=async()=>{
+    const me=lbMe();$id("vfGo").disabled=true;
+    try{const v=await lbRpc("verify_start",{p_handle:me.handle,p_code:me.code,p_driver:LB.driver,p_card_key:vfCur.pid,p_card_label:vfCur.info.label,
+        p_print_run:vfCur.info.pr,p_grader:$id("vfGrader").value||null,p_cert:$id("vfCert").value.trim()||null});
+      VF[vfCur.pid]=v;render();vfShoot(v)}
+    catch(err){$id("vfErr1").textContent=err.message}
+    finally{$id("vfGo").disabled=false}
+  };
+  $id("vfFile").onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];vfBlobs=null;$id("vfSend").disabled=true;$id("vfErr2").textContent="";
+    if(!f)return;
+    try{const full=await vfShrink(f,1600,.86),thumb=await vfShrink(f,480,.8);
+      if(!full||!thumb)throw 0;
+      vfBlobs={full,thumb};const pv=$id("vfPrev");pv.src=URL.createObjectURL(full);pv.hidden=false;$id("vfSend").disabled=false}
+    catch(err){$id("vfErr2").textContent="That file couldn’t be read. Use a JPEG or PNG photo (on iPhone, choose Photo Library or Take Photo)."}
+  };
+  $id("vfSend").onclick=async()=>{
+    const me=lbMe(),v=vfCur.v;if(!vfBlobs)return;
+    $id("vfSend").disabled=true;$id("vfSend").textContent="Uploading…";
+    try{await vfUpload("v/"+v.photo_key+".jpg",vfBlobs.full);await vfUpload("v/"+v.photo_key+"-t.jpg",vfBlobs.thumb);
+      const nv=await lbRpc("verify_submit",{p_handle:me.handle,p_code:me.code,p_id:v.id});VF[vfCur.pid]=nv;render();vfState(nv)}
+    catch(err){$id("vfErr2").textContent=err.message;$id("vfSend").disabled=false}
+    finally{$id("vfSend").textContent="Submit for review"}
+  };
+  $id("vfDrop").onclick=async()=>{
+    const me=lbMe(),v=vfCur.v;
+    if(v.status==="approved"&&!confirm("Remove the verification and delete the photo? The card stays ticked; you can verify it again later."))return;
+    try{await lbRpc("verify_withdraw",{p_handle:me.handle,p_code:me.code,p_id:v.id});
+      await fetch(LB.url+"/storage/v1/object/f1-verify",{method:"DELETE",headers:{apikey:LB.key,Authorization:"Bearer "+LB.key,"Content-Type":"application/json"},
+        body:JSON.stringify({prefixes:["v/"+v.photo_key+".jpg","v/"+v.photo_key+"-t.jpg"]})}).catch(()=>{});
+      delete VF[vfCur.pid];render();vfD().close();lbLoad()}
+    catch(err){$id("vfErr3").textContent=err.message}
+  };
+  $id("vfAgain").onclick=()=>{delete VF[vfCur.pid];vfCur.v=null;$id("vfGrader").value="";$id("vfCert").value="";vfShow("vfStart")};
+})();
+async function lbGallery(h){
+  const g=$id("lbGal");if(!g)return;
+  try{const r=await fetch(LB.url+"/rest/v1/f1_verified_cards?driver_id=eq."+encodeURIComponent(LB.driver)+"&handle=eq."+encodeURIComponent(h)+"&select=card_label,print_run,photo_key,grader&order=print_run.asc",{headers:{apikey:LB.key,Authorization:"Bearer "+LB.key}});
+    const rows=r.ok?await r.json():[];
+    if(!$id("lbGal"))return;
+    $id("lbGal").innerHTML=rows.length?rows.map(x=>`<a href="${vfImg(x.photo_key,false)}" target="_blank" rel="noopener"><img src="${vfImg(x.photo_key,true)}" alt="${lbEsc(x.card_label)}" loading="lazy">${lbEsc(x.card_label)}</a>`).join(""):"No photos to show.";
+  }catch(e){$id("lbGal").textContent="Photos couldn’t load."}
+}
+
 (function(){
   const d=$id("lbdlg"),show=x=>["lbNew","lbRestore","lbCode","lbMine"].forEach(k=>$id(k).hidden=k!==x);
   const mine=()=>{const me=lbMe();$id("lbMineH").textContent="@"+me.handle;$id("lbPub").checked=lbOn();$id("lbMineCode").textContent="••••-••••-••••";$id("lbShowCode").textContent="Show";
@@ -696,11 +870,11 @@ function lbPaint(){
   };
   $id("lbRestoreGo").onclick=async()=>{
     const h=$id("lbRH").value.trim(),c=$id("lbRC").value.trim().toUpperCase();$id("lbRErr").textContent="";
-    try{const j=await lbRpc("collector_check",{p_handle:h,p_code:c});lbSet(LBK,JSON.stringify({handle:j.handle,code:c}));mine();lbPaint()}
+    try{const j=await lbRpc("collector_check",{p_handle:h,p_code:c});lbSet(LBK,JSON.stringify({handle:j.handle,code:c}));mine();lbPaint();vfLoad()}
     catch(e){$id("lbRErr").textContent=e.message}
   };
   $id("lbCopy").onclick=async()=>{try{await navigator.clipboard.writeText($id("lbCodeV").textContent);$id("lbCopy").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($id("lbCodeV"));const s=getSelection();s.removeAllRanges();s.addRange(r);$id("lbCopy").textContent="Select & copy"}};
-  $id("lbDone").onclick=()=>{d.close();lbLoad()};
+  $id("lbDone").onclick=()=>{d.close();lbLoad();vfLoad()};
   $id("lbClose").onclick=()=>d.close();
   $id("lbShowCode").onclick=()=>{const me=lbMe();const shown=$id("lbShowCode").textContent==="Hide";$id("lbMineCode").textContent=shown?"••••-••••-••••":me.code;$id("lbShowCode").textContent=shown?"Show":"Hide"};
   $id("lbPub").onchange=async e=>{
@@ -709,14 +883,20 @@ function lbPaint(){
     else{lbSet(LBP,null);try{await lbRpc("collector_leave",{p_handle:me.handle,p_code:me.code,p_driver:LB.driver})}catch(err){$id("lbMErr").textContent=err.message}lbLoad()}
     mine();
   };
-  $id("lbForget").onclick=()=>{if(confirm("Forget @"+lbMe().handle+" on this device? Your published scores stay on the leaderboard; you can restore the handle later with its code.")){lbSet(LBK,null);lbSet(LBP,null);$id("lbErr").textContent="";show("lbNew");lbPaint()}};
+  $id("lbForget").onclick=()=>{if(confirm("Forget @"+lbMe().handle+" on this device? Your published scores stay on the leaderboard; you can restore the handle later with its code.")){lbSet(LBK,null);lbSet(LBP,null);$id("lbErr").textContent="";show("lbNew");lbPaint();VF={};render()}};
   $id("lbMore").addEventListener("click",e=>{if(e.target.id==="lbAllBtn"){lbAll=!lbAll;lbPaint()}});
+  const tg=h=>{lbOpen=lbOpen===h?"":h;lbPaint()};
+  $id("lbList").addEventListener("click",e=>{const r=e.target.closest("[data-lbh]");if(r&&!e.target.closest("a"))tg(r.dataset.lbh)});
+  $id("lbList").addEventListener("keydown",e=>{const r=e.target.closest("[data-lbh]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tg(r.dataset.lbh)}});
+  document.querySelectorAll("[data-lbmode]").forEach(b=>b.onclick=()=>{lbMode=b.dataset.lbmode;lbOpen="";
+    document.querySelectorAll("[data-lbmode]").forEach(x=>x.classList.toggle("on",x===b));lbLoad()});
 })();
 
 renderTV();
 render();
 initAccount();
 lbLoad();
+vfLoad();
 if(lbMe()&&lbOn())lbPush();   /* keep a published score in step with this device */
 </script>
 </body>
