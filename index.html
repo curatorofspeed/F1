@@ -314,6 +314,10 @@ a.media:hover img{transform:scale(1.03)}
 .eshop-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
 .eshop-h h2{margin:4px 0 0}
 .eshop-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+.eshop-supply{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:-4px 0 14px;font-size:13px;color:var(--muted)}
+.eshop-supply .jl-live{width:8px;height:8px;margin-right:0}
+.eshop-supply b{color:var(--txt);font-family:var(--mono)}
+.eshop-trend{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .eshop-t{position:relative;display:flex;flex-direction:column;gap:3px;min-height:76px;padding:13px 34px 13px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--tc,var(--gold));color:var(--txt);text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
 .eshop-t b{font-weight:700;font-size:15px}
 .eshop-t span{font-size:12px;line-height:1.35;color:var(--muted)}
@@ -990,6 +994,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
               <div><p class="eyebrow" style="margin:0">Shop on eBay</p><h2 id="h-dshop">Find your next <span id="dShopName">F1</span> card</h2></div>
               <span class="label">Affiliate links &middot; we may earn a commission</span>
             </div>
+            <p class="eshop-supply" id="dSupply" hidden></p>
             <div class="eshop-g" id="dEbay"></div>
           </div>
         </section>
@@ -1365,6 +1370,39 @@ function loadCopies(el,d,card,ctx){
   const go=j=>{if(el.isConnected&&el.dataset.owner===owner)paintCopies(el,d,card,c,ctx,(j&&j.items)||[]);};
   if(COPIES[qs]){go(COPIES[qs]);return;}
   timeout(fetch('/api/ebay-card?'+qs).then(r=>r.ok?r.json():null).catch(()=>null),12000).then(j=>{if(j)COPIES[qs]=j;go(j);});
+}
+
+/* ---------- eBay supply (driver boards) ----------
+   The radar saves each driver's eBay listing count once a day (f1_ebay_supply: listings, auctions, Buy It Now).
+   The board shows the latest count and, once a week of counts exists, how it moved against a week earlier.
+   More listings isn't good or bad, so the trend stays one neutral colour. */
+const SUPPLY={};
+function paintSupply(d,rows){
+  const el=$('#dSupply');
+  if(!el)return;
+  const r=rows&&rows[0];
+  if(!r||!r.total){el.hidden=true;el.innerHTML='';return;}
+  const n=v=>Number(v||0).toLocaleString('en-US'), day=x=>Date.parse(x+'T00:00:00Z');
+  const ago=Math.round((day(TODAY)-day(r.day))/864e5);
+  const wk=rows.find(x=>{const g=(day(r.day)-day(x.day))/864e5;return g>=6&&g<=8;});
+  let trend;
+  if(wk&&wk.total){
+    const pct=Math.round((r.total-wk.total)/wk.total*100);
+    trend=pct===0?'Flat on last week':(pct>0?'▲ ':'▼ ')+Math.abs(pct)+'% on last week';
+  }else trend='Counted daily since '+fmtDate(rows[rows.length-1].day);
+  el.innerHTML='<span class="jl-live" aria-hidden="true"></span><span><b>'+n(r.total)+'</b> '+esc(lastName(d.name))+' cards on eBay '+(ago<=0?'today':ago===1?'yesterday':'on '+fmtDate(r.day))+
+    ' &middot; '+n(r.auctions)+' auction'+(r.auctions===1?'':'s')+' &middot; '+n(r.fixed_price)+' Buy It Now</span><span class="eshop-trend">'+trend+'</span>';
+  el.hidden=false;
+}
+function loadSupply(d){
+  const id=d.id;
+  if(SUPPLY[id]){paintSupply(d,SUPPLY[id]);return;}
+  $('#dSupply').hidden=true;
+  sbGet('f1_ebay_supply?driver_id=eq.'+encodeURIComponent(id)+'&order=day.desc&limit=9&select=day,total,auctions,fixed_price').then(rows=>{
+    if(!Array.isArray(rows))return;
+    SUPPLY[id]=rows;
+    if(current==='driver'&&currentDriver===id)paintSupply(byId[id],rows);
+  });
 }
 
 /* ---------- Buy It Now on eBay (driver boards) ----------
@@ -2722,6 +2760,7 @@ function renderDriverBoard(d){
   $('#dLinks').innerHTML=links.join('');
   $('#dShopName').textContent=lastName(d.name);
   $('#dEbay').innerHTML=ebayTiles(d,{tag:'board'});
+  loadSupply(d);
 
   const bidTotal=auctions.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   const wait=DATA.live==='loading';
