@@ -997,6 +997,43 @@ def _final_from_sold_search(slug: str, title: str, driver_id: str):
         if hit: return hit, "any-title"
     return None, None
 
+def ebay_census():
+    """How many F1 card listings eBay has right now, by buying option — overall and per driver.
+    Read-only: one Browse call per driver (limit=1 plus buying-option counts); nothing is saved."""
+    ad = next(a for a in ADAPTERS if a.source == "ebay")
+    tok = ad.token()
+    if not tok:
+        return
+    def counts(q):
+        try:
+            r = requests.get(ad.SEARCH, timeout=25, params={"q": q, "category_ids": "261328", "limit": 1,
+                             "fieldgroups": "BUYING_OPTION_REFINEMENTS"},
+                             headers={"Authorization": "Bearer " + tok, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
+            j = r.json()
+        except Exception as e:
+            return 0, {}, str(e)[:80]
+        dist = {x.get("buyingOption"): x.get("matchCount") for x in ((j.get("refinement") or {}).get("buyingOptionDistributions") or [])}
+        return j.get("total") or 0, dist, None
+    tot, dist, err = counts("(f1, formula, f2, f3)")
+    print(f"[census] every F1/Formula/F2/F3 card single on eBay US: {tot:,} listings | by buying option: {dist} {err or ''}")
+    rows = []
+    for d in DRIVERS:
+        t, ds, err = counts(f"{d['aliases'][0]} (f1, formula, f2, f3)")
+        rows.append((d["id"], t, ds.get("AUCTION", 0), ds.get("FIXED_PRICE", 0)))
+        if err:
+            print(f"[census] {d['id']}: error {err}")
+        time.sleep(0.4)
+    print(f"[census] summed over the 93 drivers (a card naming two drivers counts twice): "
+          f"{sum(r[1] for r in rows):,} listings, {sum(r[2] for r in rows):,} auctions, {sum(r[3] for r in rows):,} fixed price")
+    over50 = [r for r in rows if r[2] > 50]
+    print(f"[census] drivers with more than 50 auctions (beyond what each run sees): {len(over50)}, "
+          f"auctions past the 50: {sum(r[2] - 50 for r in over50):,}")
+    for r in sorted(rows, key=lambda r: -r[1])[:15]:
+        print(f"[census]   {r[0]:<12} {r[1]:>6,} total | {r[2]:>5,} auctions | {r[3]:>6,} fixed price")
+    jr = [r for r in rows if r[0] in JUNIOR_IDS]
+    print(f"[census] juniors: {sum(r[1] for r in jr):,} listings ({sum(r[2] for r in jr):,} auctions, {sum(r[3] for r in jr):,} fixed price)")
+
+
 def retire_ended_ebay():
     """eBay live listings come from the Browse API, which only sees active items: once one
     ends there is no final price to fetch. A day past its end date, a still-pending eBay
@@ -1488,11 +1525,13 @@ if __name__ == "__main__":
     ap.add_argument("--diagnose", action="store_true", help="render Goldin once and report what it returns")
     ap.add_argument("--probe", action="store_true", help="try queryType variants to find sold/ended lots")
     ap.add_argument("--only", default="", help="comma-separated sources to run, e.g. fanatics (default: all)")
+    ap.add_argument("--ebay-census", action="store_true", help="count eBay's F1 listings by buying option; saves nothing")
     ap.add_argument("--closing", action="store_true", help="refresh only Goldin lots closing soon (run every ~10 min near the close)")
     a = ap.parse_args()
     if a.closing: sys.exit(closing_run(dry=a.dry_run))
     if a.selftest: sys.exit(selftest())
     if a.diagnose: sys.exit(diagnose())
     if a.probe: sys.exit(probe_sold())
+    if a.ebay_census: sys.exit(ebay_census())
     run(dry=a.dry_run, ignore_robots=a.ignore_robots,
         only={x.strip() for x in a.only.split(",") if x.strip()} or None)

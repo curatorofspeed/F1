@@ -7,7 +7,7 @@ on:
       mode:
         description: "ingest mode"
         type: choice
-        options: [run, diagnose, dry-run, probe]
+        options: [run, diagnose, dry-run, probe, ebay-census]
         default: run
       only:
         description: "only these sources, comma-separated (e.g. ebay); blank = all"
@@ -66,6 +66,7 @@ jobs:
             diagnose) ARG=--diagnose ;;
             dry-run)  ARG=--dry-run ;;
             probe)    ARG=--probe ;;
+            ebay-census) ARG=--ebay-census ;;
             *)        ARG= ;;
           esac
           if [ -n "$ONLY" ]; then
