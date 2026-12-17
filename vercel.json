@@ -52,5 +52,11 @@
       "source": "/newsletter/:week",
       "destination": "/api/newsletter-issue?week=:week"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/send-newsletter",
+      "schedule": "0 14 * * 5"
+    }
   ]
 }
