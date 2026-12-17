@@ -366,20 +366,38 @@ def build_sale(source: str, source_item_id: str, url: str, title: str,
 # DEDUP — same physical card seen twice -> keep the higher sale.
 # Identity key: cert if present, else (driver,set,parallel,serial,grade).
 # ----------------------------------------------------------------------------
+def _days_apart(a, b) -> int:
+    try:
+        return abs((dt.date.fromisoformat(str(a)[:10]) - dt.date.fromisoformat(str(b)[:10])).days)
+    except Exception:
+        return 0          # a missing date: treat as the same sale, as before
+
+
 def dedup(sales: list[Sale]) -> list[Sale]:
-    best: dict = {}
+    """Merge only true duplicates, keeping the higher price:
+      - the same listing found twice (same source + item id), e.g. under two drivers' searches;
+      - the same graded card (same cert) reported twice within a week, e.g. with and without
+        buyer's premium. The same cert selling again weeks later is a resale and stays separate.
+    Until Dec 2026 this also merged any two listings sharing driver + set + parallel + serial +
+    grade (no year, card number or title), which silently dropped about a third of distinct cards."""
+    out: list[Sale] = []
+    pos_by_id: dict = {}
+    pos_by_cert: dict = {}
     for s in sales:
-        if s.cert:
-            key = ("cert", s.cert)
-        else:
-            key = (s.driver_id, (s.set_name or "").lower(), (s.parallel or "").lower(),
-                   s.serial or "", s.grade)
-        cur = best.get(key)
-        if cur is None or (s.price_usd or 0) > (cur.price_usd or 0):
-            if cur is not None:
-                s.flags = list(set(s.flags + ["deduped_keep_higher"]))
-            best[key] = s
-    return list(best.values())
+        i = pos_by_id.get((s.source, s.source_item_id)) if s.source_item_id else None
+        if i is None and s.cert:
+            i = next((j for j in pos_by_cert.get(s.cert, []) if _days_apart(out[j].sale_date, s.sale_date) <= 7), None)
+        if i is None:
+            out.append(s)
+            i = len(out) - 1
+        elif (s.price_usd or 0) > (out[i].price_usd or 0):
+            s.flags = sorted(set(s.flags + ["deduped_keep_higher"]))
+            out[i] = s
+        if s.source_item_id:
+            pos_by_id[(s.source, s.source_item_id)] = i
+        if s.cert and i not in pos_by_cert.setdefault(s.cert, []):
+            pos_by_cert[s.cert].append(i)
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -1223,6 +1241,25 @@ def selftest():
     dpass = len(dd) == 1 and dd[0].price_usd == 79300
     ok &= dpass
     print(f"{'PASS' if dpass else 'FAIL'}  [dedup] same cert kept higher -> {len(dd)} row @ ${dd[0].price_usd:,}")
+    # different cards that share driver / set / parallel / grade are NOT duplicates (the old coarse key merged these)
+    c1 = build_sale("test", "x1", "u", "2020 Topps Chrome F1 Refractor #1 Lewis Hamilton", 400, sale_date="2026-07-01")
+    c2 = build_sale("test", "x2", "u", "2024 Topps Chrome F1 Refractor #44 Lewis Hamilton", 90, sale_date="2026-07-02")
+    dd2 = dedup([c1, c2])
+    p2 = len(dd2) == 2
+    ok &= p2
+    print(f"{'PASS' if p2 else 'FAIL'}  [dedup] two different Hamilton Refractors both kept -> {len(dd2)} rows")
+    # the same listing found twice (e.g. under two drivers' searches) is one
+    r1 = build_sale("test", "same-id", "u", "2025 Topps Dynasty F1 Patch Auto #DAP-AAN Kimi Antonelli 3/5", 9000)
+    r2 = build_sale("test", "same-id", "u", "2025 Topps Dynasty F1 Patch Auto #DAP-AAN Kimi Antonelli 3/5", 9000)
+    p3 = len(dedup([r1, r2])) == 1
+    ok &= p3
+    print(f"{'PASS' if p3 else 'FAIL'}  [dedup] same listing found twice -> 1 row")
+    # the same cert selling again two months later is a resale, not a duplicate
+    s1 = build_sale("test", "y1", "u", "2025 Chrome Sapphire Red #8 Antonelli RC 3/5 PSA 10 cert 160002312", 60000, sale_date="2026-07-01")
+    s2 = build_sale("test", "y2", "u", "2025 Chrome Sapphire Red #8 Antonelli RC 3/5 PSA 10 cert 160002312", 79300, sale_date="2026-09-01")
+    p4 = len(dedup([s1, s2])) == 2
+    ok &= p4
+    print(f"{'PASS' if p4 else 'FAIL'}  [dedup] same cert resold two months later -> {len(dedup([s1, s2]))} rows")
     # Goldin JSON sniffing: nested backend payload -> lots -> normalized dicts
     mock = {"results": [{"hits": [
         {"objectID": "x1", "slug": "antonelli-sapphire",
