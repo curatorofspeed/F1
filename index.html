@@ -1003,20 +1003,36 @@ function ebaySearch(name,sold){
 }
 /* eBay shortcuts for a driver board: the searches collectors actually run. Modern drivers search
    Topps; legends search the name (vintage cards). customid tags EPN reports by board. */
-function ebayShortcuts(d){
+function ebayShortcuts(d,o){
+  o=o||{};
   const legend=tierOf(d)==='legend', ln=lastName(d.name);
   const base=legend?d.name+' card':d.name+' Topps';   /* listings say "F1" or "Formula 1"; eBay treats them as different words */
-  const u=(q,p)=>wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&_sacat=212'+p+'&customid='+encodeURIComponent('board-'+d.id));
-  const out=[
-    ['Ending soon','Auctions closing next',u(base,'&LH_Auction=1&_sop=1')],
-    ['Buy It Now','Newest listings first',u(base,'&LH_BIN=1&_sop=10')],
+  const u=(q,p)=>wrapEbay('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&_sacat=212'+p+'&customid='+encodeURIComponent((o.tag||'board')+'-'+d.id));
+  const out=[];
+  /* sale and lot pages lead with the card on screen: year + driver + card number finds every copy and parallel */
+  if(o.card){
+    const c=cardSpec({card:o.card});
+    const q=c.num&&c.year?[c.year,d.name,c.num].join(' '):[c.year,d.name].concat(c.line.split(/\s+/).filter(w=>!/^(topps|f1|formula|1|one|edition)$/i.test(w)).slice(0,3)).filter(Boolean).join(' ');
+    out.push(['This card',c.num?'Every copy of #'+c.num:'Other copies on eBay',u(q,'')]);
+  }
+  out.push(['Ending soon','Auctions closing next',u(base,'&LH_Auction=1&_sop=1')]);
+  if(!o.card)out.push(['Buy It Now','Newest listings first',u(base,'&LH_BIN=1&_sop=10')]);   /* six tiles either way: "This card" takes its slot */
+  out.push(
     ['PSA 10s','Graded gem mint',u(base+' PSA 10','')],
     ['Autographs','Signed '+ln+' cards',u(base+' (auto,autograph,signed)','')]
-  ];
+  );
   if(!legend&&d.rookieYear>=2020)out.push(['Rookie cards',d.rookieYear+' Topps Chrome rookies',u(d.rookieYear+' Topps Chrome '+d.name+' rookie','')]);
   else out.push(['1/1s','SuperFractors and one-of-ones',u(base+' (1/1,superfractor)','')]);
   out.push(['Sold prices','What they actually sold for',u(base,'&LH_Sold=1&LH_Complete=1&_sop=13')]);
   return out;
+}
+const ebayTiles=(d,o)=>ebayShortcuts(d,o).map(([t,sub,href])=>'<a class="eshop-t" href="'+esc(href)+'" target="_blank" rel="noopener sponsored"><b>'+esc(t)+'</b><span>'+esc(sub)+'</span><i aria-hidden="true">&nearr;</i><span class="vh"> (opens eBay)</span></a>').join('');
+/* the same panel on sale and lot pages, scoped to the driver and led by the card on screen */
+function ebayPanel(d,o){
+  return '<section class="sec" aria-labelledby="'+o.id+'"><div class="card pad eshop" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
+    '<div class="eshop-h"><div><p class="eyebrow" style="margin:0">Shop on eBay</p><h2 id="'+o.id+'">Find your next '+esc(lastName(d.name))+' card</h2></div>'+
+    '<span class="label">Affiliate links &middot; we may earn a commission</span></div>'+
+    '<div class="eshop-g">'+ebayTiles(d,o)+'</div></div></section>';
 }
 function fmtDate(s){
   s=String(s||'');
@@ -1292,7 +1308,7 @@ function renderSaleDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(s.raw||s.card)+'</p>':'')+
       '<p class="sd-note">Price as reported by '+esc(src)+(href?'; the original listing has the full photos and description':'')+'.</p>'+
-    '</div></div><div id="sdRest"></div>';
+    '</div></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
   refade(box);
@@ -1452,7 +1468,7 @@ function renderLotDetail(id){
       '</div>'+
       (c.head!==s.card?'<p class="sd-title"><span class="label">Listing title</span><br>'+esc(String(a.raw_title||a.title||'').trim())+'</p>':'')+
       '<p class="sd-note">The Index checks '+esc(src)+' every 6 hours, so the bid above can trail the live one'+(endMs(a)!==null?' and the closing time is '+esc(src)+'\u2019s as of that check':'')+' \u2014 '+esc(src)+' has the live bid and the final close.</p>'+
-    '</div></div><div id="ldRest"></div>';
+    '</div></div>'+ebayPanel(d,{id:'h-ldshop',tag:'lot',card:a.title})+'<div id="ldRest"></div>';
   document.title=d.name+' \u2014 '+c.head+' \u00b7 live at '+money(s.price)+' | F1 Card Index';
   fillLotContext(a,s);
   refade(box);
@@ -1938,7 +1954,7 @@ function renderDriverBoard(d){
   if(guide)links.push('<a class="btn ghost" href="/drivers/'+esc(d.id)+'">Price guide</a>');
   $('#dLinks').innerHTML=links.join('');
   $('#dShopName').textContent=lastName(d.name);
-  $('#dEbay').innerHTML=ebayShortcuts(d).map(([t,sub,href])=>'<a class="eshop-t" href="'+esc(href)+'" target="_blank" rel="noopener sponsored"><b>'+esc(t)+'</b><span>'+esc(sub)+'</span><i aria-hidden="true">&nearr;</i><span class="vh"> (opens eBay)</span></a>').join('');
+  $('#dEbay').innerHTML=ebayTiles(d,{tag:'board'});
 
   const bidTotal=auctions.reduce((a,x)=>a+(Number(x.current_bid)||0),0);
   const wait=DATA.live==='loading';
