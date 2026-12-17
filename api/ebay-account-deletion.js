@@ -27,10 +27,16 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'GET') {
-    const token = process.env.EBAY_VERIFICATION_TOKEN || '';
+    // `openssl rand -hex 32 | pbcopy` copies a trailing newline, and a pasted value keeps it
+    const raw = process.env.EBAY_VERIFICATION_TOKEN;
+    const token = (raw || '').trim();
     const code = req.query && req.query.challenge_code ? String(req.query.challenge_code) : '';
-    if (!/^[A-Za-z0-9_-]{32,80}$/.test(token)) {
+    if (!raw) {
       res.status(503).json({ error: 'verification token not configured' });
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]{32,80}$/.test(token)) {
+      res.status(503).json({ error: 'verification token must be 32-80 characters of A-Z a-z 0-9 _ -', length: token.length });
       return;
     }
     if (!code) {
