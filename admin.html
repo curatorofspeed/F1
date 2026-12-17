@@ -49,6 +49,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .jump a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 12px;white-space:nowrap}
 .jump a:hover{color:var(--gold);border-color:var(--gold)}
+/* jumping to a section lands it below the sticky bar, however many rows the bar wraps to (--jumph is measured) */
+#dash [id]{scroll-margin-top:calc(var(--jumph,56px) + 10px)}
 #social,#queue,.card,.statgrid{scroll-margin-top:56px}
 .fold>summary{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;list-style:none;padding:2px 0;user-select:none}
 .fold>summary::-webkit-details-marker{display:none}
@@ -169,7 +171,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
     <div class="statgrid" id="stats"></div>
 
-    <details class="card fold" id="queue" open style="scroll-margin-top:56px">
+    <details class="card fold" id="queue" open>
       <summary>🛡️ Moderation queue</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <input id="qDriver" placeholder="driver filter (blank = all)" style="max-width:220px">
@@ -183,7 +185,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="qList"></div>
     </details>
 
-    <details class="card fold" id="social" open style="scroll-margin-top:56px">
+    <details class="card fold" id="social" open>
       <summary>📱 Social studio <span class="soc-now" id="socNow"></span></summary>
       <div class="soc">
         <div class="soc-prev"><div id="socialStage"></div></div>
@@ -233,7 +235,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </details>
 
-    <details class="card fold" id="comments" open style="scroll-margin-top:56px">
+    <details class="card fold" id="comments" open>
       <summary>💬 Comments</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="cmLoad" type="button">Load recent comments</button>
@@ -244,7 +246,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="cmList"></div>
     </details>
 
-    <details class="card fold" id="verify" open style="scroll-margin-top:56px">
+    <details class="card fold" id="verify" open>
       <summary>📷 Photo verifications</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <select id="vfStatus" style="width:auto"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
@@ -256,7 +258,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="vfList"></div>
     </details>
 
-    <details class="card fold" id="collectors" style="scroll-margin-top:56px">
+    <details class="card fold" id="collectors">
       <summary>🏆 Collectors</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="clLoad" type="button">Load collectors</button>
@@ -267,7 +269,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="clList"></div>
     </details>
 
-    <details class="card fold" id="consign" open style="scroll-margin-top:56px">
+    <details class="card fold" id="consign" open>
       <summary>📦 Seller listings</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="cnLoad" type="button">Load submissions</button>
@@ -286,7 +288,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="cnList"></div>
     </details>
 
-    <details class="card fold" id="shop" open style="scroll-margin-top:56px">
+    <details class="card fold" id="shop" open>
       <summary>🛍️ Shop listings</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="shLoad" type="button">Load listings</button>
@@ -326,7 +328,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="shList"></div>
     </details>
 
-    <details class="card fold" id="offers" open style="scroll-margin-top:56px">
+    <details class="card fold" id="offers" open>
       <summary>🤝 Offers</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="ofLoad" type="button">Load offers</button>
@@ -343,7 +345,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div id="ofList"></div>
     </details>
 
-    <details class="card fold" id="gear" open style="scroll-margin-top:56px">
+    <details class="card fold" id="gear" open>
       <summary>🛒 Amazon Gear</summary>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <button class="ghost" id="gzLoad" type="button">Load catalog</button>
@@ -464,6 +466,8 @@ $('loadBtn').onclick=async()=>{
 
 /* Posts use the name a driver races under ("Kimi Antonelli", not the "Andrea Kimi
    Antonelli" some listings carry). The studio gets its own copy; moderation keeps raw titles. */
+(function(){ const nav=document.getElementById('jumpNav'); if(!nav||!window.ResizeObserver) return;
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--jumph',nav.offsetHeight+'px')).observe(nav); })();
 const SOC_NAME_FIX=[[/\bAndrea\s+Kimi\s+Antonelli\b/gi,'Kimi Antonelli']];
 /* the studio stays folded away if it was folded last time */
 try{ if(localStorage.getItem('f1ci_soc_open')==='0'){ const el=document.getElementById('social'); if(el) el.open=false; } }catch(e){}
