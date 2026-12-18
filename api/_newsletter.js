@@ -231,7 +231,7 @@ async function buildIssue(opts = {}) {
     campid: (D && D.ebayCampid) || '5339157397',
     lead, leadLast, topSales, records: records.slice(0, 3), ending, justListed, supply, news,
     totals: { sales: week.length, volume: week.reduce((a, s) => a + s.price, 0), live: live.length },
-    week, live, drivers: byId,
+    week, live, drivers: byId, lastCopy,   // lastCopy: the blog's sale articles (api/_blog.js)
     hasContent: !!(lead || ending.length || justListed.length),
   };
 }
@@ -471,4 +471,6 @@ async function saveIssue(issue) {
       preheader: preheaderFor(issue), html: renderIssue(issue, { web: true }) }) });
 }
 
-module.exports = { buildIssue, renderIssue, subjectFor, preheaderFor, pruneBounces, saveIssue, weekKey, sb, SITE, esc, isOtherSite };
+module.exports = { buildIssue, renderIssue, subjectFor, preheaderFor, pruneBounces, saveIssue, weekKey, sb, SITE, esc, isOtherSite,
+  // shared with the blog (api/_blog.js)
+  siteData, hash36, fixNames, cleanTitle, shortCard, gradeOf, normSource, compKey, isOne, isAuto, money, fmtDay };

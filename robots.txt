@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://f1cardindex.com/sitemap.xml
+Sitemap: https://www.f1cardindex.com/blog/sitemap.xml

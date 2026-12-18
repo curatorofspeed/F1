@@ -4,6 +4,9 @@
   "functions": {
     "api/pop.js": {
       "maxDuration": 60
+    },
+    "api/newsletter-preview.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [
@@ -56,6 +59,30 @@
     {
       "source": "/newsletter/:week",
       "destination": "/api/newsletter-issue?week=:week"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/newsletter-issue?blog=index"
+    },
+    {
+      "source": "/blog/feed.xml",
+      "destination": "/api/newsletter-issue?blog=feed"
+    },
+    {
+      "source": "/blog/sitemap.xml",
+      "destination": "/api/newsletter-issue?blog=sitemap"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/newsletter-issue?blog=post&slug=:slug"
+    },
+    {
+      "source": "/api/blog-admin",
+      "destination": "/api/newsletter-preview"
+    },
+    {
+      "source": "/api/blog-drafts",
+      "destination": "/api/newsletter-preview?blog=cron"
     },
     {
       "source": "/api/ebay-pop",

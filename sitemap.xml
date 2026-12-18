@@ -37,6 +37,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.f1cardindex.com/blog</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.f1cardindex.com/sets/2020-topps-chrome-f1</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>

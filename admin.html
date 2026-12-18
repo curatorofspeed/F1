@@ -89,6 +89,32 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .nl-meta{font-size:13px;color:var(--muted);line-height:1.6}
 .nl-meta b{color:var(--txt)}
 #nlFrame{width:100%;max-width:680px;height:640px;border:1px solid var(--line);border-radius:12px;background:#0c0d0e}
+/* blog: drafts by Claude from the Index's data → review → publish */
+.bl-sel{width:auto;min-width:230px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px 11px;font-size:14px;font-family:inherit}
+.bl-key{margin:10px 0 0;padding:10px 12px;border:1px solid var(--amber);border-radius:8px;font-size:13px;line-height:1.5;color:var(--amber)}
+.bl-key b{color:var(--txt)}
+.bl-h{margin:16px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bl-h span{color:var(--txt)}
+.bl-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:3px 12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 6px;color:var(--txt);font-weight:400}
+.bl-row:hover,.bl-row.on{border-color:var(--gold)}
+.bl-k{grid-row:1/3;align-self:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.bl-row b{font-size:14px;line-height:1.35}
+.bl-m{font-size:12px;color:var(--muted)}
+.bl-m em{font-style:normal}.bl-m .warn{color:var(--amber)}.bl-m .bad{color:var(--red)}
+.bl-ed{margin-top:12px;padding:14px;border:1px solid var(--gold);border-radius:12px;background:var(--panel2)}
+.bl-ed-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.bl-ed-h b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.bl-f{display:block;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.bl-f input,.bl-f textarea{display:block;margin-top:5px}
+.bl-f textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px 11px;font-family:inherit;font-size:14px;line-height:1.55;resize:vertical}
+#blBody{min-height:340px}
+.bl-checks{margin:0 0 12px;padding:9px 12px;border:1px solid var(--amber);border-radius:8px;font-size:12.5px;line-height:1.5;color:var(--amber)}
+.bl-checks.ok{border-color:var(--line);color:var(--green)}
+.bl-facts>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.bl-facts pre{max-height:300px;overflow:auto;margin:8px 0 0;font-size:11.5px;line-height:1.45;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word}
+.bl-acts{margin-top:12px}
+.bl-view{font-size:13px;color:var(--gold)}
+#blFrame{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
 @media (max-width:820px){.soc{grid-template-columns:1fr}#socialStage{height:380px}.soc-row>.soc-l{width:100%}}
 .qrow{display:grid;grid-template-columns:24px 52px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .qrow.live{border-left:3px solid var(--amber)}
@@ -156,6 +182,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <a href="#queue">🛡️ Approval Queue</a>
       <a href="#social">📱 Social studio</a>
       <a href="#nlStudio" id="nlJump">📬 Newsletter preview</a>
+      <a href="#blogStudio">📝 Blog drafts</a>
       <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">🗄️ Supabase ↗</a>
       <a href="https://github.com/curatorofspeed/F1/actions" target="_blank" rel="noopener">⚙️ GitHub Actions ↗</a>
       <a href="https://resend.com/emails" target="_blank" rel="noopener">✉️ Resend ↗</a>
@@ -166,6 +193,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <a href="#queue">🛡️ Queue</a>
       <a href="#social">📱 Social</a>
       <a href="#nlStudio">📬 Newsletter</a>
+      <a href="#blogStudio">📝 Blog</a>
       <a href="#verify">📷 Verify</a>
       <a href="#consign">📦 Consign</a>
       <a href="#shop">🛍️ Shop</a>
@@ -257,6 +285,47 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="nl-meta" id="nlMeta" hidden></div>
         <iframe id="nlFrame" title="This week's newsletter" sandbox="allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
         <p class="soc-note">Nothing here sends to the list. A test goes only to the address above, with "[Test]" in the subject. The Friday send is still switched off.</p>
+      </div>
+    </details>
+
+    <details class="card fold" id="blogStudio" open>
+      <summary>📝 Blog <span class="soc-now" id="blNow"></span></summary>
+      <div class="bl-adm">
+        <div class="soc-row">
+          <button class="ghost" id="blLoad" type="button">↻ Load posts</button>
+          <select id="blKind" class="bl-sel" aria-label="What the next draft is about">
+            <option value="">Whatever is due next</option>
+            <option value="sale">Big sale or new record</option>
+            <option value="roundup">Weekly roundup</option>
+            <option value="just_listed">Just listed: 1/1s &amp; autos</option>
+            <option value="release">New release</option>
+          </select>
+          <button id="blWrite" type="button">✍️ Write a draft now</button>
+        </div>
+        <div class="msg" id="blMsg" role="status" aria-live="polite"></div>
+        <div class="bl-key" id="blKey" hidden>Drafts need an Anthropic API key. Create one in the Claude Console, then add it in Vercel → Settings → Environment Variables as <b>ANTHROPIC_API_KEY</b> and redeploy. Until then nothing is written.</div>
+        <div id="blList"></div>
+        <div class="bl-ed" id="blEd" hidden>
+          <div class="bl-ed-h"><b id="blEdKind"></b><span id="blEdMeta"></span></div>
+          <label class="bl-f">Title<input id="blTitle" maxlength="110"></label>
+          <label class="bl-f">Summary · shown in previews and search results, about 155 characters<textarea id="blSummary" rows="2" maxlength="260"></textarea></label>
+          <label class="bl-f">Article · each section starts with “## Heading”; leave a blank line between paragraphs<textarea id="blBody" rows="18" spellcheck="true"></textarea></label>
+          <div class="bl-checks" id="blChecks" hidden></div>
+          <details class="bl-facts"><summary>Facts this draft was written from</summary><pre id="blFacts"></pre></details>
+          <div class="soc-row bl-acts">
+            <button id="blSave" type="button">💾 Save</button>
+            <button class="ghost" id="blPrev" type="button">👀 Preview</button>
+            <button id="blPub" type="button" style="background:var(--green);color:#052">✓ Publish</button>
+            <button class="ghost" id="blUnpub" type="button" hidden>Unpublish</button>
+            <button class="ghost" id="blRestore" type="button" hidden>Back to drafts</button>
+            <button class="ghost" id="blRewrite" type="button">↻ Rewrite</button>
+            <button class="ghost" id="blReject" type="button">✕ Reject</button>
+            <a class="bl-view" id="blView" target="_blank" rel="noopener" hidden>View live ↗</a>
+            <button class="ghost" id="blClose" type="button">Close</button>
+          </div>
+          <iframe id="blFrame" title="Post preview" sandbox="allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
+        </div>
+        <p class="soc-note" style="margin-top:12px">A draft is written every day at 13:00 UTC when there’s something new: a release inside three weeks, the roundup on Mondays, new 1/1s and autos on Thursdays, otherwise a new driver record or a big sale. Claude writes it only from the Index’s data, and any number it used that isn’t in those facts is flagged here. Nothing goes live until you publish it.</p>
       </div>
     </details>
 
@@ -536,6 +605,120 @@ $('loadBtn').onclick=async()=>{
     catch(e){ say('Test failed: '+e.message,'err'); }
     b.disabled=false;
   };
+})();
+/* ---- blog: drafts written by Claude from the Index's data; edit, preview, publish (POST /api/blog-admin → api/_blog.js) ---- */
+(function(){
+  const $i=id=>document.getElementById(id);
+  const sec=()=>(($i('secret')||{}).value||'').trim();
+  const say=(t,tone)=>{ const m=$i('blMsg'); if(m){ m.textContent=t; m.style.color=tone==='err'?'var(--red)':tone==='ok'?'var(--green)':''; } };
+  const esc_=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const KIND={sale:'Sale spotlight',roundup:'Weekly roundup',just_listed:'Just listed',release:'New release'};
+  const when=iso=>{ if(!iso) return ''; const d=new Date(iso); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); };
+  let posts=[], cur=null, dirty=false, busy=false;
+  async function call(body){
+    const r=await fetch('/api/blog-admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({secret:sec()},body))});
+    const j=await r.json().catch(()=>({error:'HTTP '+r.status}));
+    if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+    return j;
+  }
+  function row(p){
+    const meta=p.status==='failed'?'<em class="bad">Draft failed: '+esc_(p.error||'unknown error')+'</em>'
+      :(p.checks&&p.checks.length?'<em class="warn">⚠ '+p.checks.length+' number'+(p.checks.length===1?'':'s')+' to check</em> · ':'')+esc_(p.status==='published'?'live since '+when(p.published_at):'written '+when(p.created_at));
+    return '<button type="button" class="bl-row'+(cur&&cur.id===p.id?' on':'')+'" data-bl="'+p.id+'"><span class="bl-k">'+esc_(KIND[p.kind]||p.kind)+'</span><b>'+esc_(p.title||'(untitled)')+'</b><span class="bl-m">'+meta+'</span></button>';
+  }
+  function paint(){
+    const groups=[['To review',p=>p.status==='draft'||p.status==='failed'],['Published',p=>p.status==='published'],['Rejected',p=>p.status==='rejected']];
+    $i('blList').innerHTML=groups.map(([h,f])=>{ const rows=posts.filter(f); return rows.length?'<p class="bl-h">'+h+' <span>'+rows.length+'</span></p>'+rows.map(row).join(''):''; }).join('')||'<p class="soc-note" style="margin-top:12px">No posts yet.</p>';
+    const n=posts.filter(p=>p.status==='draft').length;
+    $i('blNow').textContent='· '+n+' to review';
+  }
+  async function load(quiet){
+    if(!sec()){ if(!quiet) say('Enter the admin passphrase above first.','err'); return; }
+    if(!quiet) say('Loading posts…');
+    try{ const j=await call({action:'blog-list'}); posts=j.posts||[]; $i('blKey').hidden=!!j.hasKey; paint(); if(!quiet) say(posts.length?'':'No posts yet — write the first draft above.'); }
+    catch(e){ if(!quiet) say('Couldn’t load posts: '+e.message,'err'); }
+  }
+  function buttons(st){
+    const show=(id,on)=>{ const b=$i(id); if(b) b.hidden=!on; };
+    show('blSave',st!=='failed'); show('blPrev',st!=='failed'); show('blPub',st==='draft'); show('blUnpub',st==='published');
+    show('blRestore',st==='rejected'); show('blReject',st==='draft'); show('blRewrite',st!=='published'); show('blView',st==='published');
+    $i('blRewrite').textContent=st==='failed'?'↻ Try again':'↻ Rewrite';
+  }
+  function checks(c){
+    const box=$i('blChecks');
+    if(!cur||cur.status==='failed'){ box.hidden=true; return; }
+    box.hidden=false;
+    if(c&&c.length){ box.className='bl-checks'; box.innerHTML='⚠ Not in the facts this draft was written from: <b>'+c.map(esc_).join('</b>, <b>')+'</b>. Check or remove them before publishing.'; }
+    else { box.className='bl-checks ok'; box.textContent='✓ Every number in this draft matches the facts it was written from.'; }
+  }
+  async function open(id){
+    if(dirty&&cur&&cur.id!==id&&!confirm('Discard your unsaved edits to “'+cur.title+'”?')) return;
+    say('Opening…');
+    try{
+      const j=await call({action:'blog-get',id}); cur=j.post; dirty=false;
+      $i('blEdKind').textContent=KIND[cur.kind]||cur.kind;
+      $i('blEdMeta').textContent=[cur.status==='published'?'Live at /blog/'+cur.slug:cur.status==='failed'?'Failed after '+cur.attempts+' attempt'+(cur.attempts===1?'':'s'):cur.status==='rejected'?'Rejected':'Draft', cur.model||'', cur.usage&&cur.usage.ms?Math.round(cur.usage.ms/1000)+'s to write':''].filter(Boolean).join(' · ');
+      $i('blTitle').value=cur.title||''; $i('blSummary').value=cur.summary||''; $i('blBody').value=j.text||'';
+      $i('blFacts').textContent=JSON.stringify(cur.facts||{},null,2);
+      const v=$i('blView'); v.href='/blog/'+encodeURIComponent(cur.slug);
+      buttons(cur.status); checks(cur.checks);
+      $i('blFrame').hidden=true; $i('blEd').hidden=false; paint();
+      say(cur.status==='failed'?'This draft failed: '+(cur.error||'')+' Try again, or leave it.':'',cur.status==='failed'?'err':'');
+      $i('blEd').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){ say('Couldn’t open it: '+e.message,'err'); }
+  }
+  async function save(){
+    if(!cur) return;
+    const j=await call({action:'blog-save',id:cur.id,title:$i('blTitle').value,summary:$i('blSummary').value,text:$i('blBody').value});
+    cur=Object.assign(cur,j.post); dirty=false; checks(cur.checks);
+    const i=posts.findIndex(p=>p.id===cur.id); if(i>=0) posts[i]=Object.assign(posts[i],{title:cur.title,summary:cur.summary,checks:cur.checks});
+    paint();
+  }
+  async function act(label,fn){
+    if(busy) return; busy=true;
+    try{ await fn(); }catch(e){ say(label+' failed: '+e.message,'err'); }
+    busy=false;
+  }
+  const status=async(action,done)=>{ if(dirty) await save(); const j=await call({action,id:cur.id}); cur=Object.assign(cur,j.post); await load(true); buttons(cur.status); open(cur.id).then(()=>say(done(cur),'ok')); };
+  ['blTitle','blSummary','blBody'].forEach(id=>{ const el=$i(id); if(el) el.addEventListener('input',()=>{ dirty=true; }); });
+  $i('blList').addEventListener('click',e=>{ const b=e.target.closest('[data-bl]'); if(b) open(+b.dataset.bl); });
+  $i('blLoad').onclick=()=>load(false);
+  $i('blSave').onclick=()=>act('Save',async()=>{ say('Saving…'); await save(); say('Saved.','ok'); });
+  $i('blPrev').onclick=()=>act('Preview',async()=>{
+    if(dirty) await save();
+    say('Building the preview…');
+    const j=await call({action:'blog-preview',id:cur.id});
+    const f=$i('blFrame'); f.srcdoc=String(j.html).replace('<head>','<head><base target="_blank">'); f.hidden=false;
+    say('Preview below — this is how the post will look on the site.','ok');
+  });
+  $i('blPub').onclick=()=>act('Publish',async()=>{
+    if(cur.checks&&cur.checks.length&&!confirm('This draft has '+cur.checks.length+' number'+(cur.checks.length===1?'':'s')+' that aren’t in its facts ('+cur.checks.join(', ')+'). Publish anyway?')) return;
+    say('Publishing…'); await status('blog-publish',p=>'Published — live at /blog/'+p.slug+' (the list page catches up within 5 minutes).');
+  });
+  $i('blUnpub').onclick=()=>act('Unpublish',async()=>{ if(!confirm('Take “'+cur.title+'” off the site? It goes back to drafts.')) return; say('Unpublishing…'); await status('blog-unpublish',()=>'Unpublished — back in drafts. Cached copies clear within 5 minutes.'); });
+  $i('blRestore').onclick=()=>act('Restore',async()=>{ say('Moving it back to drafts…'); await status('blog-restore',()=>'Back in drafts.'); });
+  $i('blReject').onclick=()=>act('Reject',async()=>{ say('Rejecting…'); await status('blog-reject',()=>'Rejected. It won’t be written again; “Back to drafts” undoes this.'); });
+  $i('blRewrite').onclick=()=>act('Rewrite',async()=>{
+    if(cur.status!=='failed'&&!confirm('Rewrite this draft from the same facts? Your edits will be replaced.')) return;
+    say('Claude is rewriting it from the same facts — this can take up to a minute…');
+    const j=await call({action:'blog-rewrite',id:cur.id});
+    if(!j.done){ say('Rewrite failed: '+(j.error||'unknown error'),'err'); return; }
+    dirty=false; await load(true); await open(cur.id); say('Rewritten. Check it, then publish.','ok');
+  });
+  $i('blClose').onclick=()=>{ if(dirty&&!confirm('Discard your unsaved edits?')) return; cur=null; dirty=false; $i('blEd').hidden=true; paint(); say(''); };
+  $i('blWrite').onclick=()=>act('Writing',async()=>{
+    if(!sec()){ say('Enter the admin passphrase above first.','err'); return; }
+    const kind=$i('blKind').value, b=$i('blWrite'); b.disabled=true;
+    say('Claude is writing a draft'+(kind?' ('+KIND[kind]+')':'')+' from the Index’s data — this can take up to a minute…');
+    try{
+      const j=await call({action:'blog-write',kind:kind||null});
+      await load(true);
+      if(j.done&&j.post){ await open(j.post.id); say('New draft: “'+j.post.title+'”. Check it, then publish.','ok'); }
+      else say(j.error?'The draft failed: '+j.error:(j.reason||'Nothing to write right now.'),j.error?'err':'');
+    }finally{ b.disabled=false; }
+  });
+  /* load the list once the dashboard has the passphrase */
+  setTimeout(()=>{ if(sec()) load(true); },800);
 })();
 const SOC_NAME_FIX=[[/\bAndrea\s+Kimi\s+Antonelli\b/gi,'Kimi Antonelli']];
 /* the studio stays folded away if it was folded last time */

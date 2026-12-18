@@ -83,6 +83,8 @@ ${rows.length ? `<ul class="list">${items}</ul>` : '<p class="empty">Issues appe
 }
 
 module.exports = async (req, res) => {
+  // the blog's pages share this function (Vercel Hobby deploys at most 12): /blog → ?blog=… (vercel.json)
+  if (req.query && req.query.blog) return require('./_blog').handlePublic(req, res);
   const week = String((req.query && req.query.week) || '');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   try {

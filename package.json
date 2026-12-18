@@ -1,0 +1,8 @@
+{
+  "name": "f1cardindex",
+  "private": true,
+  "description": "F1 Card Index: static pages plus Vercel functions in api/. The SDK is used by the blog's drafts (api/_blog.js).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}
