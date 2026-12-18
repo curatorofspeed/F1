@@ -128,18 +128,29 @@
   }
   /* set page: the photo gallery (the set's top sales with photos) and the header's market line */
   const bigImg = u => /i\.ebayimg\.com\/.*\/s-l\d+\./.test(u) ? u.replace(/s-l\d+\./, 's-l1600.') : u;
+  /* a set's box on its colour panel (tools/data/set-boxes.js): sized and placed per box, and cut to
+     its outline when the image has a white background */
+  const boxArt = (box, alt) => box ? `<span class="box" style="--size:${box.size || '82%'};--ox:${box.ox || '50%'};--oy:${box.oy || '50%'}` +
+    `${box.shape ? ';--shape:' + box.shape : ''}"><img src="${esc(box.img)}" alt="${esc(alt || '')}" decoding="async"></span>` : '';
   function gallery(m, set, drivers) {
-    const pics = m ? m.top.filter(s => s.img).slice(0, 4) : [];
+    const pics = m ? m.top.filter(s => s.img).slice(0, set.box ? 3 : 4) : [];
+    const note = set.upcoming ? 'Out ' + esc(set.released) + '. Photos of the biggest sales will show here once they’re logged.' : 'Photos of the biggest sales will show here once they’re logged.';
+    const item = (s, i, chip) => {
+      const d = who(drivers, s.d), short = shortTitle(s.t, d.name), meta = [srcName(s.src), grade(s.t), fmtDate(s.dt)].filter(Boolean).join(' · ');
+      return `<button type="button" class="${i || chip ? 'sp-gal-th' : 'sp-gal-main'}" data-i="${i}" data-img="${esc(bigImg(s.img))}" data-href="${esc(saleHref(s))}" ` +
+        `data-p="${money(s.p)}" data-cap="${esc(d.name + ' · ' + short)}" data-m="${esc(meta)}" aria-label="${esc('Enlarge photo: ' + d.name + ', ' + short + ', sold for ' + money(s.p))}">` +
+        `<img src="${esc(s.img)}" alt=""${i ? ' loading="lazy"' : ''} decoding="async">${chip ? `<span class="sp-gal-pr">${moneyShort(s.p)}</span>` : ''}</button>`;
+    };
+    if (set.box) {
+      const stage = `<div class="sp-gal-stage">${boxArt(set.box, set.name + ' box')}<span class="sp-gal-credit">Box: Topps</span></div>`;
+      if (!pics.length) return stage + `<p class="sp-gal-cap">${note}</p>`;
+      return stage + `<p class="sp-gal-cap"><span class="sp-gal-n">Top sales</span><span class="sp-gal-rec">record <b>${money(pics[0].p)}</b></span></p>` +
+        `<div class="sp-gal-ths">${pics.map((s, i) => item(s, i, true)).join('')}</div>`;
+    }
     if (!pics.length) {
       return `<div class="sp-gal-empty"><span class="sp-gal-yr" aria-hidden="true">${esc(set.year)}</span><span class="sp-gal-ln">${esc(set.line)}</span></div>` +
-        `<p class="sp-gal-cap">${set.upcoming ? 'Out ' + esc(set.released) + '. Photos of the biggest sales will show here once they’re logged.' : 'Photos of the biggest sales will show here once they’re logged.'}</p>`;
+        `<p class="sp-gal-cap">${note}</p>`;
     }
-    const item = (s, i) => {
-      const d = who(drivers, s.d), short = shortTitle(s.t, d.name), meta = [srcName(s.src), grade(s.t), fmtDate(s.dt)].filter(Boolean).join(' · ');
-      return `<button type="button" class="${i ? 'sp-gal-th' : 'sp-gal-main'}" data-i="${i}" data-img="${esc(bigImg(s.img))}" data-href="${esc(saleHref(s))}" ` +
-        `data-p="${money(s.p)}" data-cap="${esc(d.name + ' · ' + short)}" data-m="${esc(meta)}" aria-label="${esc('Enlarge photo: ' + d.name + ', ' + short + ', sold for ' + money(s.p))}">` +
-        `<img src="${esc(s.img)}" alt=""${i ? ' loading="lazy"' : ''} decoding="async"></button>`;
-    };
     const top = pics[0], td = who(drivers, top.d);
     return item(top, 0) +
       `<p class="sp-gal-cap"><b>${money(top.p)}</b>${pics.length > 1 ? '<span class="sp-gal-n">Top ' + pics.length + ' sales</span>' : ''}<span class="sp-gal-t">${esc(td.name)} · ${esc(shortTitle(top.t, td.name))}</span></p>` +
@@ -151,7 +162,7 @@
     return `<span class="label">Market</span> <b>${moneyShort(m.volume)}</b> across ${num(m.sales)} verified sale${m.sales === 1 ? '' : 's'}` +
       (top ? ` · record <b>${money(top.p)}</b>` : '') + ` <a href="#panel-market" data-go="market">See the market &rarr;</a>`;
   }
-  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders, gallery, headStrip };
+  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders, gallery, headStrip, boxArt };
   if (typeof module === 'object' && module.exports) { module.exports = T; return; }
 
   /* ================= browser ================= */
@@ -235,6 +246,7 @@
       if (!c) return;
       c.dataset.vol = Math.round(m.volume); c.dataset.top = m.top[0] ? Math.round(m.top[0].p) : 0; c.dataset.n90 = m.sales_90d;
       const mk = $('[data-m]', c); if (mk) mk.innerHTML = cardMarket(m, meta[slug], drivers);
+      if ($('[data-art] .box', c)) return;                   /* the box stays; the photo is for sets without one */
       const art = $('[data-art] img', c), html = cardArt(m, drivers);
       if (html && !art) $('[data-art]', c).insertAdjacentHTML('beforeend', html);
       else if (html && art && m.top.find(s => s.img).img !== art.getAttribute('src')) art.outerHTML = html;

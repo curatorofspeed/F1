@@ -128,7 +128,11 @@ const NOW = Date.now();
 const isNew = s => { const t = releasedAt(s); return !s.upcoming && t != null && t <= NOW && NOW - t < 120 * 864e5; };
 const isoDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const driversById = D => { const o = {}; ((D && D.drivers) || []).forEach(d => { o[d.id] = d; }); return o; };
-const setMeta = slug => ({ short: shortName(slug), upcoming: !!SETS[slug].upcoming, released: SETS[slug].released || '', year: SETS[slug].year, line: LINE[lineOf(slug)].name });
+/* box art per set (tools/data/set-boxes.js → /img/sets/<slug>.webp) */
+const BOXES = require('./tools/data/set-boxes.js');
+Object.keys(BOXES).forEach(sl => { if (!SETS[sl]) throw new Error('set-boxes.js: unknown set ' + sl); });
+const boxOf = slug => BOXES[slug] && fs.existsSync(path.join(ROOT, 'img', 'sets', slug + '.webp')) ? Object.assign({ img: '/img/sets/' + slug + '.webp' }, BOXES[slug]) : null;
+const setMeta = slug => ({ short: shortName(slug), name: SETS[slug].name, upcoming: !!SETS[slug].upcoming, released: SETS[slug].released || '', year: SETS[slug].year, line: LINE[lineOf(slug)].name, box: boxOf(slug) });
 const jsonScript = (id, o) => `<script type="application/json" id="${id}">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /* what the browser merges with the live view: the hand-entered sales the view doesn't have */
 const extrasFor = (mk, slug, n) => { const m = mk && mk.bySet[slug]; return m ? { n: m.extra.n, vol: Math.round(m.extra.vol), top: m.extra.top.slice(0, n) } : { n: 0, vol: 0, top: [] }; };
@@ -280,6 +284,15 @@ const SETPAGE_CSS = `
 .sp-head .card.blurb{margin:8px 0 0}
 /* photo rail */
 .sp-gal{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.box{position:absolute;top:var(--oy,50%);left:var(--ox,50%);height:var(--size,82%);transform:translate(-50%,-50%);filter:drop-shadow(0 10px 12px rgba(4,4,10,.32));transition:transform var(--dur-2) var(--ease);pointer-events:none}
+.box img{display:block;height:100%;width:auto;max-width:none;clip-path:var(--shape,none)}
+.sp-gal-stage{position:relative;height:220px;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 26%,var(--panel2)),var(--panel2) 72%)}
+.sp-gal-credit{position:absolute;right:10px;bottom:8px;font:600 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sp-gal-cap .sp-gal-n:first-child{margin-left:0}
+.sp-gal-rec{margin-left:auto;font-size:12px}
+.sp-gal-cap .sp-gal-rec b{font-size:13px}
+.sp-gal-th{position:relative}
+.sp-gal-pr{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);padding:2px 6px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--txt);font:700 10px var(--mono);white-space:nowrap}
 .sp-gal-main{position:relative;display:block;width:100%;height:clamp(240px,34vh,340px);padding:16px;border:0;border-radius:0;cursor:zoom-in;background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 26%,var(--panel2)),var(--panel2) 72%)}
 .sp-gal-main img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28));transition:transform var(--dur-2) var(--ease)}
 .sp-gal-main:hover img{transform:scale(1.03)}
@@ -288,7 +301,7 @@ const SETPAGE_CSS = `
 .sp-gal-n{margin-left:auto;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .sp-gal-t{flex-basis:100%;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sp-gal-ths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 14px}
-.sp-gal-th{height:96px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:zoom-in}
+.sp-gal-th{height:104px;padding:6px 6px 22px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:zoom-in}
 .sp-gal-th img{width:100%;height:100%;object-fit:contain}
 .sp-gal-th:hover{border-color:var(--gold)}
 .sp-gal-empty{position:relative;height:200px;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 28%,var(--panel2)),var(--panel2) 72%)}
@@ -600,7 +613,10 @@ ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul
 const SETS_CSS = `
 /* ---------- /sets ---------- */
 .sx-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-top:12px}
-.sx-next{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;padding:26px;border-left:4px solid var(--lc)}
+.sx-next{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:26px;border-left:4px solid var(--lc)}
+.sx-next.has-box{grid-template-columns:minmax(0,1fr) 220px}
+.sx-next-art{position:relative;display:block;min-height:230px}
+.sx-next-art .box{height:var(--size,82%)}
 .sx-next::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,color-mix(in srgb,var(--lc) 16%,transparent),transparent 60%);pointer-events:none}
 .sx-next>*{position:relative}
 .sx-next h2{font-size:44px;line-height:.9;margin:12px 0 12px}
@@ -610,10 +626,8 @@ const SETS_CSS = `
 .sx-cd div{display:grid;justify-items:center;align-content:center;min-width:64px;padding:8px 10px 7px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .sx-cd b{font:700 26px/1 var(--mono);font-variant-numeric:tabular-nums}
 .sx-cd span{font:600 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-.sx-next-f{list-style:none;margin:0;padding:0;display:grid;align-content:center;gap:12px}
-.sx-next-f li{border-left:2px solid color-mix(in srgb,var(--lc) 70%,var(--line));padding:2px 0 2px 12px}
-.sx-next-f b{display:block;font:800 32px/1 var(--disp)}
-.sx-next-f span{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sx-next-f{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:-6px 0 18px;padding:0;font-size:13px;color:var(--muted)}
+.sx-next-f b{font:700 15px var(--mono);color:var(--txt)}
 .sx-lbw{padding:18px 18px 14px;display:flex;flex-direction:column}
 .sx-lbw .sec-h{margin-bottom:2px}
 .sx-lb{list-style:none;margin:6px 0 0;padding:0}
@@ -639,9 +653,12 @@ const SETS_CSS = `
 .sx[data-line="carbon"] .sx-art{background-color:#151515;background-image:linear-gradient(27deg,#1b1b1b 5px,transparent 5px),linear-gradient(207deg,#1b1b1b 5px,transparent 5px),linear-gradient(27deg,#222 5px,transparent 5px),linear-gradient(207deg,#222 5px,transparent 5px),linear-gradient(90deg,#1d1d1d 10px,transparent 10px),linear-gradient(#202020 25%,#1a1a1a 25%,#1a1a1a 50%,transparent 50%,transparent 75%,#252525 75%,#252525);background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0;background-size:20px 20px}
 .sx-yr{position:absolute;left:14px;bottom:-16px;font:800 84px/1 var(--disp);letter-spacing:-1px;color:color-mix(in srgb,var(--lc) 45%,transparent);pointer-events:none}
 .sx[data-line="carbon"] .sx-yr{color:rgba(255,255,255,.14)}
-.sx-ln{position:absolute;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
-.sx-art img{position:absolute;right:18px;top:14px;height:calc(100% - 28px);width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.3));transform:rotate(3deg);transition:transform var(--dur-2) var(--ease)}
-.sx:hover .sx-art img{transform:rotate(1deg) scale(1.04)}
+.sx-ln{position:absolute;z-index:1;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
+.sx-art > img{position:absolute;right:18px;top:14px;height:calc(100% - 28px);width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.3));transform:rotate(3deg);transition:transform var(--dur-2) var(--ease)}
+.sx:hover .sx-art > img{transform:rotate(1deg) scale(1.04)}
+.box{position:absolute;top:var(--oy,50%);left:var(--ox,50%);height:var(--size,82%);transform:translate(-50%,-50%);filter:drop-shadow(0 10px 12px rgba(4,4,10,.32));transition:transform var(--dur-2) var(--ease);pointer-events:none}
+.box img{display:block;height:100%;width:auto;max-width:none;clip-path:var(--shape,none)}
+.sx:hover .box{transform:translate(-50%,-52%) scale(1.04)}
 .sx-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
 .sx-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:20px}
 .sx-tag{font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#16130b;background:#e3b341;border-radius:999px;padding:4px 7px 3px;white-space:nowrap}
@@ -672,8 +689,8 @@ const SETS_CSS = `
 @media (max-width:760px){
   .sx-next{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}
   .sx-next h2{font-size:34px}
-  .sx-next-f{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .sx-next-f b{font-size:24px}
+  .sx-next.has-box{grid-template-columns:minmax(0,1fr)}
+  .sx-next-art{order:-1;min-height:170px;margin:-4px 0 -8px}
   .sx-trk{grid-template-columns:minmax(0,1fr)}
   .sx-sort{margin-left:0}
 }
@@ -681,12 +698,11 @@ const SETS_CSS = `
   .sx-grid{grid-template-columns:minmax(0,1fr)}
   .sx-art{height:124px}
   .sx-yr{font-size:66px;bottom:-12px}
-  .sx-art img{top:10px;height:calc(100% - 20px)}
+  .sx-art > img{top:10px;height:calc(100% - 20px)}
   .sx-b{padding:12px 14px 14px;gap:5px}
   .sx-n{font-size:22px}
   .sx-cd div{min-width:54px;padding:7px 8px 6px}
   .sx-cd b{font-size:21px}
-  .sx-next-f{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sx-tools .chips{width:100%}
 }
 `;
@@ -712,15 +728,16 @@ function indexPage(mk){
   const firstSentence = t => { const m = String(t || '').match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t || ''); };
   const facts = [[ns.baseSize, 'base cards'], [parCount(ns), 'parallels'], [(ns.inserts || []).length, 'insert sets'], [(ns.autos || []).length, 'autograph sets']].filter(f => f[0]);
   const hero = `<div class="sx-hero">
-  <div class="card sx-next" style="--lc:${LINE[lineOf(nextSlug)].color}">
+  <div class="card sx-next${boxOf(nextSlug) ? ' has-box' : ''}" style="--lc:${LINE[lineOf(nextSlug)].color}">
     <div>
       <p class="label">${up ? 'Out next' : 'Just released'} &middot; ${esc(ns.released)}</p>
       <h2><a href="/sets/${nextSlug}">${esc(ns.name.replace(/ Formula 1$/, ''))}</a></h2>
       <p class="sx-next-t">${esc(firstSentence(ns.blurb))}</p>
+      <ul class="sx-next-f">${facts.map(([v, l]) => `<li><b>${esc(v)}</b> ${l}</li>`).join('')}</ul>
       ${up && nRel ? `<div class="sx-cd" data-cd="${isoDay(nRel)}" role="timer" aria-label="Time until release"><div><b>${esc(ns.released.replace(/,? \d{4}$/, ''))}</b><span>release day</span></div></div>` : ''}
       <div class="btn-row"><a class="btn" href="/sets/${nextSlug}">See the checklist &rarr;</a><a class="btn ghost" href="${ebayShop(setQuery(ns), '', 'sets-hero')}" target="_blank" rel="noopener sponsored">${up ? 'Pre-orders' : 'Shop it'} on eBay &#8599;</a></div>
     </div>
-    <ul class="sx-next-f">${facts.map(([v, l]) => `<li><b>${esc(v)}</b><span>${l}</span></li>`).join('')}</ul>
+    ${boxOf(nextSlug) ? `<a class="sx-next-art" href="/sets/${nextSlug}" tabindex="-1" aria-hidden="true">${T.boxArt(boxOf(nextSlug), '')}</a>` : ''}
   </div>
   <div class="card sx-lbw">
     <div class="sec-h"><h2>Most traded sets</h2><span class="label">verified sales</span></div>
@@ -742,7 +759,7 @@ function indexPage(mk){
     const tag = s.upcoming ? `<span class="sx-tag up">Out ${esc(String(s.released).replace(/,? \d{4}$/, ''))}</span>` : isNew(s) ? '<span class="sx-tag">New</span>' : '';
     const spec = [s.baseSize ? s.baseSize + '-card base' : '', parCount(s) + ' parallels', (s.upcoming ? 'out ' : 'released ') + s.released].filter(Boolean).join(' &middot; ');
     return `<article class="sx card" data-set="${sl}" data-year="${s.year}" data-line="${line}" data-order="${i}" data-vol="${m ? Math.round(m.volume) : 0}" data-top="${m && m.top[0] ? Math.round(m.top[0].p) : 0}" data-n90="${m ? m.sales_90d : 0}" style="--lc:${LINE[line].color}">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">${s.year}</span><span class="sx-ln">${esc(LINE[line].name)}</span>${T.cardArt(m)}</div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">${s.year}</span><span class="sx-ln">${esc(LINE[line].name)}</span>${boxOf(sl) ? T.boxArt(boxOf(sl), '') : T.cardArt(m)}</div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">${esc(s.year)} &middot; ${esc(s.tier)}</span>${tag}</p>
     <h3 class="sx-n"><a class="stretch" href="/sets/${sl}">${esc(s.name.replace(/^\d{4} /, '').replace(/ Formula 1$/, ''))}</a></h3>

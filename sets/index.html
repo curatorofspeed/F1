@@ -215,7 +215,10 @@ main:focus,main:focus-visible{outline:none}
 
 /* ---------- /sets ---------- */
 .sx-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-top:12px}
-.sx-next{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;padding:26px;border-left:4px solid var(--lc)}
+.sx-next{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:26px;border-left:4px solid var(--lc)}
+.sx-next.has-box{grid-template-columns:minmax(0,1fr) 220px}
+.sx-next-art{position:relative;display:block;min-height:230px}
+.sx-next-art .box{height:var(--size,82%)}
 .sx-next::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,color-mix(in srgb,var(--lc) 16%,transparent),transparent 60%);pointer-events:none}
 .sx-next>*{position:relative}
 .sx-next h2{font-size:44px;line-height:.9;margin:12px 0 12px}
@@ -225,10 +228,8 @@ main:focus,main:focus-visible{outline:none}
 .sx-cd div{display:grid;justify-items:center;align-content:center;min-width:64px;padding:8px 10px 7px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .sx-cd b{font:700 26px/1 var(--mono);font-variant-numeric:tabular-nums}
 .sx-cd span{font:600 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-.sx-next-f{list-style:none;margin:0;padding:0;display:grid;align-content:center;gap:12px}
-.sx-next-f li{border-left:2px solid color-mix(in srgb,var(--lc) 70%,var(--line));padding:2px 0 2px 12px}
-.sx-next-f b{display:block;font:800 32px/1 var(--disp)}
-.sx-next-f span{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sx-next-f{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:-6px 0 18px;padding:0;font-size:13px;color:var(--muted)}
+.sx-next-f b{font:700 15px var(--mono);color:var(--txt)}
 .sx-lbw{padding:18px 18px 14px;display:flex;flex-direction:column}
 .sx-lbw .sec-h{margin-bottom:2px}
 .sx-lb{list-style:none;margin:6px 0 0;padding:0}
@@ -254,9 +255,12 @@ main:focus,main:focus-visible{outline:none}
 .sx[data-line="carbon"] .sx-art{background-color:#151515;background-image:linear-gradient(27deg,#1b1b1b 5px,transparent 5px),linear-gradient(207deg,#1b1b1b 5px,transparent 5px),linear-gradient(27deg,#222 5px,transparent 5px),linear-gradient(207deg,#222 5px,transparent 5px),linear-gradient(90deg,#1d1d1d 10px,transparent 10px),linear-gradient(#202020 25%,#1a1a1a 25%,#1a1a1a 50%,transparent 50%,transparent 75%,#252525 75%,#252525);background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0;background-size:20px 20px}
 .sx-yr{position:absolute;left:14px;bottom:-16px;font:800 84px/1 var(--disp);letter-spacing:-1px;color:color-mix(in srgb,var(--lc) 45%,transparent);pointer-events:none}
 .sx[data-line="carbon"] .sx-yr{color:rgba(255,255,255,.14)}
-.sx-ln{position:absolute;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
-.sx-art img{position:absolute;right:18px;top:14px;height:calc(100% - 28px);width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.3));transform:rotate(3deg);transition:transform var(--dur-2) var(--ease)}
-.sx:hover .sx-art img{transform:rotate(1deg) scale(1.04)}
+.sx-ln{position:absolute;z-index:1;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
+.sx-art > img{position:absolute;right:18px;top:14px;height:calc(100% - 28px);width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.3));transform:rotate(3deg);transition:transform var(--dur-2) var(--ease)}
+.sx:hover .sx-art > img{transform:rotate(1deg) scale(1.04)}
+.box{position:absolute;top:var(--oy,50%);left:var(--ox,50%);height:var(--size,82%);transform:translate(-50%,-50%);filter:drop-shadow(0 10px 12px rgba(4,4,10,.32));transition:transform var(--dur-2) var(--ease);pointer-events:none}
+.box img{display:block;height:100%;width:auto;max-width:none;clip-path:var(--shape,none)}
+.sx:hover .box{transform:translate(-50%,-52%) scale(1.04)}
 .sx-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
 .sx-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:20px}
 .sx-tag{font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#16130b;background:#e3b341;border-radius:999px;padding:4px 7px 3px;white-space:nowrap}
@@ -287,8 +291,8 @@ main:focus,main:focus-visible{outline:none}
 @media (max-width:760px){
   .sx-next{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}
   .sx-next h2{font-size:34px}
-  .sx-next-f{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .sx-next-f b{font-size:24px}
+  .sx-next.has-box{grid-template-columns:minmax(0,1fr)}
+  .sx-next-art{order:-1;min-height:170px;margin:-4px 0 -8px}
   .sx-trk{grid-template-columns:minmax(0,1fr)}
   .sx-sort{margin-left:0}
 }
@@ -296,12 +300,11 @@ main:focus,main:focus-visible{outline:none}
   .sx-grid{grid-template-columns:minmax(0,1fr)}
   .sx-art{height:124px}
   .sx-yr{font-size:66px;bottom:-12px}
-  .sx-art img{top:10px;height:calc(100% - 20px)}
+  .sx-art > img{top:10px;height:calc(100% - 20px)}
   .sx-b{padding:12px 14px 14px;gap:5px}
   .sx-n{font-size:22px}
   .sx-cd div{min-width:54px;padding:7px 8px 6px}
   .sx-cd b{font-size:21px}
-  .sx-next-f{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sx-tools .chips{width:100%}
 }
 </style>
@@ -387,15 +390,16 @@ main:focus,main:focus-visible{outline:none}
 </div>
 <div class="kpis"><div class="card kpi"><p class="label">Sets covered</p><p class="kpi-v">23</p><p class="kpi-s">2020 – 2026 &middot; Chrome, Sapphire, Dynasty &amp; more</p></div><div class="card kpi"><p class="label">Tracked across sets</p><p class="kpi-v" data-k="vol">$16.5M</p><p class="kpi-s" data-k="n">1,762 verified sales</p></div><div class="card kpi"><p class="label">Most traded set</p><p class="kpi-v txt" data-k="topset">2025 Dynasty</p><p class="kpi-s" data-k="topsetv">$4.4M &middot; 359 sales</p></div><div class="card kpi"><p class="label">Highest sale</p><p class="kpi-v" data-k="best">$900,000</p><p class="kpi-s" data-k="bestv"><a href="/#sale/hamilton-s1h86n"><b>Lewis Hamilton</b> &middot; 2020 Chrome</a></p></div></div>
 <div class="sx-hero">
-  <div class="card sx-next" style="--lc:#e3b341">
+  <div class="card sx-next has-box" style="--lc:#e3b341">
     <div>
       <p class="label">Out next &middot; December 29, 2026</p>
       <h2><a href="/sets/2026-topps-composite-f1">2026 Topps Composite</a></h2>
       <p class="sx-next-t">Topps’ seven brands in one F1 set — Paddock Pass, Allen &amp; Ginter, Heritage, Topps Chrome Black, Cosmic Chrome, Midnight and Resurgence — plus a World on Wheels subset.</p>
+      <ul class="sx-next-f"><li><b>225</b> base cards</li><li><b>91</b> parallels</li><li><b>15</b> insert sets</li><li><b>5</b> autograph sets</li></ul>
       <div class="sx-cd" data-cd="2026-12-29" role="timer" aria-label="Time until release"><div><b>December 29</b><span>release day</span></div></div>
       <div class="btn-row"><a class="btn" href="/sets/2026-topps-composite-f1">See the checklist &rarr;</a><a class="btn ghost" href="https://www.ebay.com/sch/i.html?_nkw=2026%20Topps%20Composite%20(F1%2CFormula)&customid=sets-hero&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339157397&toolid=10001" target="_blank" rel="noopener sponsored">Pre-orders on eBay &#8599;</a></div>
     </div>
-    <ul class="sx-next-f"><li><b>225</b><span>base cards</span></li><li><b>91</b><span>parallels</span></li><li><b>15</b><span>insert sets</span></li><li><b>5</b><span>autograph sets</span></li></ul>
+    <a class="sx-next-art" href="/sets/2026-topps-composite-f1" tabindex="-1" aria-hidden="true"><span class="box" style="--size:104%;--ox:50%;--oy:53%"><img src="/img/sets/2026-topps-composite-f1.webp" alt="" decoding="async"></span></a>
   </div>
   <div class="card sx-lbw">
     <div class="sec-h"><h2>Most traded sets</h2><span class="label">verified sales</span></div>
@@ -412,7 +416,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
   <div class="sx-grid" id="sxGrid">
 <article class="sx card" data-set="2026-topps-composite-f1" data-year="2026" data-line="composite" data-order="0" data-vol="0" data-top="0" data-n90="0" style="--lc:#e3b341">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Composite</span></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Composite</span><span class="box" style="--size:104%;--ox:50%;--oy:53%"><img src="/img/sets/2026-topps-composite-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2026 &middot; Multi-brand hobby</span><span class="sx-tag up">Out December 29</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2026-topps-composite-f1">Topps Composite</a></h3>
@@ -422,7 +426,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2026-topps-carbon-f1" data-year="2026" data-line="carbon" data-order="1" data-vol="0" data-top="0" data-n90="0" style="--lc:#5b5b5b">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Carbon</span></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Carbon</span><span class="box" style="--size:100%;--ox:50%;--oy:51%"><img src="/img/sets/2026-topps-carbon-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2026 &middot; Premium hobby</span><span class="sx-tag">New</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2026-topps-carbon-f1">Topps Carbon</a></h3>
@@ -432,7 +436,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2026-topps-chrome-sapphire-f1" data-year="2026" data-line="sapphire" data-order="2" data-vol="0" data-top="0" data-n90="0" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Sapphire</span></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:103%;--ox:51%;--oy:51%"><img src="/img/sets/2026-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2026 &middot; Premium parallel set</span><span class="sx-tag">New</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2026-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -442,7 +446,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2026-topps-chrome-f1" data-year="2026" data-line="chrome" data-order="3" data-vol="42594" data-top="17000" data-n90="30" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202611-2518-3126-1729720a-5dac-4099-ab78-8302821c0bbf/181590590front__cc2f6529-7331-4961-8e37-39a68cf6f6e3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2026</span><span class="sx-ln">Chrome</span><span class="box" style="--size:82%;--ox:49%;--oy:50%"><img src="/img/sets/2026-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2026 &middot; Flagship</span><span class="sx-tag">New</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2026-topps-chrome-f1">Topps Chrome</a></h3>
@@ -452,7 +456,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2025-topps-chrome-logofractor-f1" data-year="2025" data-line="logofractor" data-order="4" data-vol="323790" data-top="48000" data-n90="23" style="--lc:#ED1C24">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">LogoFractor</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202609-2219-2606-57b5f5bc-e396-47df-98cb-667d8e8f1076/243eb12d-44d0-46ea-8ad2-bc0edcf42bae@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">LogoFractor</span><span class="box" style="--size:80%;--ox:51%;--oy:50%;--shape:polygon(9.4% 9.7%,17.1% 5.3%,89.2% 11%,89.2% 88.9%,17.1% 94.6%,9.4% 90%)"><img src="/img/sets/2025-topps-chrome-logofractor-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2025 &middot; Exclusive</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2025-topps-chrome-logofractor-f1">Topps Chrome LogoFractor</a></h3>
@@ -462,7 +466,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2025-topps-chrome-sapphire-f1" data-year="2025" data-line="sapphire" data-order="5" data-vol="1467765" data-top="355000" data-n90="105" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202610-1918-0849-b5716bb1-1e37-4074-8d4d-ec34ef2566f4/d01917e0-0621-439b-8c44-dc744d2bd40a@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:98%;--ox:50%;--oy:51%;--shape:polygon(13.2% 19.4%,23.5% 13.9%,87.4% 18.7%,87.4% 81.4%,23.7% 86.1%,13.2% 80.5%)"><img src="/img/sets/2025-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2025 &middot; Premium parallel set</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2025-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -472,7 +476,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2025-topps-chrome-f1" data-year="2025" data-line="chrome" data-order="6" data-vol="3188794" data-top="720000" data-n90="237" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202609-2518-1629-c05dd78e-413d-49cb-b438-841676ff18be/0837af77-b57d-4403-989b-49fccb1fce81@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Chrome</span><span class="box" style="--size:83%;--ox:48.5%;--oy:50%"><img src="/img/sets/2025-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2025 &middot; Flagship</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2025-topps-chrome-f1">Topps Chrome</a></h3>
@@ -482,7 +486,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2025-topps-dynasty-f1" data-year="2025" data-line="dynasty" data-order="7" data-vol="4420498" data-top="210000" data-n90="91" style="--lc:#c19a3c">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Dynasty</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202610-0917-5100-b79fe677-ea08-432e-b352-2a42b8409b4c/8d467303-d12e-4950-970c-422d162966e3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2025</span><span class="sx-ln">Dynasty</span><span class="box" style="--size:102%;--ox:50%;--oy:53%;--shape:polygon(6.6% 20%,11.4% 17%,89.5% 22.3%,89.5% 77.6%,11.3% 83.1%,6.6% 80.2%)"><img src="/img/sets/2025-topps-dynasty-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2025 &middot; Ultra high-end</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2025-topps-dynasty-f1">Topps Dynasty</a></h3>
@@ -502,7 +506,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2024-topps-chrome-sapphire-f1" data-year="2024" data-line="sapphire" data-order="9" data-vol="300733" data-top="40000" data-n90="41" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202607-2113-0805-d811f209-d285-4f13-8ee9-2a008e8844f9/91389717-d7ef-44df-9830-5af42f51e02b@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:80%;--ox:50%;--oy:50%"><img src="/img/sets/2024-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2024 &middot; Premium parallel set</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2024-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -512,7 +516,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2024-topps-dynasty-f1" data-year="2024" data-line="dynasty" data-order="10" data-vol="713400" data-top="65000" data-n90="36" style="--lc:#c19a3c">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Dynasty</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202611-1218-1652-c61da2b9-4787-408b-9dc9-d79bce8239bd/4c9a108e-41b4-49a3-9886-3ee3b66eb9f3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Dynasty</span><span class="box" style="--size:96%;--ox:50%;--oy:54%;--shape:polygon(4.3% 17%,13.5% 14.5%,95.7% 19.4%,95.7% 80%,13.5% 84.8%,4.2% 82.2%)"><img src="/img/sets/2024-topps-dynasty-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2024 &middot; Ultra high-end</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2024-topps-dynasty-f1">Topps Dynasty</a></h3>
@@ -522,7 +526,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2024-topps-chrome-f1" data-year="2024" data-line="chrome" data-order="11" data-vol="207637" data-top="29000" data-n90="68" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202607-2113-0805-e031c10c-7032-4f69-9a30-60bffc1cc52b/ea058185-265b-4357-a7dd-e38404e897e4@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2024</span><span class="sx-ln">Chrome</span><span class="box" style="--size:84%;--ox:54%;--oy:50%;--shape:polygon(20.7% 6.3%,52.1% 4.8%,52.5% 30.5%,55.8% 30.5%,55.8% 57.9%,75% 73%,81.4% 82%,81.4% 89.2%,40.1% 96%,20.1% 69.7%,18.7% 36.2%,21.3% 35.9%)"><img src="/img/sets/2024-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2024 &middot; Flagship</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2024-topps-chrome-f1">Topps Chrome</a></h3>
@@ -532,7 +536,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2023-topps-dynasty-f1" data-year="2023" data-line="dynasty" data-order="12" data-vol="317323" data-top="47580" data-n90="11" style="--lc:#c19a3c">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Dynasty</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202605-2616-4308-f570924e-1b90-4696-9e8a-c205b4f6612e/235e90f8-6822-456f-b03e-a1165c15c8a3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Dynasty</span><span class="box" style="--size:87%;--ox:50%;--oy:53%;--shape:polygon(3.4% 14.2%,13.3% 11.3%,97.1% 16.7%,97% 80.7%,91.6% 89.2%,3.7% 75.4%)"><img src="/img/sets/2023-topps-dynasty-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2023 &middot; Ultra high-end</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2023-topps-dynasty-f1">Topps Dynasty</a></h3>
@@ -542,7 +546,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2023-topps-chrome-f1" data-year="2023" data-line="chrome" data-order="13" data-vol="188601" data-top="28529" data-n90="28" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-0219-2042-f8387411-2004-4f98-8deb-84636c689a02/6aded069-3dd8-4dca-a9fe-965759f32a27@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Chrome</span><span class="box" style="--size:92%;--ox:50%;--oy:50%"><img src="/img/sets/2023-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2023 &middot; Flagship</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2023-topps-chrome-f1">Topps Chrome</a></h3>
@@ -552,7 +556,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2023-topps-chrome-sapphire-f1" data-year="2023" data-line="sapphire" data-order="14" data-vol="84081" data-top="18944" data-n90="19" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202609-2419-4638-3f6e32b1-7b23-4c1d-8316-684864223ccf/882177f1-68d2-4bb5-aadb-f5ee49df2994@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2023</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:79%;--ox:50%;--oy:50%"><img src="/img/sets/2023-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2023 &middot; Premium parallel set</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2023-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -562,7 +566,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2022-topps-dynasty-f1" data-year="2022" data-line="dynasty" data-order="15" data-vol="328370" data-top="67777" data-n90="9" style="--lc:#c19a3c">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Dynasty</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202608-1922-2527-c936b39a-e76b-49a1-b103-ed5e69aceb3f/aa173602-059b-4069-b407-4707908fc6d0@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Dynasty</span><span class="box" style="--size:87%;--ox:50%;--oy:53%;--shape:polygon(3.3% 14.2%,13.2% 11.3%,97% 16.7%,97% 80.8%,91.6% 89.6%,3.6% 75.5%)"><img src="/img/sets/2022-topps-dynasty-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2022 &middot; Ultra high-end</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2022-topps-dynasty-f1">Topps Dynasty</a></h3>
@@ -572,7 +576,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2022-topps-chrome-sapphire-f1" data-year="2022" data-line="sapphire" data-order="16" data-vol="19033" data-top="14000" data-n90="4" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202610-1918-0849-f6b5a6f7-a84e-4ccf-b859-98da6612e140/76c36309-fdd8-4080-9818-7af72da40153@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:80%;--ox:50%;--oy:50%"><img src="/img/sets/2022-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2022 &middot; Premium parallel set</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2022-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -582,7 +586,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2022-topps-chrome-f1" data-year="2022" data-line="chrome" data-order="17" data-vol="91550" data-top="38000" data-n90="23" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202610-1619-1845-ef886a9b-4706-45bb-ba40-4db47e5e3922/15f14ea3-87ab-4fd9-b7eb-754d46c1ede3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2022</span><span class="sx-ln">Chrome</span><span class="box" style="--size:86%;--ox:53%;--oy:49%;--shape:polygon(21.2% 6.4%,52% 5.1%,52.4% 30.7%,55.4% 30.5%,55.4% 56.5%,77.5% 77.7%,81.2% 81%,80.8% 88.6%,40.2% 94.9%,20.3% 68.6%,18.7% 34.7%,22% 34.5%)"><img src="/img/sets/2022-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2022 &middot; Flagship</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2022-topps-chrome-f1">Topps Chrome</a></h3>
@@ -592,7 +596,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2021-topps-chrome-sapphire-f1" data-year="2021" data-line="sapphire" data-order="18" data-vol="106435" data-top="67000" data-n90="16" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202607-2217-1322-4578c412-15fd-48df-aadd-e4b4a250cedd/60141af6-4f6c-4710-bc54-9d990f36810d@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:79%;--ox:50%;--oy:50%"><img src="/img/sets/2021-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2021 &middot; Premium parallel set</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2021-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -602,7 +606,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2021-topps-chrome-f1" data-year="2021" data-line="chrome" data-order="19" data-vol="172700" data-top="37820" data-n90="29" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Chrome</span><img src="/images/verstappen-12.jpg" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Chrome</span><span class="box" style="--size:86%;--ox:46%;--oy:50%"><img src="/img/sets/2021-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2021 &middot; Flagship</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2021-topps-chrome-f1">Topps Chrome</a></h3>
@@ -612,7 +616,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2021-topps-dynasty-f1" data-year="2021" data-line="dynasty" data-order="20" data-vol="310477" data-top="62008" data-n90="9" style="--lc:#c19a3c">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Dynasty</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202606-1117-5440-de07d8c0-dc6d-40a4-be84-03d853a62d5d/bf4e309d-8fed-4266-bfce-68cfbf9655e3@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2021</span><span class="sx-ln">Dynasty</span><span class="box" style="--size:67%;--ox:50%;--oy:54%;--shape:polygon(1% 2%,98.5% 2%,98.2% 97.5%,1% 97.5%)"><img src="/img/sets/2021-topps-dynasty-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2021 &middot; Ultra high-end</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2021-topps-dynasty-f1">Topps Dynasty</a></h3>
@@ -622,7 +626,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2020-topps-chrome-sapphire-f1" data-year="2020" data-line="sapphire" data-order="21" data-vol="1135474" data-top="336000" data-n90="64" style="--lc:#2f6bff">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2020</span><span class="sx-ln">Sapphire</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202312-2114-3545-3a6a5dc3-b2ac-45d6-89e2-dcc7a3355ab1/ab176751-4c8c-4c8a-854c-e137a4de5487@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2020</span><span class="sx-ln">Sapphire</span><span class="box" style="--size:100%;--ox:50%;--oy:68%;--shape:polygon(1.4% 8.8%,63.4% 1.3%,99% 9.2%,95.7% 52.7%,27.6% 68.2%,2.7% 51.5%)"><img src="/img/sets/2020-topps-chrome-sapphire-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2020 &middot; Premium parallel set · debut</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2020-topps-chrome-sapphire-f1">Topps Chrome Sapphire</a></h3>
@@ -632,7 +636,7 @@ main:focus,main:focus-visible{outline:none}
   </div>
 </article>
 <article class="sx card" data-set="2020-topps-chrome-f1" data-year="2020" data-line="chrome" data-order="22" data-vol="2898512" data-top="900000" data-n90="75" style="--lc:#8d9aa5">
-  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2020</span><span class="sx-ln">Chrome</span><img src="https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202204-1113-5201-3be0e46f-a6df-4792-885d-50da79e327f5/__PRIMARY-IMAGE__@1x" alt="" loading="lazy" decoding="async"></div>
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">2020</span><span class="sx-ln">Chrome</span><span class="box" style="--size:88%;--ox:52%;--oy:50%;--shape:polygon(21.6% 7%,52.1% 5.7%,52.5% 30.7%,55.5% 30.7%,55.5% 56.6%,77.2% 77.7%,81.1% 81.2%,80.9% 88.8%,40.3% 94.6%,20.6% 68.4%,18.9% 34.9%,22.3% 34.4%)"><img src="/img/sets/2020-topps-chrome-f1.webp" alt="" decoding="async"></span></div>
   <div class="sx-b">
     <p class="sx-l"><span class="label">2020 &middot; Flagship · debut</span></p>
     <h3 class="sx-n"><a class="stretch" href="/sets/2020-topps-chrome-f1">Topps Chrome</a></h3>
@@ -650,7 +654,7 @@ main:focus,main:focus-visible{outline:none}
   <div class="sx-trk-l"><a class="chip" href="/kimi-antonelli-card-checklist">Kimi Antonelli</a><a class="chip" href="/max-verstappen-card-checklist">Max Verstappen</a><a class="chip" href="/lando-norris-card-checklist">Lando Norris</a><a class="chip" href="/lewis-hamilton-card-checklist">Lewis Hamilton</a><a class="chip" href="/charles-leclerc-card-checklist">Charles Leclerc</a><a class="chip" href="/oscar-piastri-card-checklist">Oscar Piastri</a><a class="chip" href="/george-russell-card-checklist">George Russell</a><a class="chip" href="/fernando-alonso-card-checklist">Fernando Alonso</a><a class="chip" href="/ayrton-senna-card-checklist">Ayrton Senna</a><a class="chip" href="/isack-hadjar-card-checklist">Isack Hadjar</a><a class="more" href="/#checklists">All driver checklists &rarr;</a></div>
 </section>
 <p class="sx-note">How sets are counted: a sale belongs to a set when its listing title starts with the year and names the product (“2025 Topps Chrome F1 …”). Prices are as reported by the auction house or marketplace; hand-verified record sales are included. <a href="/methodology">Methodology</a>.</p>
-<script type="application/json" id="setx">{"sets":{"2026-topps-composite-f1":{"short":"2026 Composite","upcoming":true,"released":"December 29, 2026","year":2026,"line":"Composite"},"2026-topps-carbon-f1":{"short":"2026 Carbon","upcoming":false,"released":"December 10, 2026","year":2026,"line":"Carbon"},"2026-topps-chrome-sapphire-f1":{"short":"2026 Sapphire","upcoming":false,"released":"November 12, 2026","year":2026,"line":"Sapphire"},"2026-topps-chrome-f1":{"short":"2026 Chrome","upcoming":false,"released":"October 15, 2026","year":2026,"line":"Chrome"},"2025-topps-chrome-logofractor-f1":{"short":"2025 LogoFractor","upcoming":false,"released":"March 2026","year":2025,"line":"LogoFractor"},"2025-topps-chrome-sapphire-f1":{"short":"2025 Sapphire","upcoming":false,"released":"February 12, 2026","year":2025,"line":"Sapphire"},"2025-topps-chrome-f1":{"short":"2025 Chrome","upcoming":false,"released":"January 2026","year":2025,"line":"Chrome"},"2025-topps-dynasty-f1":{"short":"2025 Dynasty","upcoming":false,"released":"November 19, 2025","year":2025,"line":"Dynasty"},"2025-topps-lights-out-f1":{"short":"2025 Lights Out","upcoming":false,"released":"August 29, 2025","year":2025,"line":"Lights Out"},"2024-topps-chrome-sapphire-f1":{"short":"2024 Sapphire","upcoming":false,"released":"January 2025 (EQL raffle)","year":2024,"line":"Sapphire"},"2024-topps-dynasty-f1":{"short":"2024 Dynasty","upcoming":false,"released":"2025","year":2024,"line":"Dynasty"},"2024-topps-chrome-f1":{"short":"2024 Chrome","upcoming":false,"released":"November 22, 2024","year":2024,"line":"Chrome"},"2023-topps-dynasty-f1":{"short":"2023 Dynasty","upcoming":false,"released":"March 8, 2024","year":2023,"line":"Dynasty"},"2023-topps-chrome-f1":{"short":"2023 Chrome","upcoming":false,"released":"March 2024","year":2023,"line":"Chrome"},"2023-topps-chrome-sapphire-f1":{"short":"2023 Sapphire","upcoming":false,"released":"February 2024","year":2023,"line":"Sapphire"},"2022-topps-dynasty-f1":{"short":"2022 Dynasty","upcoming":false,"released":"March 1, 2023","year":2022,"line":"Dynasty"},"2022-topps-chrome-sapphire-f1":{"short":"2022 Sapphire","upcoming":false,"released":"January 2023","year":2022,"line":"Sapphire"},"2022-topps-chrome-f1":{"short":"2022 Chrome","upcoming":false,"released":"December 2022","year":2022,"line":"Chrome"},"2021-topps-chrome-sapphire-f1":{"short":"2021 Sapphire","upcoming":false,"released":"May 6, 2022","year":2021,"line":"Sapphire"},"2021-topps-chrome-f1":{"short":"2021 Chrome","upcoming":false,"released":"March 9, 2021","year":2021,"line":"Chrome"},"2021-topps-dynasty-f1":{"short":"2021 Dynasty","upcoming":false,"released":"2021","year":2021,"line":"Dynasty"},"2020-topps-chrome-sapphire-f1":{"short":"2020 Sapphire","upcoming":false,"released":"May 2021","year":2020,"line":"Sapphire"},"2020-topps-chrome-f1":{"short":"2020 Chrome","upcoming":false,"released":"April 2021","year":2020,"line":"Chrome"}},"x":{"2026-topps-composite-f1":{"n":0,"vol":0,"top":[]},"2026-topps-carbon-f1":{"n":0,"vol":0,"top":[]},"2026-topps-chrome-sapphire-f1":{"n":0,"vol":0,"top":[]},"2026-topps-chrome-f1":{"n":0,"vol":0,"top":[]},"2025-topps-chrome-logofractor-f1":{"n":2,"vol":3411,"top":[{"d":"beganovic","t":"2025 Topps LogoFractor Red & Black Autograph 1/1","p":2500,"dt":"2026-02-28","img":"https://i.ebayimg.com/images/g/biQAAeSwKshpoh27/s-l500.jpg","u":"","src":"eBay","k":"2025 Topps LogoFractor Red & Black Autograph 1/1|2500|2026-02-28"}]},"2025-topps-chrome-sapphire-f1":{"n":13,"vol":57959,"top":[{"d":"antonelli","t":"2025 Chrome Sapphire F1 Red #8 RC · 3/5","p":79300,"dt":"2026-06-25","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202606-0813-4225-1e9f4ba5-7f07-4e6f-8389-dc2559aa15cc/db58af3e-298a-4357-a069-0ce2c20c64ed@1x","u":"https://goldin.co/item/2025-topps-chrome-sapphire-edition-red-8-kimi-antonelli-rookie-card-3kjclc","src":"Goldin"}]},"2025-topps-chrome-f1":{"n":51,"vol":150544,"top":[{"d":"antonelli","t":"2025 Chrome F1 Auto Red Refractor #CAC-ANT · 5/5","p":90890,"dt":"2026-06-06","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202604-1713-0115-0a12ce21-8101-452f-8f3c-eab93a0c332b/de8b64e5-029f-4925-87d5-41d25d5fbd53@1x","u":"https://goldin.co/item/2025-topps-chrome-f1-autographs-red-refractor-cac-ant-kimi-antonelli-s3529a","src":"Goldin"}]},"2025-topps-dynasty-f1":{"n":66,"vol":899069,"top":[{"d":"antonelli","t":"2025 Dynasty F1 Racing Glove Jumbo Patch Auto #AFJPV-AAN · 1/1","p":201910,"dt":"2026-04-11","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202603-1718-2920-55455774-bebd-4cef-9669-03862668c4a4/491daa0e-4f72-423c-807d-f9929b431881@1x","u":"https://goldin.co/item/2025-topps-dynasty-f1-racing-glove-jumbo-patch-autograph-afjpv-aan-kimd0y6c","src":"Goldin"}]},"2025-topps-lights-out-f1":{"n":2,"vol":2770,"top":[{"d":"colapinto","t":"2025 Lights Out F1 Gold Framed Auto · 1/1","p":1670,"dt":"2026-03-30","img":"/images/colapinto-4.jpg","u":"https://ebay.com/itm/157784776772?nordt=true","src":"eBay"}]},"2024-topps-chrome-sapphire-f1":{"n":8,"vol":26051,"top":[{"d":"russell","t":"2024 Topps Chrome Sapphire F1 Helmet Collection Red Refractor /5","p":9999,"dt":"2026-04-09","img":"","u":"","src":"eBay","k":"2024 Topps Chrome Sapphire F1 Helmet Collection Red Refractor /5|9999|2026-04-09"}]},"2024-topps-dynasty-f1":{"n":14,"vol":103959,"top":[{"d":"piastri","t":"2024 Dynasty F1 Triple Relic Auto Gold #SDTRA-OPI 1/1","p":29402,"dt":"2026-05-09","img":"/images/piastri-3.jpg","u":"https://goldin.co/item/2024-topps-dynasty-f1-triple-relics-autograph-sdtra-opi-oscar-piastrivrtqu","src":"Goldin"}]},"2024-topps-chrome-f1":{"n":11,"vol":16514,"top":[{"d":"schumacher","t":"2024 Chrome F1 SuperFractor #192 · 1/1","p":4270,"dt":"2025-03-29","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202502-1022-2235-6b06c73d-f7b4-4384-a1b5-67e64449ce14/ce9849ef-6526-41bd-8d44-0173f151e2aa@1x","u":"https://goldin.co/item/2024-topps-chrome-f1-superfractor-192-michael-schumacher-1-1lxisf","src":"Goldin"}]},"2023-topps-dynasty-f1":{"n":5,"vol":76286,"top":[{"d":"leclerc","t":"2023 Dynasty F1 Auto Suit Nameplate Jumbo Patch #DAFJP-CL · 1/1","p":47580,"dt":"2026-06-06","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202605-2616-4308-f570924e-1b90-4696-9e8a-c205b4f6612e/235e90f8-6822-456f-b03e-a1165c15c8a3@1x","u":"https://goldin.co/item/2023-topps-dynasty-f1-autograph-suit-nameplate-jumbo-patch-dafjp-cl-chntgcq","src":"Goldin"}]},"2023-topps-chrome-f1":{"n":4,"vol":14190,"top":[{"d":"piastri","t":"2023 Topps Chrome F1 Futuro Red 5/5","p":5351,"dt":"2024","img":"","u":"","src":"eBay","k":"2023 Topps Chrome F1 Futuro Red 5/5|5351|2024"}]},"2023-topps-chrome-sapphire-f1":{"n":1,"vol":860,"top":[{"d":"hulkenberg","t":"2023 Chrome Sapphire F1 Selections Red #SS9 · 3/5","p":860,"dt":"2025-11-24","img":"/images/hulkenberg-9.jpg","u":"https://ebay.com/itm/236462498829?nordt=true","src":"eBay"}]},"2022-topps-dynasty-f1":{"n":10,"vol":87359,"top":[{"d":"leclerc","t":"2022 Dynasty F1 Auto Racing Glove Jumbo Relic · 1/1","p":28060,"dt":"2024-05-04","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-0317-1253-83e3021f-4eb3-4a10-b23f-61eb0f915098/8909fc36-e789-4b20-a2e2-35851523b995@1x","u":"https://goldin.co/item/2022-topps-dynasty-formula-f1-autographed-racing-glove-jumbo-relic-dafvjxs1","src":"Goldin"}]},"2022-topps-chrome-sapphire-f1":{"n":1,"vol":3000,"top":[{"d":"lawson","t":"2022 Chrome Sapphire F1 Padparadscha #81 · 1/1","p":3000,"dt":"2026-06-16","img":"/images/lawson-1.jpg","u":"https://ebay.com/itm/305847403492","src":"eBay"}]},"2022-topps-chrome-f1":{"n":1,"vol":8434,"top":[{"d":"alonso","t":"2022 Chrome F1 Auto SuperFractor #CAC-FA 1/1","p":12000,"dt":"2023-06-21","img":"/images/alonso-2.jpg","u":"https://goldin.co/item/2022-topps-chrome-f1-autograph-superfractor-cac-fa-fernando-alonso-sigo0ia1","src":"Goldin"}]},"2021-topps-chrome-sapphire-f1":{"n":0,"vol":0,"top":[]},"2021-topps-chrome-f1":{"n":3,"vol":43960,"top":[{"d":"verstappen","t":"2021 Chrome F1 Auto SuperFractor #CA-MV · 1/1","p":37820,"dt":"2024-06-08","img":"/images/verstappen-12.jpg","u":"","src":"Goldin","k":"2021 Chrome F1 Auto SuperFractor #CA-MV · 1/1|37820|2024-06-08"}]},"2021-topps-dynasty-f1":{"n":9,"vol":80035,"top":[{"d":"verstappen","t":"2021 Dynasty F1 Auto Suit Flag Jumbo Patch #AFJP-MV · 1/1","p":39600,"dt":"2022-08-06","img":"/images/verstappen-10.jpg","u":"","src":"Goldin","k":"2021 Dynasty F1 Auto Suit Flag Jumbo Patch #AFJP-MV · 1/1|39600|2022-08-06"}]},"2020-topps-chrome-sapphire-f1":{"n":6,"vol":304920,"top":[{"d":"verstappen","t":"2020 Chrome F1 Sapphire Padparadscha #6 · 1/1","p":336000,"dt":"2023-03-16","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202312-2114-3545-3a6a5dc3-b2ac-45d6-89e2-dcc7a3355ab1/ab176751-4c8c-4c8a-854c-e137a4de5487@1x","u":"https://goldin.co/item/2020-topps-chrome-formula-1-sapphire-edition-padparadscha-1-1-6-max-vejpien","src":"Fanatics"}]},"2020-topps-chrome-f1":{"n":8,"vol":1109053,"top":[{"d":"hamilton","t":"2020 Topps Chrome F1 Superfractor #1 · 1/1","p":900000,"dt":"2022-04-30","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202204-1113-5201-3be0e46f-a6df-4792-885d-50da79e327f5/__PRIMARY-IMAGE__@1x","u":"https://goldin.co/item/2020-topps-chrome-f1-superfractor-1-lewis-hamilton-1-1-psa-nm-7f8ruj","src":"Goldin"}]}}}</script>
+<script type="application/json" id="setx">{"sets":{"2026-topps-composite-f1":{"short":"2026 Composite","name":"2026 Topps Composite Formula 1","upcoming":true,"released":"December 29, 2026","year":2026,"line":"Composite","box":{"img":"/img/sets/2026-topps-composite-f1.webp","size":"104%","ox":"50%","oy":"53%"}},"2026-topps-carbon-f1":{"short":"2026 Carbon","name":"2026 Topps Carbon Formula 1","upcoming":false,"released":"December 10, 2026","year":2026,"line":"Carbon","box":{"img":"/img/sets/2026-topps-carbon-f1.webp","size":"100%","ox":"50%","oy":"51%"}},"2026-topps-chrome-sapphire-f1":{"short":"2026 Sapphire","name":"2026 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"November 12, 2026","year":2026,"line":"Sapphire","box":{"img":"/img/sets/2026-topps-chrome-sapphire-f1.webp","size":"103%","ox":"51%","oy":"51%"}},"2026-topps-chrome-f1":{"short":"2026 Chrome","name":"2026 Topps Chrome Formula 1","upcoming":false,"released":"October 15, 2026","year":2026,"line":"Chrome","box":{"img":"/img/sets/2026-topps-chrome-f1.webp","size":"82%","ox":"49%","oy":"50%"}},"2025-topps-chrome-logofractor-f1":{"short":"2025 LogoFractor","name":"2025 Topps Chrome LogoFractor Formula 1","upcoming":false,"released":"March 2026","year":2025,"line":"LogoFractor","box":{"img":"/img/sets/2025-topps-chrome-logofractor-f1.webp","size":"80%","ox":"51%","oy":"50%","shape":"polygon(9.4% 9.7%,17.1% 5.3%,89.2% 11%,89.2% 88.9%,17.1% 94.6%,9.4% 90%)"}},"2025-topps-chrome-sapphire-f1":{"short":"2025 Sapphire","name":"2025 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"February 12, 2026","year":2025,"line":"Sapphire","box":{"img":"/img/sets/2025-topps-chrome-sapphire-f1.webp","size":"98%","ox":"50%","oy":"51%","shape":"polygon(13.2% 19.4%,23.5% 13.9%,87.4% 18.7%,87.4% 81.4%,23.7% 86.1%,13.2% 80.5%)"}},"2025-topps-chrome-f1":{"short":"2025 Chrome","name":"2025 Topps Chrome Formula 1","upcoming":false,"released":"January 2026","year":2025,"line":"Chrome","box":{"img":"/img/sets/2025-topps-chrome-f1.webp","size":"83%","ox":"48.5%","oy":"50%"}},"2025-topps-dynasty-f1":{"short":"2025 Dynasty","name":"2025 Topps Dynasty Formula 1","upcoming":false,"released":"November 19, 2025","year":2025,"line":"Dynasty","box":{"img":"/img/sets/2025-topps-dynasty-f1.webp","size":"102%","ox":"50%","oy":"53%","shape":"polygon(6.6% 20%,11.4% 17%,89.5% 22.3%,89.5% 77.6%,11.3% 83.1%,6.6% 80.2%)"}},"2025-topps-lights-out-f1":{"short":"2025 Lights Out","name":"2025 Topps Lights Out Formula 1","upcoming":false,"released":"August 29, 2025","year":2025,"line":"Lights Out","box":null},"2024-topps-chrome-sapphire-f1":{"short":"2024 Sapphire","name":"2024 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"January 2025 (EQL raffle)","year":2024,"line":"Sapphire","box":{"img":"/img/sets/2024-topps-chrome-sapphire-f1.webp","size":"80%","ox":"50%","oy":"50%"}},"2024-topps-dynasty-f1":{"short":"2024 Dynasty","name":"2024 Topps Dynasty Formula 1","upcoming":false,"released":"2025","year":2024,"line":"Dynasty","box":{"img":"/img/sets/2024-topps-dynasty-f1.webp","size":"96%","ox":"50%","oy":"54%","shape":"polygon(4.3% 17%,13.5% 14.5%,95.7% 19.4%,95.7% 80%,13.5% 84.8%,4.2% 82.2%)"}},"2024-topps-chrome-f1":{"short":"2024 Chrome","name":"2024 Topps Chrome Formula 1","upcoming":false,"released":"November 22, 2024","year":2024,"line":"Chrome","box":{"img":"/img/sets/2024-topps-chrome-f1.webp","size":"84%","ox":"54%","oy":"50%","shape":"polygon(20.7% 6.3%,52.1% 4.8%,52.5% 30.5%,55.8% 30.5%,55.8% 57.9%,75% 73%,81.4% 82%,81.4% 89.2%,40.1% 96%,20.1% 69.7%,18.7% 36.2%,21.3% 35.9%)"}},"2023-topps-dynasty-f1":{"short":"2023 Dynasty","name":"2023 Topps Dynasty Formula 1","upcoming":false,"released":"March 8, 2024","year":2023,"line":"Dynasty","box":{"img":"/img/sets/2023-topps-dynasty-f1.webp","size":"87%","ox":"50%","oy":"53%","shape":"polygon(3.4% 14.2%,13.3% 11.3%,97.1% 16.7%,97% 80.7%,91.6% 89.2%,3.7% 75.4%)"}},"2023-topps-chrome-f1":{"short":"2023 Chrome","name":"2023 Topps Chrome Formula 1","upcoming":false,"released":"March 2024","year":2023,"line":"Chrome","box":{"img":"/img/sets/2023-topps-chrome-f1.webp","size":"92%","ox":"50%","oy":"50%"}},"2023-topps-chrome-sapphire-f1":{"short":"2023 Sapphire","name":"2023 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"February 2024","year":2023,"line":"Sapphire","box":{"img":"/img/sets/2023-topps-chrome-sapphire-f1.webp","size":"79%","ox":"50%","oy":"50%"}},"2022-topps-dynasty-f1":{"short":"2022 Dynasty","name":"2022 Topps Dynasty Formula 1","upcoming":false,"released":"March 1, 2023","year":2022,"line":"Dynasty","box":{"img":"/img/sets/2022-topps-dynasty-f1.webp","size":"87%","ox":"50%","oy":"53%","shape":"polygon(3.3% 14.2%,13.2% 11.3%,97% 16.7%,97% 80.8%,91.6% 89.6%,3.6% 75.5%)"}},"2022-topps-chrome-sapphire-f1":{"short":"2022 Sapphire","name":"2022 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"January 2023","year":2022,"line":"Sapphire","box":{"img":"/img/sets/2022-topps-chrome-sapphire-f1.webp","size":"80%","ox":"50%","oy":"50%"}},"2022-topps-chrome-f1":{"short":"2022 Chrome","name":"2022 Topps Chrome Formula 1","upcoming":false,"released":"December 2022","year":2022,"line":"Chrome","box":{"img":"/img/sets/2022-topps-chrome-f1.webp","size":"86%","ox":"53%","oy":"49%","shape":"polygon(21.2% 6.4%,52% 5.1%,52.4% 30.7%,55.4% 30.5%,55.4% 56.5%,77.5% 77.7%,81.2% 81%,80.8% 88.6%,40.2% 94.9%,20.3% 68.6%,18.7% 34.7%,22% 34.5%)"}},"2021-topps-chrome-sapphire-f1":{"short":"2021 Sapphire","name":"2021 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"May 6, 2022","year":2021,"line":"Sapphire","box":{"img":"/img/sets/2021-topps-chrome-sapphire-f1.webp","size":"79%","ox":"50%","oy":"50%"}},"2021-topps-chrome-f1":{"short":"2021 Chrome","name":"2021 Topps Chrome Formula 1","upcoming":false,"released":"March 9, 2021","year":2021,"line":"Chrome","box":{"img":"/img/sets/2021-topps-chrome-f1.webp","size":"86%","ox":"46%","oy":"50%"}},"2021-topps-dynasty-f1":{"short":"2021 Dynasty","name":"2021 Topps Dynasty Formula 1","upcoming":false,"released":"2021","year":2021,"line":"Dynasty","box":{"img":"/img/sets/2021-topps-dynasty-f1.webp","size":"67%","ox":"50%","oy":"54%","shape":"polygon(1% 2%,98.5% 2%,98.2% 97.5%,1% 97.5%)"}},"2020-topps-chrome-sapphire-f1":{"short":"2020 Sapphire","name":"2020 Topps Chrome Sapphire Formula 1","upcoming":false,"released":"May 2021","year":2020,"line":"Sapphire","box":{"img":"/img/sets/2020-topps-chrome-sapphire-f1.webp","size":"100%","ox":"50%","oy":"68%","shape":"polygon(1.4% 8.8%,63.4% 1.3%,99% 9.2%,95.7% 52.7%,27.6% 68.2%,2.7% 51.5%)"}},"2020-topps-chrome-f1":{"short":"2020 Chrome","name":"2020 Topps Chrome Formula 1","upcoming":false,"released":"April 2021","year":2020,"line":"Chrome","box":{"img":"/img/sets/2020-topps-chrome-f1.webp","size":"88%","ox":"52%","oy":"50%","shape":"polygon(21.6% 7%,52.1% 5.7%,52.5% 30.7%,55.5% 30.7%,55.5% 56.6%,77.2% 77.7%,81.1% 81.2%,80.9% 88.8%,40.3% 94.6%,20.6% 68.4%,18.9% 34.9%,22.3% 34.4%)"}}},"x":{"2026-topps-composite-f1":{"n":0,"vol":0,"top":[]},"2026-topps-carbon-f1":{"n":0,"vol":0,"top":[]},"2026-topps-chrome-sapphire-f1":{"n":0,"vol":0,"top":[]},"2026-topps-chrome-f1":{"n":0,"vol":0,"top":[]},"2025-topps-chrome-logofractor-f1":{"n":2,"vol":3411,"top":[{"d":"beganovic","t":"2025 Topps LogoFractor Red & Black Autograph 1/1","p":2500,"dt":"2026-02-28","img":"https://i.ebayimg.com/images/g/biQAAeSwKshpoh27/s-l500.jpg","u":"","src":"eBay","k":"2025 Topps LogoFractor Red & Black Autograph 1/1|2500|2026-02-28"}]},"2025-topps-chrome-sapphire-f1":{"n":13,"vol":57959,"top":[{"d":"antonelli","t":"2025 Chrome Sapphire F1 Red #8 RC · 3/5","p":79300,"dt":"2026-06-25","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202606-0813-4225-1e9f4ba5-7f07-4e6f-8389-dc2559aa15cc/db58af3e-298a-4357-a069-0ce2c20c64ed@1x","u":"https://goldin.co/item/2025-topps-chrome-sapphire-edition-red-8-kimi-antonelli-rookie-card-3kjclc","src":"Goldin"}]},"2025-topps-chrome-f1":{"n":51,"vol":150544,"top":[{"d":"antonelli","t":"2025 Chrome F1 Auto Red Refractor #CAC-ANT · 5/5","p":90890,"dt":"2026-06-06","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202604-1713-0115-0a12ce21-8101-452f-8f3c-eab93a0c332b/de8b64e5-029f-4925-87d5-41d25d5fbd53@1x","u":"https://goldin.co/item/2025-topps-chrome-f1-autographs-red-refractor-cac-ant-kimi-antonelli-s3529a","src":"Goldin"}]},"2025-topps-dynasty-f1":{"n":66,"vol":899069,"top":[{"d":"antonelli","t":"2025 Dynasty F1 Racing Glove Jumbo Patch Auto #AFJPV-AAN · 1/1","p":201910,"dt":"2026-04-11","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202603-1718-2920-55455774-bebd-4cef-9669-03862668c4a4/491daa0e-4f72-423c-807d-f9929b431881@1x","u":"https://goldin.co/item/2025-topps-dynasty-f1-racing-glove-jumbo-patch-autograph-afjpv-aan-kimd0y6c","src":"Goldin"}]},"2025-topps-lights-out-f1":{"n":2,"vol":2770,"top":[{"d":"colapinto","t":"2025 Lights Out F1 Gold Framed Auto · 1/1","p":1670,"dt":"2026-03-30","img":"/images/colapinto-4.jpg","u":"https://ebay.com/itm/157784776772?nordt=true","src":"eBay"}]},"2024-topps-chrome-sapphire-f1":{"n":8,"vol":26051,"top":[{"d":"russell","t":"2024 Topps Chrome Sapphire F1 Helmet Collection Red Refractor /5","p":9999,"dt":"2026-04-09","img":"","u":"","src":"eBay","k":"2024 Topps Chrome Sapphire F1 Helmet Collection Red Refractor /5|9999|2026-04-09"}]},"2024-topps-dynasty-f1":{"n":14,"vol":103959,"top":[{"d":"piastri","t":"2024 Dynasty F1 Triple Relic Auto Gold #SDTRA-OPI 1/1","p":29402,"dt":"2026-05-09","img":"/images/piastri-3.jpg","u":"https://goldin.co/item/2024-topps-dynasty-f1-triple-relics-autograph-sdtra-opi-oscar-piastrivrtqu","src":"Goldin"}]},"2024-topps-chrome-f1":{"n":11,"vol":16514,"top":[{"d":"schumacher","t":"2024 Chrome F1 SuperFractor #192 · 1/1","p":4270,"dt":"2025-03-29","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202502-1022-2235-6b06c73d-f7b4-4384-a1b5-67e64449ce14/ce9849ef-6526-41bd-8d44-0173f151e2aa@1x","u":"https://goldin.co/item/2024-topps-chrome-f1-superfractor-192-michael-schumacher-1-1lxisf","src":"Goldin"}]},"2023-topps-dynasty-f1":{"n":5,"vol":76286,"top":[{"d":"leclerc","t":"2023 Dynasty F1 Auto Suit Nameplate Jumbo Patch #DAFJP-CL · 1/1","p":47580,"dt":"2026-06-06","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202605-2616-4308-f570924e-1b90-4696-9e8a-c205b4f6612e/235e90f8-6822-456f-b03e-a1165c15c8a3@1x","u":"https://goldin.co/item/2023-topps-dynasty-f1-autograph-suit-nameplate-jumbo-patch-dafjp-cl-chntgcq","src":"Goldin"}]},"2023-topps-chrome-f1":{"n":4,"vol":14190,"top":[{"d":"piastri","t":"2023 Topps Chrome F1 Futuro Red 5/5","p":5351,"dt":"2024","img":"","u":"","src":"eBay","k":"2023 Topps Chrome F1 Futuro Red 5/5|5351|2024"}]},"2023-topps-chrome-sapphire-f1":{"n":1,"vol":860,"top":[{"d":"hulkenberg","t":"2023 Chrome Sapphire F1 Selections Red #SS9 · 3/5","p":860,"dt":"2025-11-24","img":"/images/hulkenberg-9.jpg","u":"https://ebay.com/itm/236462498829?nordt=true","src":"eBay"}]},"2022-topps-dynasty-f1":{"n":10,"vol":87359,"top":[{"d":"leclerc","t":"2022 Dynasty F1 Auto Racing Glove Jumbo Relic · 1/1","p":28060,"dt":"2024-05-04","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-0317-1253-83e3021f-4eb3-4a10-b23f-61eb0f915098/8909fc36-e789-4b20-a2e2-35851523b995@1x","u":"https://goldin.co/item/2022-topps-dynasty-formula-f1-autographed-racing-glove-jumbo-relic-dafvjxs1","src":"Goldin"}]},"2022-topps-chrome-sapphire-f1":{"n":1,"vol":3000,"top":[{"d":"lawson","t":"2022 Chrome Sapphire F1 Padparadscha #81 · 1/1","p":3000,"dt":"2026-06-16","img":"/images/lawson-1.jpg","u":"https://ebay.com/itm/305847403492","src":"eBay"}]},"2022-topps-chrome-f1":{"n":1,"vol":8434,"top":[{"d":"alonso","t":"2022 Chrome F1 Auto SuperFractor #CAC-FA 1/1","p":12000,"dt":"2023-06-21","img":"/images/alonso-2.jpg","u":"https://goldin.co/item/2022-topps-chrome-f1-autograph-superfractor-cac-fa-fernando-alonso-sigo0ia1","src":"Goldin"}]},"2021-topps-chrome-sapphire-f1":{"n":0,"vol":0,"top":[]},"2021-topps-chrome-f1":{"n":3,"vol":43960,"top":[{"d":"verstappen","t":"2021 Chrome F1 Auto SuperFractor #CA-MV · 1/1","p":37820,"dt":"2024-06-08","img":"/images/verstappen-12.jpg","u":"","src":"Goldin","k":"2021 Chrome F1 Auto SuperFractor #CA-MV · 1/1|37820|2024-06-08"}]},"2021-topps-dynasty-f1":{"n":9,"vol":80035,"top":[{"d":"verstappen","t":"2021 Dynasty F1 Auto Suit Flag Jumbo Patch #AFJP-MV · 1/1","p":39600,"dt":"2022-08-06","img":"/images/verstappen-10.jpg","u":"","src":"Goldin","k":"2021 Dynasty F1 Auto Suit Flag Jumbo Patch #AFJP-MV · 1/1|39600|2022-08-06"}]},"2020-topps-chrome-sapphire-f1":{"n":6,"vol":304920,"top":[{"d":"verstappen","t":"2020 Chrome F1 Sapphire Padparadscha #6 · 1/1","p":336000,"dt":"2023-03-16","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202312-2114-3545-3a6a5dc3-b2ac-45d6-89e2-dcc7a3355ab1/ab176751-4c8c-4c8a-854c-e137a4de5487@1x","u":"https://goldin.co/item/2020-topps-chrome-formula-1-sapphire-edition-padparadscha-1-1-6-max-vejpien","src":"Fanatics"}]},"2020-topps-chrome-f1":{"n":8,"vol":1109053,"top":[{"d":"hamilton","t":"2020 Topps Chrome F1 Superfractor #1 · 1/1","p":900000,"dt":"2022-04-30","img":"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202204-1113-5201-3be0e46f-a6df-4792-885d-50da79e327f5/__PRIMARY-IMAGE__@1x","u":"https://goldin.co/item/2020-topps-chrome-f1-superfractor-1-lewis-hamilton-1-1-psa-nm-7f8ruj","src":"Goldin"}]}}}</script>
     </main>
 
     <footer class="foot">
