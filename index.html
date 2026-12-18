@@ -478,6 +478,7 @@ time.tick.urgent{color:var(--down)}
 .sd-price{display:grid;gap:6px;padding:18px 20px;margin-bottom:14px}
 .sd-p{font:700 clamp(34px,5vw,48px)/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .sd-when{color:var(--muted);font-size:13px}
+.sd-bp{color:var(--muted);font-size:12.5px}
 .sd-ctx{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:6px;font-size:14px}
 .sd-ctx li{display:flex;gap:10px;align-items:baseline}
 .sd-ctx li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--tc,var(--gold));transform:translateY(-2px)}
@@ -1891,7 +1892,7 @@ function renderSaleDetail(id){
       '<h1 id="h-sale" tabindex="-1">'+esc(headline(d,c.head))+'</h1>'+
       (spec?'<ul class="sd-spec" aria-label="Card details">'+spec+'</ul>':'')+
       '<div class="card sd-price"><span class="label">Sold for</span><span class="sd-p">'+money(s.price)+'</span>'+
-        '<span class="sd-when">'+esc([fmtDate(s.date),s.source].filter(Boolean).join(' · '))+'</span></div>'+
+        '<span class="sd-when">'+esc([fmtDate(s.date),s.source].filter(Boolean).join(' · '))+'</span><span class="sd-bp" id="sdBp" hidden></span></div>'+
       '<ul class="sd-ctx" id="sdCtx" hidden></ul>'+
       '<div class="btn-row">'+
         (href?'<a class="btn" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">View the original sale on '+esc(src)+' &nearr;</a>':'')+
@@ -1904,6 +1905,12 @@ function renderSaleDetail(id){
     '</div></div>'+'<div id="sdCopies"></div>'+ebayPanel(d,{id:'h-sdshop',tag:'sale',card:s.card})+'<div id="sdRest"></div><div id="sdFollow"></div>';
   document.title=d.name+' — '+c.head+' · '+money(s.price)+' | F1 Card Index';
   fillSaleContext(s);
+  /* Goldin prices are what the buyer paid (winning bid + buyer's premium); say so, as Goldin does */
+  if(SB&&s.url&&/goldin/i.test(s.source||''))sbGet('/rest/v1/f1_sales?url=eq.'+encodeURIComponent(s.url)+'&select=price_original,flags&limit=1').then(rows=>{
+    const r=rows&&rows[0], el=$('#sdBp'), f=(r&&r.flags)||[], bp=+((f.find(x=>/^buyer_premium:/.test(x))||'').split(':')[1]||0);
+    if(!el||currentSale!==id||!f.includes('price:with_premium')||!bp||!(+r.price_original))return;
+    el.textContent='Includes Goldin\u2019s '+bp+'% buyer\u2019s premium \u00b7 winning bid '+money(+r.price_original);el.hidden=false;
+  }).catch(()=>{});
   loadCopies($('#sdCopies'),d,s.card,{kind:'sale',price:s.price,url:s.url});
   followBox($('#sdFollow'),d,'sale');
   mountComments($('#sdComments'),'item:'+id,'this card',{title:'Chat about this card'});

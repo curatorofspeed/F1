@@ -7,6 +7,7 @@
                                       numbers that aren't in the facts, title/summary length, word count
      node tools/blog_task.js save     file that draft in /admin as a draft (never publishes)
      next --key <dedupe key>          a specific item instead (e.g. sale:hamilton-5na3vm); save --model <name> labels the writer
+     next --refresh <post id>         rewrite a draft from freshly built facts (e.g. after prices changed)
 
    Order of work: requests queued in /admin ("Ask for a draft", "Rewrite" with an optional note), then
    whatever is due today (api/_blog.js decides). `next` says "none" when there's nothing to do.
@@ -34,8 +35,18 @@ const flat = got => ({ kind: got.c.kind, key: got.c.key, existing: got.ex, facts
 
 async function next() {
   let job = null;
-  const key = arg('key', null);
-  if (key) { const got = await B.pick({ key }); job = got.reason ? { job: 'none', reason: got.reason } : { job: 'request', ...flat(got) }; }
+  const key = arg('key', null), refresh = arg('refresh', null);
+  if (refresh) {
+    const p = await B.getPost(+refresh);
+    if (!p) throw new Error('No post ' + refresh);
+    if (p.status === 'published') throw new Error('Post ' + refresh + ' is published; unpublish it first.');
+    const got = await B.buildKey(p.dedupe_key);
+    if (!got) throw new Error(p.dedupe_key + ' can no longer be rebuilt from today\u2019s data.');
+    job = { job: 'rewrite', refreshed: true, post: p.id, kind: p.kind, key: p.dedupe_key, facts: got.built.facts, cards: got.built.cards,
+      note: arg('note', '') || 'The facts were rebuilt from current data; use the new figures throughout.',
+      current: { title: p.title, summary: p.summary, sections: p.body } };
+  }
+  if (key && !job) { const got = await B.pick({ key }); job = got.reason ? { job: 'none', reason: got.reason } : { job: 'request', ...flat(got) }; }
   for (const r of job ? [] : (await B.pendingRequests()) || []) {
     if (r.post_id) {
       const p = await B.getPost(r.post_id);
@@ -86,7 +97,7 @@ async function save() {
   if (job.job === 'rewrite') {
     const p = await B.getPost(job.post);
     if (!p) throw new Error('The post being rewritten is gone (id ' + job.post + ').');
-    row = await B.saveRewrite(p, d, { model: MODEL });
+    row = await B.saveRewrite(p, d, { model: MODEL, ...(job.refreshed ? { facts: job.facts, cards: job.cards } : {}) });
   } else {
     row = await B.saveDraft({ kind: job.kind, key: job.key }, { facts: job.facts, cards: job.cards }, job.existing, d, { model: MODEL });
   }

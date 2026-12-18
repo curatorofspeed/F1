@@ -88,6 +88,8 @@ const saleCard = s => ({ title: tidyCard(s.short), driver: s.d.name, price: mone
 async function saleFacts(s, issue) {
   const last = await issue.lastCopy(s).catch(() => null);
   const rec = (issue.records || []).find(r => r.s.id === s.id);
+  const row = s.url ? ((await sb(`f1_sales?url=eq.${encodeURIComponent(s.url)}&select=price_original,flags&limit=1`).catch(() => [])) || [])[0] : null;
+  const bp = row && (row.flags || []).includes('price:with_premium') ? +((row.flags.find(f => f.startsWith('buyer_premium:')) || '').split(':')[1] || 0) : 0;
   // the driver's top sales on file: the database plus the site's hand-entered board (index-data.js)
   const rows = await sb(`f1_sales?status=eq.approved&driver_id=eq.${encodeURIComponent(s.d.id)}&price_usd=gt.0&order=price_usd.desc&limit=15` +
     '&select=title,year,set_name,parallel,serial,grade,price_usd,sale_date,url,image_url').catch(() => []);
@@ -101,7 +103,8 @@ async function saleFacts(s, issue) {
   const rank = tops.findIndex(t => same(t, { card: s.card, price: s.price, date: s.date, url: s.url })) + 1;
   const facts = {
     article: 'sale',
-    sale: { ...saleLine(s), fullTitle: clean(s.card) },
+    sale: { ...saleLine(s), fullTitle: clean(s.card),
+      ...(bp > 0 ? { priceIncludes: `the winning bid of ${money(row.price_original)} plus ${s.source}'s ${bp}% buyer's premium` } : {}) },
     team: s.d.team || undefined,
     newRecordForDriver: rec ? { previousBestOnFile: money(rec.prev), above: '+' + rec.pct + '%' } : 'no',
     lastCopyOfThisCard: last ? { price: money(last.price), date: fmtDate(last.date), grade: last.grade || 'Raw', change: change(s.price, last.price) } : 'none on file',
@@ -354,10 +357,11 @@ async function saveDraft(c, built, ex, d, { model, usage } = {}) {
     attempts: (now ? now.attempts : 0) + 1, error: null, slug: await uniqueSlug(slugify(d.title), now && now.id), updated_at: new Date().toISOString() });
 }
 // A rewrite of an existing draft (from /admin's Rewrite), same facts. Published posts are left alone.
-async function saveRewrite(post, d, { model } = {}) {
+async function saveRewrite(post, d, { model, facts, cards } = {}) {
   if (post.status === 'published') throw new Error('Published posts aren’t rewritten; unpublish it first.');
-  return patch(post.id, { title: d.title, summary: d.summary, body: d.sections, checks: numberChecks(d, post.facts), model: model || post.model,
-    status: 'draft', error: null, slug: post.published_at ? post.slug : await uniqueSlug(slugify(d.title), post.id) });
+  return patch(post.id, { title: d.title, summary: d.summary, body: d.sections, checks: numberChecks(d, facts || post.facts), model: model || post.model,
+    status: 'draft', error: null, slug: post.published_at ? post.slug : await uniqueSlug(slugify(d.title), post.id),
+    ...(facts ? { facts } : {}), ...(cards ? { cards } : {}) });
 }
 const rulesFor = kind => SYSTEM + '\n\n' + GUIDE[kind] + '\n\nOutput: one JSON object, {"title": "…", "summary": "…", "sections": [{"heading": "…", "paragraphs": ["…"]}]}.';
 
@@ -391,6 +395,13 @@ async function pick({ now = new Date(), kind = null, key = null } = {}) {
     if (built) return { c: { kind: c.kind, key: c.key }, built, ex: ex || null };
   }
   return { reason: kind ? `Nothing new for “${LABEL[kind]}” right now.` : 'Nothing new to write about today.' };
+}
+
+// The fresh fact sheet for one item, whether or not a post exists for it (refreshing a draft's facts).
+async function buildKey(key, now = new Date()) {
+  const c = (await candidates(now)).find(x => x.key === key);
+  const built = c && await c.build();
+  return built ? { c: { kind: c.kind, key: c.key }, built } : null;
 }
 
 // The cloud writer (off): one draft at most, written through the Anthropic API.
@@ -729,7 +740,7 @@ async function handleAdmin(b, res) {
 module.exports = {
   LABEL, RELEASES, MODEL,
   handlePublic, handleCron, handleAdmin,
-  pick, saveDraft, saveRewrite, rulesFor, addRequest, pendingRequests, finishRequest,
+  pick, buildKey, saveDraft, saveRewrite, rulesFor, addRequest, pendingRequests, finishRequest,
   runOnce, regenerate, setWriter,
   listPosts, getPost, savePost, setStatus, bodyToText, textToBody,
   published, bySlug, renderPost, renderIndex, renderFeed, renderSitemap, renderMissing,
