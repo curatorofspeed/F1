@@ -1029,7 +1029,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
             <option value="bids">Most bids</option>
           </select>
         </div>
-        <div id="auctFan"></div>
         <p class="count" id="auctCount" aria-live="polite">Loading auctions…</p>
         <div class="grid-cards" id="auctGrid"></div>
         <div class="center"><button type="button" class="btn ghost more-btn" id="auctMore" hidden>Show more</button></div>
@@ -1097,7 +1096,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="sec-h"><h2 id="h-dauct">Live auctions</h2><a class="more" href="#auctions" id="dAuctAll">All live lots &rarr;</a></div>
           <div class="grid-cards" id="dAuctions"></div>
         </section>
-        <div id="dFan"></div>
         <section class="sec" id="dBinSec" hidden aria-labelledby="h-dbin">
           <div class="sec-h"><h2 id="h-dbin">Buy it now on eBay</h2><span class="sec-h-r"><span class="label" id="dBinSub"></span><a class="more" id="dBinAll" href="#" target="_blank" rel="noopener sponsored">More on eBay &nearr;</a></span></div>
           <div class="grid-cards" id="dBin"></div>
@@ -1622,18 +1620,6 @@ function ebayShortcuts(d,o){
 }
 const ebayTiles=(d,o)=>ebayShortcuts(d,o).map(([t,sub,href])=>'<a class="eshop-t" href="'+esc(href)+'" target="_blank" rel="noopener sponsored"><b>'+esc(t)+'</b><span>'+esc(sub)+'</span><i aria-hidden="true">&nearr;</i><span class="vh"> (opens eBay)</span></a>').join('');
 /* the same panel on sale and lot pages, scoped to the driver and led by the card on screen */
-/* Fanatics Collect's live Weekly / Premier lots aren't on the Index (no published API, and it refuses
-   automated traffic), so these open its own marketplace search: F1, or one driver by name. */
-const FAN_MKT='https://www.fanaticscollect.com/marketplace';
-function fanaticsPanel(d,o){
-  const q=d?d.name:'f1', who=d?lastName(d.name):'F1';
-  const url=t=>FAN_MKT+'?type='+t+'&q='+encodeURIComponent(q);
-  const tiles=[['Weekly auction','Live '+who+' lots closing this week','WEEKLY'],['Premier auction','Fanatics\u2019 biggest '+who+' lots','PREMIER'],['Buy Now','Fixed-price '+who+' cards','FIXED']];
-  return '<section class="sec" aria-labelledby="'+o.id+'"><div class="card pad eshop"'+(d?' style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'"':'')+'>'+
-    '<div class="eshop-h"><div><p class="eyebrow" style="margin:0">Live on Fanatics Collect</p><h2 id="'+o.id+'">'+(d?esc(who)+' lots on Fanatics':'F1 lots on Fanatics Collect')+'</h2></div>'+
-    '<span class="label">Opens fanaticscollect.com &middot; their live lots aren\u2019t on the Index</span></div>'+
-    '<div class="eshop-g">'+tiles.map(([t,sub,type])=>'<a class="eshop-t" href="'+esc(url(type))+'" target="_blank" rel="noopener"><b>'+esc(t)+'</b><span>'+esc(sub)+'</span><i aria-hidden="true">&nearr;</i></a>').join('')+'</div></div></section>';
-}
 function ebayPanel(d,o){
   return '<section class="sec" aria-labelledby="'+o.id+'"><div class="card pad eshop" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+
     '<div class="eshop-h"><div><p class="eyebrow" style="margin:0">Shop on eBay</p><h2 id="'+o.id+'">Find your next '+esc(lastName(d.name))+' card</h2></div>'+
@@ -3030,7 +3016,6 @@ function renderDriverBoard(d){
   $('#dLinks').innerHTML=links.join('');
   $('#dShopName').textContent=lastName(d.name);
   $('#dEbay').innerHTML=ebayTiles(d,{tag:'board'});
-  $('#dFan').innerHTML=fanaticsPanel(d,{id:'h-dfan'});
   loadSupply(d);
   followBox($('#dFollow'),d,'board');
 
@@ -3123,7 +3108,6 @@ function renderAuctions(append){
   list=list.slice().sort(AV.sort==='bid'?(a,b)=>b.current_bid-a.current_bid:AV.sort==='bids'?(a,b)=>(b.bids||0)-(a.bids||0):byEnd);
   const d=byId[AV.driver];
   $('#auctEbay').href=ebaySearch(d?d.name:'',false);
-  if(!append)$('#auctFan').innerHTML=fanaticsPanel(d||null,{id:'h-afan'});
   if(DATA.live==='loading'){$('#auctCount').textContent='Loading auctions…';return;}
   if(!DATA.auctions.length){
     $('#auctCount').textContent='Live auction feed unavailable';
