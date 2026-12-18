@@ -2632,22 +2632,7 @@ const h=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 const inkOn=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return '#04211d';const n=parseInt(m[1],16);
   const lin=c=>(c/=255)<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);const L=.2126*lin(n>>16&255)+.7152*lin(n>>8&255)+.0722*lin(n&255);
   return L>.179?'#04211d':'#ffffff';};
-/* eBay searches for the driver, tagged per page for EPN reports */
-const EPN=(q,params,tag)=>'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+params+'&customid='+encodeURIComponent(tag)+'&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339157397&toolid=10001';
-function eshopFor(d,id,dd){
-  const tag='cl-'+id,q=d.full+' (F1,Formula)';
-  const tiles=[
-    ['Ending soon','Auctions closing next',EPN(q,'&_sacat=212&LH_Auction=1&_sop=1',tag)],
-    ['Buy It Now','Newest listings first',EPN(q,'&_sacat=212&LH_BIN=1&_sop=10',tag)],
-    ['Autographs','Signed '+d.last+' cards',EPN(q+' (auto,autograph)','&_sacat=212',tag)],
-    ['SuperFractors & 1/1s','One-of-ones',EPN(q+' (superfractor,1/1,padparadscha)','&_sacat=212',tag)],
-    dd.rookieYear?['Rookie cards',dd.rookieYear+' rookies',EPN(dd.rookieYear+' '+q+' rookie','&_sacat=212',tag)]
-                 :['Graded','PSA, BGS and SGC slabs',EPN(q+' (PSA,BGS,SGC)','&_sacat=212',tag)],
-    ['Sold prices','What they actually sold for',EPN(q,'&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13',tag)]
-  ];
-  return `<div class="eshop"><div class="eshop-h"><b>Shop ${h(d.full)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">`+
-    tiles.map(([t,sub,u])=>`<a class="eshop-t" href="${h(u)}" target="_blank" rel="noopener sponsored"><b>${h(t)}</b><span>${h(sub)}</span><i aria-hidden="true">↗</i></a>`).join('')+`</div></div>`;
-}
+const eshopFor=(d,id,dd)=>PARTS.driverEshop({full:d.full,last:d.last,rookieYear:dd.rookieYear,tag:'cl-'+id});
 for(const d of DRIVERS){
   const id=d.key.replace(/-index-v\d+$/,''), dd=DRV[id]||{};
   const title=`${d.full} Card Checklist & Collection Tracker — Every Topps Parallel | F1 Card Index`;

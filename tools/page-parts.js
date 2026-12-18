@@ -129,4 +129,22 @@ const VIEWER = `<dialog class="sp-lb" id="spLb" aria-label="Card photo"><div cla
 <button type="button" class="sp-lb-nav sp-lb-next" aria-label="Next photo"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
 <p class="sp-lb-cap"><b class="sp-lb-p"></b><span class="sp-lb-t"></span><span class="sp-lb-m"></span><a class="sp-lb-go" href="/#sales">Open the sale page &rarr;</a><span class="sp-lb-n"></span></p>
 </div></dialog>`;
-module.exports = { LAYOUT_CSS, ICONS, VIEWER };
+/* the "Shop <driver> on eBay" panel (driver checklists, driver price pages); tag = EPN customid */
+const hx = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const EPN = (q, params, tag) => 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q) + params + '&customid=' + encodeURIComponent(tag) +
+  '&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339157397&toolid=10001';
+function driverEshop({ full, last, rookieYear, tag }) {
+  const q = full + ' (F1,Formula)';
+  const tiles = [
+    ['Ending soon', 'Auctions closing next', EPN(q, '&_sacat=212&LH_Auction=1&_sop=1', tag)],
+    ['Buy It Now', 'Newest listings first', EPN(q, '&_sacat=212&LH_BIN=1&_sop=10', tag)],
+    ['Autographs', 'Signed ' + last + ' cards', EPN(q + ' (auto,autograph)', '&_sacat=212', tag)],
+    ['SuperFractors & 1/1s', 'One-of-ones', EPN(q + ' (superfractor,1/1,padparadscha)', '&_sacat=212', tag)],
+    rookieYear ? ['Rookie cards', rookieYear + ' rookies', EPN(rookieYear + ' ' + q + ' rookie', '&_sacat=212', tag)]
+               : ['Graded', 'PSA, BGS and SGC slabs', EPN(q + ' (PSA,BGS,SGC)', '&_sacat=212', tag)],
+    ['Sold prices', 'What they actually sold for', EPN(q, '&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13', tag)]
+  ];
+  return `<div class="eshop"><div class="eshop-h"><b>Shop ${hx(full)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">` +
+    tiles.map(([t, sub, u]) => `<a class="eshop-t" href="${hx(u)}" target="_blank" rel="noopener sponsored"><b>${hx(t)}</b><span>${hx(sub)}</span><i aria-hidden="true">↗</i></a>`).join('') + `</div></div>`;
+}
+module.exports = { LAYOUT_CSS, ICONS, VIEWER, driverEshop };

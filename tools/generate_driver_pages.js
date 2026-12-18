@@ -17,6 +17,10 @@
    + index.html together.
    ============================================================================ */
 'use strict';
+/* RETIRED (Dec 2026): the driver price pages are restyled in place by tools/restyle_driver_pages.js.
+   This script reads seed data that has moved (index.html -> hub.html) and would overwrite sitemap.xml,
+   dropping the set and checklist pages. It stops here unless FORCE_OLD_DRIVER_GENERATOR=1. */
+if (!process.env.FORCE_OLD_DRIVER_GENERATOR) { console.error('generate_driver_pages.js is retired: run tools/restyle_driver_pages.js'); process.exit(1); }
 const fs = require('fs');
 const path = require('path');
 

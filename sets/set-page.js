@@ -8,7 +8,9 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const body = $('.sp-body'), bar = $('.sp-tabs');
-  if (!body || !bar) return;
+  if (body && bar) tabs();
+  shareAndViewer();
+  function tabs() {
   const slug = document.body.getAttribute('data-set') || '';
   const KEY = 'f1ci_set_' + slug;
   const CHECKS = ['parallels', 'base', 'autos', 'relics', 'inserts'];
@@ -30,7 +32,7 @@
     panels[id] = p;
   });
   const order = $$('[role="tab"]', bar).map(t => t.dataset.tab);
-  if (!order.length) return;
+  if (!order.length) return;   /* (returns from tabs()) */
 
   /* ---------- rows: what can be ticked off, with a stable key ---------- */
   let saved = new Set();
@@ -147,6 +149,9 @@
   show(want && panels[want] ? want : order[0]);
   counts();
 
+  }   /* end of tabs() */
+
+  function shareAndViewer() {
   /* ---------- copy / share the link ---------- */
   const toast = msg => {
     let t = $('.sp-toast');
@@ -185,4 +190,5 @@
     lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); });
     lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });   /* backdrop */
   }
+  }   /* end of shareAndViewer() */
 })();
