@@ -7,9 +7,13 @@
 //  the draft that aren't in the fact sheet are listed for the approver. Nothing is public until it is
 //  approved in /admin (api/blog-admin.js); published posts render at /blog (api/blog.js).
 //
-//  Schedule (api/blog-drafts.js, daily cron): releases inside 21 days of their date, the roundup on
-//  Mondays, "just listed" on Thursdays, otherwise a new driver record or the biggest recent sale.
-//  At most one draft a run; /admin can ask for another at any time.
+//  Who writes: the "F1 blog writer" scheduled task in the Claude app on Drew's Mac (every morning;
+//  Drew chose it over an Anthropic API key). It runs tools/blog_task.js: `next` hands it the fact
+//  sheet and these rules, it writes, `check` runs the numbers check, `save` files the draft here.
+//  What's due: releases inside 21 days of their date, the roundup on Mondays, "just listed" on
+//  Thursdays, otherwise a new driver record or the biggest recent sale. /admin's "Ask for a draft" and
+//  "Rewrite" queue jobs in f1_blog_requests, which the task does first.
+//  A cloud writer (claudeWrite: Vercel + ANTHROPIC_API_KEY, pg_cron f1-blog-drafts) is built but off.
 //
 //  Requests: Vercel's Hobby plan deploys at most 12 functions and the site uses all of them, so the blog
 //  rides on the newsletter's two (vercel.json rewrites):
@@ -340,16 +344,30 @@ async function patch(id, fields) {
   return r[0];
 }
 
+// File a written draft for a picked candidate. Never overwrites a post that exists for the same thing
+// unless it's a failed attempt (the writer can take minutes; someone may have filed one meanwhile).
+async function saveDraft(c, built, ex, d, { model, usage } = {}) {
+  const now = (await existing([c.key])).get(c.key);
+  if (now && now.status !== 'failed' && !(ex && ex.id === now.id && ex.status === now.status)) throw new Error(`There's already a ${now.status} post for this (id ${now.id}); not overwriting it.`);
+  return upsert({ kind: c.kind, dedupe_key: c.key, status: 'draft', title: d.title, summary: d.summary, body: d.sections,
+    facts: built.facts, cards: built.cards, checks: numberChecks(d, built.facts), model: model || MODEL, usage: usage || null,
+    attempts: (now ? now.attempts : 0) + 1, error: null, slug: await uniqueSlug(slugify(d.title), now && now.id), updated_at: new Date().toISOString() });
+}
+// A rewrite of an existing draft (from /admin's Rewrite), same facts. Published posts are left alone.
+async function saveRewrite(post, d, { model } = {}) {
+  if (post.status === 'published') throw new Error('Published posts aren’t rewritten; unpublish it first.');
+  return patch(post.id, { title: d.title, summary: d.summary, body: d.sections, checks: numberChecks(d, post.facts), model: model || post.model,
+    status: 'draft', error: null, slug: post.published_at ? post.slug : await uniqueSlug(slugify(d.title), post.id) });
+}
+const rulesFor = kind => SYSTEM + '\n\n' + GUIDE[kind] + '\n\nOutput: one JSON object, {"title": "…", "summary": "…", "sections": [{"heading": "…", "paragraphs": ["…"]}]}.';
+
 async function draftFor(c, built, ex, { keepOnFail = false } = {}) {
   const attempts = (ex ? ex.attempts : 0) + 1;
   try {
     const t0 = Date.now();
     const w = await writer(c.kind, built.facts);
     const d = tidyDraft(w.out);
-    const row = await upsert({ kind: c.kind, dedupe_key: c.key, status: 'draft', title: d.title, summary: d.summary, body: d.sections,
-      facts: built.facts, cards: built.cards, checks: numberChecks(d, built.facts), model: w.model || MODEL,
-      usage: { ...(w.usage || {}), ms: Date.now() - t0 }, attempts, error: null,
-      slug: await uniqueSlug(slugify(d.title), ex && ex.id), updated_at: new Date().toISOString() });
+    const row = await saveDraft(c, built, ex, d, { model: w.model || MODEL, usage: { ...(w.usage || {}), ms: Date.now() - t0 } });
     return { done: true, post: { id: row.id, slug: row.slug, title: row.title, kind: row.kind, checks: row.checks } };
   } catch (e) {
     const error = String((e && e.message) || e).slice(0, 400);
@@ -360,21 +378,35 @@ async function draftFor(c, built, ex, { keepOnFail = false } = {}) {
   }
 }
 
-// One draft at most: the first candidate that's due (or of the asked-for kind) and not written yet.
-async function runOnce({ now = new Date(), kind = null } = {}) {
+// What to write next: the first candidate that's due (or of the asked-for kind) and not written yet.
+async function pick({ now = new Date(), kind = null } = {}) {
   if (kind && !LABEL[kind]) throw new Error('Unknown kind ' + kind);
-  if (writer === claudeWrite && !process.env.ANTHROPIC_API_KEY) return { done: false, reason: 'ANTHROPIC_API_KEY isn’t set in Vercel yet, so no drafts are written.' };
   const pool = (await candidates(now)).filter(c => kind ? c.kind === kind : c.due);
   const taken = await existing(pool.map(c => c.key));
   for (const c of pool) {
     const ex = taken.get(c.key);
     if (ex && !(ex.status === 'failed' && ex.attempts < MAX_ATTEMPTS)) continue;
     const built = await c.build();
-    if (!built) continue;
-    return draftFor(c, built, ex);
+    if (built) return { c: { kind: c.kind, key: c.key }, built, ex: ex || null };
   }
-  return { done: false, reason: kind ? `Nothing new for “${LABEL[kind]}” right now.` : 'Nothing new to write about today.' };
+  return { reason: kind ? `Nothing new for “${LABEL[kind]}” right now.` : 'Nothing new to write about today.' };
 }
+
+// The cloud writer (off): one draft at most, written through the Anthropic API.
+async function runOnce({ now = new Date(), kind = null } = {}) {
+  if (writer === claudeWrite && !process.env.ANTHROPIC_API_KEY) return { done: false, reason: 'ANTHROPIC_API_KEY isn’t set in Vercel, so the cloud writer is off.' };
+  const got = await pick({ now, kind });
+  return got.reason ? { done: false, reason: got.reason } : draftFor(got.c, got.built, got.ex);
+}
+
+// ---------- requests from /admin for the scheduled writer ----------------------------------------
+const R = 'f1_blog_requests';
+const addRequest = async ({ kind = null, postId = null, note = '' } = {}) =>
+  ((await sb(R, { method: 'POST', headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ kind: kind || null, post_id: postId || null, note: String(note || '').trim().slice(0, 600) || null }) })) || [])[0];
+const pendingRequests = () => sb(`${R}?done_at=is.null&select=id,kind,post_id,note,created_at&order=created_at.asc&limit=30`);
+const finishRequest = (id, result) => sb(`${R}?id=eq.${+id}`, { method: 'PATCH',
+  body: JSON.stringify({ done_at: new Date().toISOString(), result: String(result || '').slice(0, 300) }) });
 
 async function regenerate(id) {
   const p = await getPost(id);
@@ -646,7 +678,7 @@ async function handleAdmin(b, res) {
   try {
     switch (b.action) {
       case 'blog-list':
-        res.status(200).json({ posts: (await listPosts()) || [], hasKey: !!process.env.ANTHROPIC_API_KEY, model: MODEL });
+        res.status(200).json({ posts: (await listPosts()) || [], requests: (await pendingRequests()) || [] });
         return;
       case 'blog-get': {
         need();
@@ -666,8 +698,26 @@ async function handleAdmin(b, res) {
       case 'blog-publish': need(); res.status(200).json({ post: await setStatus(id, 'published') }); return;
       case 'blog-unpublish': case 'blog-restore': need(); res.status(200).json({ post: await setStatus(id, 'draft') }); return;
       case 'blog-reject': need(); res.status(200).json({ post: await setStatus(id, 'rejected') }); return;
-      case 'blog-write': res.status(200).json(await runOnce({ now: new Date(), kind: b.kind ? String(b.kind) : null })); return;
-      case 'blog-rewrite': need(); res.status(200).json(await regenerate(id)); return;
+      case 'blog-request': {
+        const kind = b.kind && LABEL[b.kind] ? String(b.kind) : null;
+        res.status(200).json({ request: await addRequest({ kind }) });
+        return;
+      }
+      case 'blog-rewrite': {
+        need();
+        const post = await getPost(id);
+        if (!post) throw new Error('No post ' + id);
+        if (post.status === 'published') throw new Error('Unpublish it first, then ask for a rewrite.');
+        res.status(200).json({ request: await addRequest({ postId: id, note: b.note }) });
+        return;
+      }
+      case 'blog-cancel': {
+        const rid = parseInt(b.rid, 10);
+        if (!(rid > 0)) throw new Error('Which request?');
+        await finishRequest(rid, 'cancelled in /admin');
+        res.status(200).json({ ok: true });
+        return;
+      }
       default: res.status(400).json({ error: 'Unknown action.' });
     }
   } catch (e) {
@@ -678,6 +728,7 @@ async function handleAdmin(b, res) {
 module.exports = {
   LABEL, RELEASES, MODEL,
   handlePublic, handleCron, handleAdmin,
+  pick, saveDraft, saveRewrite, rulesFor, addRequest, pendingRequests, finishRequest,
   runOnce, regenerate, setWriter,
   listPosts, getPost, savePost, setStatus, bodyToText, textToBody,
   published, bySlug, renderPost, renderIndex, renderFeed, renderSitemap, renderMissing,
