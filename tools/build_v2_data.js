@@ -71,7 +71,8 @@ for (const [yr, js] of Object.entries(juniors)) {
 const photos = require('./data/driver-photos.js');
 for (const [id, ph] of Object.entries(photos)) {
   if (!ids.has(id)) throw new Error('driver-photos.js: unknown driver ' + id);
-  if (!/^https:\/\//.test(ph.img || '') || !ph.card) throw new Error('driver-photos.js: ' + id + ' needs an https img and a card name');
+  if (!ph.card || !(/^https:\/\//.test(ph.img || '') || /^\/images\/[\w-]+\.(jpe?g|png|webp)$/.test(ph.img || ''))) throw new Error('driver-photos.js: ' + id + ' needs a card name and an https or /images/ img');
+  if (ph.img.startsWith('/') && !fs.existsSync(path.join(root, ph.img))) throw new Error('driver-photos.js: ' + id + ' — no file ' + ph.img);
 }
 
 const driverPages = fs.readdirSync(path.join(root, 'drivers'))
