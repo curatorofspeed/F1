@@ -26,7 +26,7 @@ THE GOLDIN FETCH (now self-discovering — devtools optional):
     (confirmed) — fetch_item_meta uses that without a browser.
 """
 from __future__ import annotations
-import os, re, sys, json, time, html, argparse, datetime as dt
+import os, re, sys, json, math, time, html, argparse, datetime as dt
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
@@ -363,6 +363,34 @@ def build_sale(source: str, source_item_id: str, url: str, title: str,
     return s
 
 
+def paid_price(bid: float, premium) -> Optional[int]:
+    """What the buyer paid at Goldin: the winning bid plus the buyer's premium, rounded half-up to the
+    dollar (as SQL round() does in f1_closing_tick). None when the premium isn't a positive number."""
+    try:
+        bp, bid = float(premium), float(bid)
+    except (TypeError, ValueError):
+        return None
+    if bp <= 0 or bid <= 0:
+        return None
+    return int(math.floor(bid * (100 + bp) / 100 + 0.5))
+
+
+def with_premium(s: "Sale", premium) -> None:
+    """A SOLD Goldin lot is priced at what the buyer paid (bid + premium), like Goldin's own headline
+    price, Card Ladder and the site's hand-entered records (Drew's call, Dec 18 2026). price_original
+    keeps the winning bid. Live lots stay at the current bid. Safe to call twice."""
+    if "price:with_premium" in s.flags:
+        return
+    paid = paid_price(s.price_original or s.price_usd or 0, premium)
+    if paid is None:
+        return
+    s.price_original = float(s.price_original or s.price_usd)
+    s.price_usd = paid
+    s.flags.append("price:with_premium")
+    if paid >= 25000 and s.status == "pending" and "high_value_review" not in s.flags:
+        s.flags.append("high_value_review")
+
+
 # ----------------------------------------------------------------------------
 # DEDUP — same physical card seen twice -> keep the higher sale.
 # Identity key: cert if present, else (driver,set,parallel,serial,grade).
@@ -485,6 +513,8 @@ class GoldinAdapter(Adapter):
                     s.flags.append("goldin_sold")      # settled comp from the sold pass
                 if it["premium"]:
                     s.flags.append(f"buyer_premium:{it['premium']}")
+                    if not it["live"]:
+                        with_premium(s, it["premium"])     # sold: what the buyer paid
                 seen.add(it["id"])
                 sales.append(s)
         return sales
@@ -1157,8 +1187,11 @@ def finalize_closed():
         status = (lot.get("status") or "")
         if status == "Completed_Sold" and lot.get("current_price") is not None:
             price = float(lot["current_price"])
-            patch = {"price_usd": round(price), "price_original": price, "sale_type": "auction",
-                     "flags": sorted(set(keep + ["goldin_sold", f"finalized:{method}"]))}
+            # what the buyer paid: the lot's premium, else the one the live sighting recorded
+            bp = lot.get("buyer_premium") or next((f.split(":", 1)[1] for f in keep if f.startswith("buyer_premium:")), None)
+            paid = paid_price(price, bp)
+            patch = {"price_usd": paid if paid is not None else round(price), "price_original": price, "sale_type": "auction",
+                     "flags": sorted(set(keep + ["goldin_sold", f"finalized:{method}"] + (["price:with_premium"] if paid is not None else [])))}
             if lot.get("number_of_bids"): patch["bids"] = int(lot["number_of_bids"])
             if lot.get("end_timestamp"):
                 patch["sale_date"] = lot["end_timestamp"][:10]; patch["ends_at"] = lot["end_timestamp"]
@@ -1468,6 +1501,19 @@ def selftest():
     ]:
         ok &= bool(cond)
         print(f"{'PASS' if cond else 'FAIL'}  [drivers] {label}")
+    # Goldin's price paid = winning bid + buyer's premium (live lots keep the bid)
+    sold = build_sale("goldin", "x-sold", "https://goldin.co/item/x-sold",
+                      "2026 Topps Chrome Disney Cars Authentic Autographs X-Fractor #AA-LH Lewis Hamilton Signed Card (#04/10) - PSA GEM MT 10",
+                      price=26000.0, sale_date="2026-12-17", sale_type="auction")
+    with_premium(sold, 22.0); with_premium(sold, 22.0)
+    for label, cond in [
+        ("$26,000 bid + 22% = $31,720 paid, bid kept", sold.price_usd == 31720 and sold.price_original == 26000.0),
+        ("applied once (flag)", sold.flags.count("price:with_premium") == 1),
+        ("half-up rounding like SQL ($1,125 + 22% = $1,373)", paid_price(1125, 22) == 1373),
+        ("no premium -> no change", paid_price(500, None) is None and paid_price(500, 0) is None),
+    ]:
+        ok &= bool(cond)
+        print(f"{'PASS' if cond else 'FAIL'}  [goldin premium] {label}")
     print("-"*60)
     print("ALL PASS" if ok else "FAILURES ABOVE")
     return 0 if ok else 1
