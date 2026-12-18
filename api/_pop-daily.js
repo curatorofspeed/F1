@@ -133,25 +133,30 @@ module.exports = async (req, res) => {
     out.goldin = { watching: Object.keys(watch.lots).length, added_to_watch: added, looked_up: due.length, ...tally,
                    new_sales: dry ? fresh.length : inserted.length, sales: fresh.map(s => `${s.driver_id} $${s.price_usd} ${s.title.slice(0, 70)}`) };
 
-    // ---- 2. signups that missed Resend ----
-    const since = watch.signups_synced_at || new Date(now - 3 * 864e5).toISOString();
-    const subs = await P.sb(`subscribers?select=email,created_at&source=like.pop*&unsubscribed_at=is.null&created_at=gt.${encodeURIComponent(since)}` +
-      `&order=created_at.asc&limit=${MAX_SIGNUPS}`) || [];
-    let synced = 0;
-    for (const s of subs) {
-      if (!dry) { await P.addToPopList(s.email, { resubscribe: false }); watch.signups_synced_at = s.created_at; }
-      synced++;
-    }
-    out.signups = { checked_since: since, synced };
+    // the sales part is done: save before anything that depends on Resend
     watch.last_run = out.at;
     if (!dry) await cacheSet(WATCH_KEY, watch);
 
+    // ---- 2. signups that missed Resend (Pop signups have been tagged 'pop' since Dec 17, 2026) ----
+    const since = watch.signups_synced_at || '2026-12-17T00:00:00Z';
+    const subs = await P.sb(`subscribers?select=email,created_at&source=like.pop*&unsubscribed_at=is.null&created_at=gt.${encodeURIComponent(since)}` +
+      `&order=created_at.asc&limit=${MAX_SIGNUPS}`) || [];
+    let synced = 0, error = null;
+    for (const s of subs) {
+      if (dry) { synced++; continue; }
+      try { await P.addToPopList(s.email, { resubscribe: false }); } catch (e) { error = String(e.message || e).slice(0, 160); break; }
+      watch.signups_synced_at = s.created_at; synced++;
+    }
+    out.signups = { checked_since: since, waiting: subs.length, synced, ...(error ? { error } : {}) };
+    if (!dry && synced) await cacheSet(WATCH_KEY, watch);
+
     // ---- 3. Friday: this week's issue, as a draft in Resend ----
     const d = new Date(now);
-    if ((d.getUTCDay() === 5 && d.getUTCHours() >= 12) || (q.issue === '1' && (authed || dry))) {
+    if ((d.getUTCDay() === 5 && d.getUTCHours() >= 12) || (q.issue === '1' && (authed || dry))) try {
       const issue = await fetch(`${P.POP_SITE}/api/newsletter?format=json&t=${now}`, { signal: AbortSignal.timeout(30000) }).then(r => r.json());
       const name = `The Weekly Index · ${issue.weekKey}`;
       const list = await P.resend('/broadcasts?limit=100');
+      if (!list.ok) throw new Error(`Resend broadcasts ${list.status}: ${JSON.stringify(list.body).slice(0, 160)}`);
       const existing = ((list.body && list.body.data) || []).find(b => b.name === name);
       if (existing) out.issue = { name, skipped: 'already created', id: existing.id, status: existing.status };
       else if (!issue.hasContent) out.issue = { name, skipped: 'nothing to report this week' };
@@ -166,7 +171,7 @@ module.exports = async (req, res) => {
           out.issue.sent = s.ok;
         }
       }
-    }
+    } catch (e) { out.issue = { ...(out.issue || {}), error: String((e && e.message) || e).slice(0, 200) }; }
     res.status(200).json(out);
   } catch (e) {
     res.status(500).json({ ...out, error: String((e && e.message) || e).slice(0, 300) });

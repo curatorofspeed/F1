@@ -8,7 +8,9 @@
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const RESEND_KEY   = process.env.RESEND_API_KEY;
+// Contacts and broadcasts need a full-access Resend key; F1's own RESEND_API_KEY may be send-only, so a
+// separate RESEND_FULL_API_KEY wins when it's set
+const RESEND_KEY   = process.env.RESEND_FULL_API_KEY || process.env.RESEND_API_KEY;
 
 const POP_SITE    = 'https://www.popcardindex.com';
 const POP_SEGMENT = 'a317bf48-d3b1-4739-9914-65e298fc90d9';   // Resend: "Pop Card Index · The Weekly Index"
