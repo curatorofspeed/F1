@@ -523,7 +523,7 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .jr .holders .price.none{color:var(--muted);font-weight:500}
 .jr .rank.f3{background:color-mix(in oklab,var(--gold) 22%,transparent);color:var(--gold)}
 .jr-split{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
-.cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border-color:var(--gold)}
+.cd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px 22px;align-items:center;padding:18px 20px;border-color:var(--gold)}
 .cd-name{font:800 28px/.95 var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:8px 0 6px;text-wrap:balance}
 .cd-n{text-align:right}
 .cd-v{display:block;font:700 46px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
@@ -535,7 +535,33 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 @media (max-width:1120px){.sw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sw-lb{grid-column:1/-1}}
 @media (max-width:700px){.sw{grid-template-columns:minmax(0,1fr)}.cd-name{font-size:23px}.cd-v{font-size:38px}}
 @media (max-width:540px){.crow .dt{display:grid;justify-items:end;gap:4px}.crow .dt .tag-rec{margin-right:0}}
-.crow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px}
+.crow{display:grid;grid-template-columns:38px 58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px}
+/* track ribbons: circuit outlines (tools/build_tracks.js → D.tracks), drawn in theme colours */
+.trk-w{display:block;width:58px;height:37px}
+.trk{display:block;width:100%;height:100%;overflow:visible}
+.trk path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trk .trk-b{stroke:color-mix(in srgb,var(--txt) 9%,transparent);stroke-width:5px}
+.trk .trk-l{stroke:var(--muted);stroke-width:1.5px}
+.crow.next .trk .trk-l,.cd .trk .trk-l{stroke:var(--gold)}
+.crow.next .trk .trk-b,.cd .trk .trk-b{stroke:color-mix(in srgb,var(--gold) 18%,transparent)}
+.cd .trk-w{width:150px;height:96px}
+.cd .trk .trk-b{stroke-width:8px}
+.cd .trk .trk-l{stroke-width:2.2px}
+.cal-cred{margin:4px 0 0;font-size:11px;color:var(--muted)}
+.cal-cred a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.cal-cred a:hover{color:var(--gold)}
+@media (max-width:700px){.cd .trk-w{width:110px;height:70px}}
+/* phones: the outline sits under the round number, so the race name keeps its width */
+@media (max-width:540px){
+  .crow{grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px;row-gap:3px}
+  .crow .rd{grid-column:1;grid-row:1;align-self:end}
+  .crow .trk-w{grid-column:1;grid-row:2;width:40px;height:26px;align-self:start}
+  .crow>span:nth-child(3){grid-column:2;grid-row:1/3}
+  .crow .dt{grid-column:3;grid-row:1/3}
+  .cd{grid-template-columns:minmax(0,1fr) auto}
+  .cd>div:first-child{grid-row:1/3}
+  .cd .trk-w{width:84px;height:54px;justify-self:end}
+}
 .crow .rd{font:600 11px var(--mono);color:var(--muted)}
 .crow .nm{font-weight:600;font-size:13px}
 .crow .ci{font-size:12px;color:var(--muted)}
@@ -2599,9 +2625,16 @@ function renderRecords(){
       (isBest?'<span class="tag-rec">Best on file</span>':'')+'</'+tag+'>';
   }).join('');
 }
+/* a circuit's outline ("track ribbon"), from f1-circuits via tools/build_tracks.js; decorative — the
+   circuit's name is in the text beside it. Unknown circuits get an empty slot so the rows stay aligned. */
+function trackSvg(circuit){
+  const d=(D.tracks||{})[circuit];
+  return '<span class="trk-w">'+(d?'<svg class="trk" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><path class="trk-b" d="'+d+'"/><path class="trk-l" d="'+d+'"/></svg>':'')+'</span>';
+}
+const calCredit=list=>list.some(r=>(D.tracks||{})[r.circuit])?'<p class="cal-cred">Track outlines: <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">f1-circuits</a> by Tomislav Bacinger (MIT licence) \u00b7 unofficial</p>':'';
 function calRow(r,races,next){
   return '<article class="card crow'+(r===next?' next':'')+'">'+
-    '<span class="rd">R'+(races.indexOf(r)+1)+'</span>'+
+    '<span class="rd">R'+(races.indexOf(r)+1)+'</span>'+trackSvg(r.circuit)+
     '<span><span class="nm">'+esc(r.name)+'</span><span class="ci" style="display:block">'+esc(r.circuit)+' \u00b7 '+esc(r.city)+(r.sprint?' \u00b7 Sprint':'')+'</span></span>'+
     '<span class="dt">'+(r===next?'<span class="tag-rec">Next</span>':'')+esc(r.range)+'</span></article>';
 }
@@ -2614,11 +2647,12 @@ function renderNextSeason(nx){
     '<article class="card cd"><div><p class="label" style="margin:0">Lights out \u00b7 Round 1</p>'+
       '<p class="cd-name">'+esc(r1.name)+'</p>'+
       '<p class="race-meta" style="margin:0">'+esc(r1.circuit)+' \u00b7 '+esc(r1.city)+' \u00b7 '+esc(r1.range)+', '+nx.year+(r1.sprint?' \u00b7 Sprint weekend':'')+'</p></div>'+
-      '<div class="cd-n"><span class="cd-v">'+n+'</span><span class="label">day'+(n===1?'':'s')+' to go</span></div></article>'+
-    (t?'<article class="card crow"><span class="rd">Test</span><span><span class="nm">'+esc(t.name)+'</span><span class="ci" style="display:block">'+esc(t.circuit)+' \u00b7 '+esc(t.city)+'</span></span>'+
+      trackSvg(r1.circuit)+'<div class="cd-n"><span class="cd-v">'+n+'</span><span class="label">day'+(n===1?'':'s')+' to go</span></div></article>'+
+    (t?'<article class="card crow"><span class="rd">Test</span>'+trackSvg(t.circuit)+'<span><span class="nm">'+esc(t.name)+'</span><span class="ci" style="display:block">'+esc(t.circuit)+' \u00b7 '+esc(t.city)+'</span></span>'+
       '<span class="dt"><span class="tag-rec">In '+tn+' day'+(tn===1?'':'s')+'</span>'+esc(t.range)+'</span></article>':'')+
     races.slice(0,6).map(r=>calRow(r,races,r1)).join('')+
-    (races.length>6?'<details class="cal-more"><summary>All '+races.length+' rounds</summary>'+races.slice(6).map(r=>calRow(r,races,r1)).join('')+'</details>':'');
+    (races.length>6?'<details class="cal-more"><summary>All '+races.length+' rounds</summary>'+races.slice(6).map(r=>calRow(r,races,r1)).join('')+'</details>':'')+
+    calCredit(races);
 }
 function renderCalendar(){
   const S=seasonState();
@@ -2627,7 +2661,7 @@ function renderCalendar(){
   const races=S.races, next=races.find(r=>r.date>=TODAY);
   const list=next?races.slice(races.indexOf(next),races.indexOf(next)+6):[];
   $('#calSub').textContent=next?(races.length-races.indexOf(next))+' rounds left':'season complete';
-  $('#calRows').innerHTML=list.length?list.map(r=>calRow(r,races,next)).join(''):
+  $('#calRows').innerHTML=list.length?list.map(r=>calRow(r,races,next)).join('')+calCredit(list):
     '<div class="card empty">The 2026 season is done \u2014 see you next year.</div>';
 }
 
