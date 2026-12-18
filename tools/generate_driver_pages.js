@@ -230,7 +230,7 @@ ${ADSENSE_SNIPPET}
 <script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>
 <script type="application/ld+json">${JSON.stringify(itemList)}</script>
 <style>${STYLE}</style>
-<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.svg?v=helmet1" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=helmet1" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=helmet1">
 </head>
 <body>
 <header class="site"><div class="wrap">

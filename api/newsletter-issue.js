@@ -12,7 +12,7 @@ const esc = N.esc;
 const shell = (title, desc, body) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${N.SITE}/newsletter"><meta name="color-scheme" content="dark"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="${N.SITE}/newsletter"><meta name="color-scheme" content="dark"><link rel="icon" href="/icon.svg?v=helmet1" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=helmet1" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=helmet1">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c0d0e;--panel:#15171a;--panel2:#1b1e22;--line:#2a2e33;--txt:#eef1f3;--muted:#9aa3a9;--gold:#d9b878;--red:#e10600}
