@@ -1206,7 +1206,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <div class="card pad sets-cta">
           <div>
             <h2>Set checklists</h2>
-            <p class="race-meta" style="margin:6px 0 0">Base sets, full parallel ladders with print runs, inserts and autographs — Topps Chrome, Sapphire, Dynasty and Lights Out, now including 2026 Chrome and Sapphire.</p>
+            <p class="race-meta" style="margin:6px 0 0">Base sets, every parallel with its print run, autographs and inserts for every Topps F1 set since 2020 — now with what each set’s cards actually sell for.</p>
           </div>
           <a class="btn" href="/sets">Browse set checklists &rarr;</a>
         </div>
@@ -1781,7 +1781,7 @@ function cardSpec(s){
   const line=(hashAt>0?head.slice(year.length,hashAt):head.slice(year.length)).trim();
   let set='';
   if(year){
-    const k=/\bcomposite\b/i.test(t)?'topps-composite-f1':/sapphire/i.test(t)?'topps-chrome-sapphire-f1':/logofractor/i.test(t)?'topps-chrome-logofractor-f1':/\btopps carbon\b/i.test(t)?'topps-carbon-f1':/dynasty/i.test(t)?'topps-dynasty-f1':/lights\s*out/i.test(t)?'topps-lights-out-f1':/topps chrome/i.test(t)?'topps-chrome-f1':'';
+    const k=/\bcomposite\b/i.test(t)?'topps-composite-f1':/sapphire/i.test(t)?'topps-chrome-sapphire-f1':/logofractor/i.test(t)?'topps-chrome-logofractor-f1':/\btopps carbon\b/i.test(t)?'topps-carbon-f1':/dynasty/i.test(t)?'topps-dynasty-f1':/lights\s*out/i.test(t)?'topps-lights-out-f1':/topps chrome|^(?:19|20)\d{2} chrome\b/i.test(t)&&!/\bdisney\b/i.test(t)?'topps-chrome-f1':'';   /* keep in sync: f1_set_market view, tools/set-market.js */
     if(k&&SET_PAGES.has(year+'-'+k))set=year+'-'+k;
   }
   return {head:head||t,year,num,serial:ser?ser[1]+'/'+ser[2]:'',run,line,set,

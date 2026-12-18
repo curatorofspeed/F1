@@ -1,13 +1,20 @@
 #!/usr/bin/env node
 /* ============================================================================
-   generate_sets_pages.js  —  builds /sets/<slug>.html for sets in the SETS
-   object inside hub.html (the old homepage, which still owns the catalogue).
+   generate_sets_pages.js  —  /sets and /sets/<slug>.html, in the homepage's look
+   (sidebar, Light/Dark, fonts: tools/site-shell.js) with each set's market from
+   the sales data (tools/set-market.js + sets/market.js). The catalogue is the SETS
+   object inside hub.html.
 
-     node generate_sets_pages.js --only 2026-topps-chrome-f1,2026-topps-chrome-sapphire-f1
+     node generate_sets_pages.js            rebuild /sets, restyle every set page
+                                            (content kept — hand-built panels like
+                                            the 2025 "The Chase" survive) and refresh
+                                            its market numbers; new sets get a page
+     node generate_sets_pages.js --only a,b rebuild those pages' content from hub.html
+                                            (erases hand edits on them)
+     node generate_sets_pages.js --index    /sets only
 
-   Use --only. The live 2025 pages carry hand-built "The Chase" market panels
-   that a full regeneration would erase, and /sets/index.html is maintained by
-   hand for the same reason. A bare run (no --only) still rebuilds everything.
+   Needs the network: market numbers come from Supabase (public read). If it's
+   unreachable, pages keep the numbers they already have.
    ========================================================================== */
 const fs = require('fs');
 
@@ -98,99 +105,221 @@ const ESHOP_CSS = `.eshop{background:linear-gradient(120deg,var(--panel),var(--p
 .eshop .eshop-t,.eshop .eshop-t:hover{text-decoration:none}
 @media (max-width:560px){.eshop-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 ul.plain li .shop{float:right;margin-left:10px}`;
-const CSS = `
-:root{--bg:#0c0d0e;--panel:#15171a;--panel2:#1b1e22;--line:#2a2e33;--txt:#eef1f3;--muted:#828c93;--gold:#d9b878;--teal:#c4cdd2;--rc:#39e08a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
-.wrap{max-width:900px;margin:0 auto;padding:22px 18px 80px}
-a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
-.back{display:inline-block;color:var(--muted);font-size:13px;margin-bottom:18px}
-.eyebrow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
-h1{font-size:clamp(24px,5vw,34px);font-weight:800;letter-spacing:-.01em;line-height:1.12;margin:8px 0 8px}
-.meta{color:var(--muted);font-size:14px;margin:0 0 18px}
-.meta b{color:var(--txt);font-weight:600}
-.blurb{font-size:15px;color:#cfd6db;margin:0 0 8px}
-.config{font-size:13px;color:var(--muted);margin:0 0 26px}
-h2{font-size:17px;margin:30px 0 12px;display:flex;align-items:center;gap:8px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
-th{background:var(--panel2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-tr:last-child td{border-bottom:none}
-tbody tr:hover{background:rgba(255,255,255,.02)}
-.num{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);width:52px}
-.rc{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;color:#062;background:var(--rc);border-radius:4px;padding:1px 5px;margin-left:7px;vertical-align:1px}
-.pr{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--gold);white-space:nowrap}
-.odds{color:var(--muted);font-size:13px}
-ul.plain{list-style:none;padding:0;margin:0}
-ul.plain li{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}
-ul.plain li:last-child{border-bottom:none}
-ul.plain li .d{color:var(--muted);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 0}
-.chip{font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 11px;color:#cfd6db}
-.key{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin:0}
-.key li{margin:0 0 4px}
-.shop{font-size:12px;white-space:nowrap;color:var(--gold);font-weight:600}
-.shop:hover{text-decoration:underline}
-.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 16px;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--txt)}
-.cta:hover{border-color:var(--gold);text-decoration:none}
-${ESHOP_CSS}
-.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
-.setcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .14s}
-.setcard:hover{border-color:var(--gold);text-decoration:none}
-.setcard .yr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--gold);letter-spacing:.08em}
-.setcard .nm{font-size:16px;font-weight:700;color:var(--txt);margin:6px 0 4px;line-height:1.25}
-.setcard .sm{font-size:12.5px;color:var(--muted)}
-.gear{font-size:13px;color:var(--muted);margin:10px 2px 0}
-.gear a{color:var(--gold);font-weight:600;white-space:nowrap}
-.gear .gm{font-size:11px}
-.gear .hot{color:#e5484d;font-weight:800;font-size:11px;margin-left:2px}
+/* ---- the homepage's look: shell from tools/site-shell.js; market numbers from tools/set-market.js,
+   rendered with the same templates the browser uses to refresh them (sets/market.js) ---- */
+const SHELL = require('./tools/site-shell');
+const MK = require('./tools/set-market');
+const T = require('./sets/market.js');
 
-/* ===== quality floor (impeccable) ===== */
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold,#d9b878)!important;outline-offset:2px!important}
-::selection{background:var(--gold,#d9b878);color:#141008}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media (forced-colors:active){a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline-color:CanvasText!important}}
-@media (max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
+const lineOf = slug => /composite/.test(slug) ? 'composite' : /carbon/.test(slug) ? 'carbon' : /lights-out/.test(slug) ? 'lightsout'
+  : /logofractor/.test(slug) ? 'logofractor' : /sapphire/.test(slug) ? 'sapphire' : /dynasty/.test(slug) ? 'dynasty' : 'chrome';
+const LINE = {
+  chrome:      { name: 'Chrome',      color: '#8d9aa5' },
+  sapphire:    { name: 'Sapphire',    color: '#2f6bff' },
+  dynasty:     { name: 'Dynasty',     color: '#c19a3c' },
+  logofractor: { name: 'LogoFractor', color: '#ED1C24' },
+  lightsout:   { name: 'Lights Out',  color: '#7c4dff' },
+  carbon:      { name: 'Carbon',      color: '#5b5b5b' },
+  composite:   { name: 'Composite',   color: '#e3b341' }
+};
+const shortName = slug => SETS[slug].year + ' ' + LINE[lineOf(slug)].name;
+const releasedAt = s => { const t = Date.parse(String(s.released || '').replace(/\s*\(.*\)\s*$/, '')); return isNaN(t) ? null : t; };
+const NOW = Date.now();
+const isNew = s => { const t = releasedAt(s); return !s.upcoming && t != null && t <= NOW && NOW - t < 120 * 864e5; };
+const isoDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const driversById = D => { const o = {}; ((D && D.drivers) || []).forEach(d => { o[d.id] = d; }); return o; };
+const setMeta = slug => ({ short: shortName(slug), upcoming: !!SETS[slug].upcoming, released: SETS[slug].released || '' });
+const jsonScript = (id, o) => `<script type="application/json" id="${id}">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+/* what the browser merges with the live view: the hand-entered sales the view doesn't have */
+const extrasFor = (mk, slug, n) => { const m = mk && mk.bySet[slug]; return m ? { n: m.extra.n, vol: Math.round(m.extra.vol), top: m.extra.top.slice(0, n) } : { n: 0, vol: 0, top: [] }; };
+const marketOf = (mk, slug) => mk && mk.bySet[slug] ? mk.bySet[slug].merged : null;
 
-/* ===== site nav (impeccable design) ===== */
-.hd-nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:2px 0}
-.hd-nav a{color:var(--muted,#828c93);text-decoration:none}
-.hd-nav a:hover{color:var(--gold,#d9b878)}
-
-/* brand type (impeccable design) */
-body{font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif}
-h1,h2,h3{font-family:'Saira Condensed',system-ui,sans-serif}
-.grp{margin:26px 0 8px;font-size:20px}.grp .d{font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--muted,#828c93);margin-left:6px;text-transform:uppercase}
+/* the set page's own content, restyled in the homepage's language (scoped to .setpage) */
+const SETPAGE_CSS = `
+/* ---------- set checklist page ---------- */
+.setpage{max-width:980px}
+.setpage a:not([class]){color:var(--teal);text-decoration:none}
+.setpage a:not([class]):hover{text-decoration:underline}
+.setpage .back{display:inline-flex;align-items:center;min-height:24px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin:0 0 12px}
+.setpage .back:hover{color:var(--gold)}
+.setpage .eyebrow{margin:0 0 10px}
+.setpage h1{margin:0 0 12px}
+.setpage h1 .accent{color:var(--lc,var(--gold))}
+.setpage .meta,.setpage .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.setpage .meta b,.setpage .sub b{color:var(--txt);font-weight:600}
+.setpage .blurb{font-size:15px;line-height:1.6;margin:16px 0 8px;max-width:75ch;text-wrap:pretty}
+.setpage .config{font-size:13px;color:var(--muted);margin:0 0 10px;max-width:80ch;text-wrap:pretty}
+.setpage h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:38px 0 14px;display:flex;align-items:center;gap:8px;text-wrap:balance}
+.setpage h3.grp{font:700 18px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:26px 0 10px}
+.setpage .grp .d{font:600 10px var(--mono);letter-spacing:.12em;color:var(--muted);margin-left:8px;text-transform:uppercase}
+.setpage .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.setpage .panel table{margin:0}
+.setpage table{width:100%;border-collapse:collapse;font-size:14px}
+.setpage th,.setpage td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.setpage th{background:var(--panel2);font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.setpage tr:last-child td{border-bottom:none}
+.setpage tbody tr:hover{background:var(--panel2)}
+.setpage .num{font:600 12px var(--mono);color:var(--muted);width:60px;white-space:nowrap}
+.setpage .rc{display:inline-block;font:700 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--btn-ink);background:var(--up);border-radius:999px;padding:3px 6px 2px;margin-left:7px;vertical-align:2px}
+.setpage .pr{font:700 13px var(--mono);color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.setpage .odds{color:var(--muted);font-size:13px}
+.setpage .r{text-align:right}
+.setpage .mono{font-family:var(--mono)}
+.setpage .gold{color:var(--gold);font-weight:700}
+.setpage ul.plain{list-style:none;padding:0;margin:0}
+.setpage ul.plain li{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.setpage ul.plain li:last-child{border-bottom:none}
+.setpage ul.plain li .d{color:var(--muted);font-size:13px}
+.setpage .chips{display:flex;flex-wrap:wrap;gap:6px}
+.setpage .chip{cursor:default}
+.setpage .chip:hover{border-color:var(--line)}
+.setpage .key{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--lc,var(--gold));border-radius:var(--r);box-shadow:var(--shadow);margin:0}
+.setpage .key li{padding:10px 16px}
+.setpage .shop,.setpage .shopx{font:600 12px var(--sans);white-space:nowrap;color:var(--gold);text-decoration:none}
+.setpage .shop:hover,.setpage .shopx:hover{text-decoration:underline}
+.setpage ul.plain li .shop,.setpage .shopx{float:right;margin-left:10px}
+.setpage td .shopx{float:none;margin-left:0}
+.setpage .shop.live b,.setpage .shopx.live b{color:var(--txt)}
+.setpage .cta{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--sans);background:var(--gold);color:var(--btn-ink);border:1px solid var(--gold);border-radius:10px;padding:11px 16px;text-decoration:none;margin:2px 0 6px}
+.setpage .cta:hover{filter:brightness(1.08)}
+.setpage .eshop{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--lc,var(--gold));border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px 20px;margin:22px 0 0}
+.setpage .eshop-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px}
+.setpage .eshop-h b{font:700 20px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.4px}
+.setpage .eshop-h span{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.setpage .eshop-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+.setpage .eshop-t{position:relative;display:flex;flex-direction:column;gap:3px;min-height:72px;padding:12px 34px 12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--lc,var(--gold));color:var(--txt);text-decoration:none;transition:transform .15s,border-color .15s}
+.setpage .eshop-t b{font-weight:700;font-size:14.5px}
+.setpage .eshop-t span{font-size:12px;line-height:1.35;color:var(--muted)}
+.setpage .eshop-t i{position:absolute;top:10px;right:12px;font-style:normal;font-weight:700;color:var(--gold)}
+.setpage .eshop-t:hover{transform:translateY(-2px);border-color:var(--gold);border-top-color:var(--lc,var(--gold))}
+.setpage .gear{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.setpage .gear a{color:var(--gold);font-weight:600;white-space:nowrap}
+.setpage .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:8px}
+.setpage .ch{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+.setpage .ch .nm{font:700 18px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 2px}
+.setpage .ch .tier{position:absolute;top:12px;right:12px;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:3px 7px 2px}
+.setpage .ch .tier.sp{color:var(--ink)}
+.setpage .ch .tier.oneone{color:var(--down)}
+.setpage .ch .st{font-size:12.5px;color:var(--muted);margin:6px 0 4px;line-height:1.6}
+.setpage .ch .st b{color:var(--txt)}
+.setpage .ch .st .pr{color:var(--gold)}
+.setpage .ch .live{color:var(--up);font-weight:700}
+.setpage .ch a.sh{font:600 12px var(--sans);color:var(--gold);text-decoration:none}
+.setpage .pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.setpage .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:12.5px;color:var(--muted)}
+.setpage .pill b{color:var(--gold)}
+.setpage .card{padding:18px 20px;margin:0 0 16px}
+.setpage .card h2{margin:0 0 12px}
+.setpage .card.blurb{background:linear-gradient(100deg,color-mix(in srgb,var(--lc,var(--gold)) 10%,var(--panel)),var(--panel))}
+.setpage .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.setpage .set-foot{margin:30px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;max-width:90ch}
+.setpage .set-foot a{color:var(--gold);text-decoration:none}
+/* the market section */
+.media{position:relative;display:block;aspect-ratio:4/5;background:var(--panel2);border-bottom:1px solid var(--line);overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px;transition:transform var(--dur-2) var(--ease)}
+.tile{position:absolute;inset:0;display:grid;place-items:center;font:800 40px var(--disp);letter-spacing:1px;color:var(--tc,var(--muted));background:linear-gradient(160deg,color-mix(in srgb,var(--tc,var(--muted)) 14%,var(--panel2)),var(--panel2))}
+.smk{margin:34px 0 0}
+.setpage .smk .sec-h{margin-bottom:8px}
+.setpage .smk .sec-h h2{margin:0}
+.smk-lede{color:var(--muted);margin:0 0 14px;max-width:72ch;font-size:13.5px;text-wrap:pretty}
+.smk-k{margin-bottom:4px}
+.smk-k .kpi{padding:14px 16px}
+.smk-k .kpi-v{font-size:22px;margin:8px 0 2px}
+.smk-h{font:700 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:22px 0 10px}
+.smk-h span{font:600 10px var(--mono);letter-spacing:.12em;color:var(--muted);margin-left:8px}
+.smk-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(156px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;scrollbar-width:thin}
+.smk-c{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:var(--txt);scroll-snap-align:start;border-top:3px solid var(--tc,var(--line));transition:border-color var(--dur-1) var(--ease)}
+.smk-c:hover{border-color:var(--gold);border-top-color:var(--tc,var(--gold))}
+.smk-c:hover .media img{transform:scale(1.04)}
+.smk-c .b{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px}
+.smk-c .p{font:700 16px var(--mono);font-variant-numeric:tabular-nums}
+.smk-c .w{font-weight:600;font-size:13px}
+.smk-c .t{font-size:12px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.smk-c .m{font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.smk-l{list-style:none;margin:0;padding:4px 16px}
+.setpage .smk-l li a{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--txt)}
+.setpage .smk-l li:first-child a{border-top:0}
+.smk-l li a:hover .who b{color:var(--gold)}
+.smk-p{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+.smk-d{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.smk-none{color:var(--muted);margin:0;padding:16px 18px;border:1px dashed var(--line);border-radius:var(--r)}
+@media (max-width:760px){
+  .smk-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setpage .smk-l li a{grid-template-columns:84px minmax(0,1fr)}
+  .smk-d{grid-column:2}
+  .setpage .eshop{padding:16px}
+  .setpage .eshop-g{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px;scroll-snap-type:x proximity}
+  .setpage .eshop-g::-webkit-scrollbar{display:none}
+  .setpage .eshop-t{flex:0 0 150px;scroll-snap-align:start}
+  .setpage th,.setpage td{padding:9px 10px}
+}
+@media (prefers-reduced-motion:reduce){.setpage .eshop-t:hover{transform:none}}
 `;
+
+/* "The market" block, placed right after the eBay panel; replaced in place on later runs */
+const MARKET_A = '<!--market-->', MARKET_B = '<!--/market-->';
+function withMarket(content, slug, mk) {
+  const a = content.indexOf(MARKET_A), b = content.indexOf(MARKET_B);
+  if (!mk && a >= 0) return content;                       /* offline: keep what the page has */
+  if (a >= 0 && b > a) content = content.slice(0, a).replace(/\s+$/, '\n') + content.slice(b + MARKET_B.length).replace(/^\s+/, '\n');
+  const block = MARKET_A + `<section class="smk" aria-labelledby="smk-h"><div class="sec-h"><h2 id="smk-h">The market</h2><a class="more" href="/#sales">Sales archive &rarr;</a></div>` +
+    `<p class="smk-lede">What cards from this set have actually sold for: verified sales from Goldin, eBay, Fanatics and more. Each one opens its sale page on the Index.</p>` +
+    `<div id="smkBody">${T.marketBody(marketOf(mk, slug), setMeta(slug), driversById(mk && mk.D))}</div></section>` + MARKET_B;
+  const e = content.indexOf('<div class="eshop">');
+  if (e >= 0) {
+    const g = content.indexOf('<div class="eshop-g">', e), end = g > 0 ? content.indexOf('</div></div>', g) : -1;
+    if (end > 0) { const at = end + '</div></div>'.length; return content.slice(0, at) + '\n' + block + content.slice(at); }
+  }
+  const h2 = content.indexOf('<h2');
+  return h2 >= 0 ? content.slice(0, h2) + block + '\n' + content.slice(h2) : content + '\n' + block;
+}
+
+/* a set page in the shell; content = the page's own sections */
+function setShell(slug, head, content, mk, prevX) {
+  const s = SETS[slug];
+  content = withMarket(content, slug, mk);
+  const x = mk ? { [slug]: extrasFor(mk, slug, 8) } : (prevX || {});
+  return SHELL.open({
+      title: head.title, desc: head.desc, canonical: head.canonical, css: SETPAGE_CSS, head: AD_HEAD,
+      crumbs: [['Set checklists', '/sets'], [s.name.replace(/ Formula 1$/, ''), '']], current: '/sets', bodyAttrs: `data-set="${slug}"`,
+      jsonld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'F1 Card Index', item: SITE + '/' },
+        { '@type': 'ListItem', position: 2, name: 'Set checklists', item: SITE + '/sets' },
+        { '@type': 'ListItem', position: 3, name: s.name, item: SITE + '/sets/' + slug }] }
+    }) +
+    `<div class="setpage" style="--lc:${LINE[lineOf(slug)].color}">\n<!--content-->\n${content.trim()}\n<!--/content-->\n</div>\n` +
+    jsonScript('setx', { sets: { [slug]: setMeta(slug) }, x }) +
+    SHELL.close({ scripts: [countsTag(slug), '<script src="/nl-signup.js" defer></script>', '<script src="/sets/market.js" defer></script>'] });
+}
+
+const unesc = x => String(x).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function headOf(h) {
+  const t = h.match(/<title>([\s\S]*?)<\/title>/), d = h.match(/<meta name="description" content="([^"]*)"/), c = h.match(/<link rel="canonical" href="([^"]*)"/);
+  if (!t || !d || !c) throw new Error('page head incomplete');
+  return { title: unesc(t[1]), desc: unesc(d[1]), canonical: unesc(c[1]) };
+}
+function prevExtras(h) {
+  const m = h.match(/<script type="application\/json" id="setx">([\s\S]*?)<\/script>/);
+  try { return m ? JSON.parse(m[1]).x : null; } catch (e) { return null; }
+}
+/* the page's own sections: between the markers (pages built by this version), or — first-generation
+   pages — everything in <div class="wrap"> after the old site nav, inline scripts included */
+function extractContent(h) {
+  const a = h.indexOf('<!--content-->'), b = h.indexOf('<!--/content-->');
+  if (a >= 0 && b > a) return h.slice(a + '<!--content-->'.length, b).trim();
+  const body = h.indexOf('<body');
+  let i = h.indexOf('</nav>', body);
+  if (body < 0 || i < 0) throw new Error('no old site nav');
+  let c = h.slice(i + '</nav>'.length, h.lastIndexOf('</body>'));
+  c = c.replace(/(\s*<script\b[^>]*\bsrc="[^"]*"[^>]*><\/script>)+\s*$/, '');  /* the page's trailing script tags */
+  c = c.replace(/<\/div>\s*$/, '');                                              /* the old .wrap */
+  c = c.replace(/^\s*<span class="crumb">[\s\S]*?<\/span>\s*<\/div>/, '');       /* Lights Out: rest of its old header */
+  c = c.replace(/<div class="foot">([\s\S]*?)<\/div>/, '<p class="set-foot">$1</p>');
+  return c.trim();
+}
 
 /* live eBay counts on the driver rows ("14 listed · from $8"): sets/ebay-counts.js reads /api/ebay-set */
 const countsTag = slug => `<script src="/sets/ebay-counts.js" data-set="${slug}" defer></script>`;
-function shell(title, desc, canonical, body, slug){
-  return `<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(canonical)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-${AD_HEAD}
-<style>${CSS}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/icon.svg?v=helmet1" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=helmet1" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=helmet1">
-</head>
-<body>
-<div class="wrap">
-<nav class="hd-nav" aria-label="Site" data-role="impeccable-nav">
-<a class="hd-logo" href="/" aria-label="F1 Card Index home"><img src="/img/logo-helmet.svg" alt="" width="24" height="22" style="display:block"></a><a href="/">Market</a>
-<!--MKT <a href="/shop">Shop</a> MKT-->
-<a href="/sets">Sets</a>
-<!--MKT <a href="/consign">Sell</a> MKT-->
-</nav>
-${body}</div>${slug ? countsTag(slug) : ''}<script src="/nl-signup.js" defer></script></body></html>`;
-}
 
 /* Shop on eBay panel: the searches collectors run for a set, tagged per page for EPN reports */
 function eshopPanel(slug, s){
@@ -213,7 +342,7 @@ function eshopPanel(slug, s){
 // ---- per-set checklist page -------------------------------------------------
 /* parallels in a set: one ladder (s.parallels) or one per brand (s.ladders: [{name, rows}]) */
 const parCount = s => s.parallels ? s.parallels.length : (s.ladders || []).reduce((a, L) => a + L.rows.filter(r => r[0] !== 'Base').length, 0);   /* base rows aren't parallels */
-function setPage(slug, s){
+function setPage(slug, s, mk){
   const canonical = `${SITE}/sets/${slug}`;
   const title = `${s.name} Checklist — Base Set, Parallels & Autos | F1 Card Index`;
   const desc = `Full ${s.name} checklist: ${s.baseSize}-card base set, ${parCount(s)} parallels with print runs${s.upcoming ? '' : ' and odds'}, autographs, inserts and key rookie cards.`;
@@ -269,41 +398,221 @@ ${relics ? `<h2>Relics</h2><div class="panel"><ul class="plain">${relics}</ul></
 ${inserts ? `<h2>Inserts</h2><div class="panel"><ul class="plain">${inserts}</ul></div>` : ''}
 
 <div data-nl-signup data-source="set"></div>
-<div class="foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</div>`;
-  return shell(title, desc, canonical, body, slug);
+<p class="set-foot">Checklist data compiled by <a href="/">The F1 Card Index</a>. Print runs and odds per Topps release info; verify before purchase. Some links are eBay${AMAZON_ON ? ' or Amazon' : ''} affiliate links — we may earn a commission at no extra cost to you.</p>`;
+  return setShell(slug, { title, desc, canonical }, body, mk);
 }
 
 // ---- /sets index page -------------------------------------------------------
-function indexPage(){
+const SETS_CSS = `
+/* ---------- /sets ---------- */
+.sx-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.sx-next{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;padding:26px;border-left:4px solid var(--lc)}
+.sx-next::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,color-mix(in srgb,var(--lc) 16%,transparent),transparent 60%);pointer-events:none}
+.sx-next>*{position:relative}
+.sx-next h2{font-size:44px;line-height:.9;margin:12px 0 12px}
+.sx-next h2 a{text-decoration:none}
+.sx-next-t{color:var(--muted);margin:0 0 18px;max-width:54ch;text-wrap:pretty}
+.sx-cd{display:flex;gap:8px;margin:0 0 20px;min-height:58px}
+.sx-cd div{display:grid;justify-items:center;align-content:center;min-width:64px;padding:8px 10px 7px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.sx-cd b{font:700 26px/1 var(--mono);font-variant-numeric:tabular-nums}
+.sx-cd span{font:600 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.sx-next-f{list-style:none;margin:0;padding:0;display:grid;align-content:center;gap:12px}
+.sx-next-f li{border-left:2px solid color-mix(in srgb,var(--lc) 70%,var(--line));padding:2px 0 2px 12px}
+.sx-next-f b{display:block;font:800 32px/1 var(--disp)}
+.sx-next-f span{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sx-lbw{padding:18px 18px 14px;display:flex;flex-direction:column}
+.sx-lbw .sec-h{margin-bottom:2px}
+.sx-lb{list-style:none;margin:6px 0 0;padding:0}
+.sx-lb li a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 4px;border-top:1px solid var(--line);text-decoration:none}
+.sx-lb li a:hover .who b{color:var(--gold)}
+.rank{font:600 11px var(--mono);color:var(--muted);text-align:center}
+.rank.pod{font-weight:700;color:var(--txt);border-radius:5px;padding:3px 0}
+.rank.p1{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.rank.p2{background:color-mix(in srgb,#9aa6ad 34%,transparent)}
+.rank.p3{background:color-mix(in srgb,#b8733d 28%,transparent)}
+.price{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+.sx-lbn{margin:auto 0 0;padding-top:12px;font-size:12px;color:var(--muted)}
+.kpi-v.txt{font:800 30px/1.02 var(--disp);text-transform:uppercase;letter-spacing:.3px;margin:10px 0 4px}
+.kpi-s a{color:inherit;text-decoration:none}
+.kpi-s a:hover{text-decoration:underline}
+.sx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.sx-sort{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.sx-sort select{font:600 12px var(--sans);color:var(--txt);background:var(--panel);border:1px solid var(--field-line);border-radius:10px;padding:7px 10px}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
+.sx{position:relative;display:flex;flex-direction:column;overflow:hidden;transition:border-color var(--dur-1) var(--ease)}
+.sx:hover{border-color:color-mix(in srgb,var(--lc) 60%,var(--line))}
+.sx-art{position:relative;height:172px;overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 28%,var(--panel2)),var(--panel2) 72%)}
+.sx[data-line="carbon"] .sx-art{background-color:#151515;background-image:linear-gradient(27deg,#1b1b1b 5px,transparent 5px),linear-gradient(207deg,#1b1b1b 5px,transparent 5px),linear-gradient(27deg,#222 5px,transparent 5px),linear-gradient(207deg,#222 5px,transparent 5px),linear-gradient(90deg,#1d1d1d 10px,transparent 10px),linear-gradient(#202020 25%,#1a1a1a 25%,#1a1a1a 50%,transparent 50%,transparent 75%,#252525 75%,#252525);background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0;background-size:20px 20px}
+.sx-yr{position:absolute;left:14px;bottom:-16px;font:800 84px/1 var(--disp);letter-spacing:-1px;color:color-mix(in srgb,var(--lc) 45%,transparent);pointer-events:none}
+.sx[data-line="carbon"] .sx-yr{color:rgba(255,255,255,.14)}
+.sx-ln{position:absolute;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
+.sx-art img{position:absolute;right:18px;top:14px;height:calc(100% - 28px);width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.3));transform:rotate(3deg);transition:transform var(--dur-2) var(--ease)}
+.sx:hover .sx-art img{transform:rotate(1deg) scale(1.04)}
+.sx-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.sx-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:20px}
+.sx-tag{font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#16130b;background:#e3b341;border-radius:999px;padding:4px 7px 3px;white-space:nowrap}
+.sx-tag.up{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.sx-n{font:800 25px/.95 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 0;text-wrap:balance}
+.sx-n a{text-decoration:none}
+.sx-s{font-size:12.5px;color:var(--muted);margin:0}
+.sx-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.sx-kv div{min-width:0}
+.sx-kv dt{font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sx-kv dd{margin:3px 0 0;font:700 15px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sx-top{position:relative;z-index:1;font-size:12px;line-height:1.4;color:var(--muted);text-decoration:none;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sx-top b{color:var(--txt);font-weight:600}
+.sx-top:hover{color:var(--txt)}
+.sx-top span{color:var(--gold);font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.sx-none{margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sx-e{position:relative;z-index:1;align-self:flex-start;margin-top:auto;padding-top:10px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.sx-e:hover{text-decoration:underline}
+.sx-empty{color:var(--muted);margin:16px 0 0}
+.linkish{background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
+.sx-trk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;align-items:center;margin-top:36px}
+.sx-trk h2{margin:8px 0 8px}
+.sx-trk p{margin:0;color:var(--muted);max-width:56ch}
+.sx-trk-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sx-note{font-size:12px;color:var(--muted);margin:28px 0 0;max-width:92ch;text-wrap:pretty}
+.sx-note a{color:var(--gold)}
+@media (max-width:1120px){.sx-hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .sx-next{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}
+  .sx-next h2{font-size:34px}
+  .sx-next-f{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .sx-next-f b{font-size:24px}
+  .sx-trk{grid-template-columns:minmax(0,1fr)}
+  .sx-sort{margin-left:0}
+}
+@media (max-width:540px){
+  .sx-grid{grid-template-columns:minmax(0,1fr)}
+  .sx-art{height:124px}
+  .sx-yr{font-size:66px;bottom:-12px}
+  .sx-art img{top:10px;height:calc(100% - 20px)}
+  .sx-b{padding:12px 14px 14px;gap:5px}
+  .sx-n{font-size:22px}
+  .sx-cd div{min-width:54px;padding:7px 8px 6px}
+  .sx-cd b{font-size:21px}
+  .sx-next-f{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sx-tools .chips{width:100%}
+}
+`;
+function indexPage(mk){
+  const D = mk ? mk.D : MK.siteData();
+  const drivers = driversById(D);
+  const lineRank = { chrome: 0, sapphire: 1, logofractor: 2, dynasty: 3, lightsout: 4, carbon: 5, composite: 6 };
+  const relOrYear = sl => releasedAt(SETS[sl]) || Date.UTC(SETS[sl].year, 0);
+  /* newest first: set year, then release date, then product line */
+  const order = slugs.slice().sort((a, b) => SETS[b].year - SETS[a].year || relOrYear(b) - relOrYear(a) || lineRank[lineOf(a)] - lineRank[lineOf(b)]);
+  const metaAll = {}; order.forEach(sl => { metaAll[sl] = setMeta(sl); });
+  const mOf = sl => marketOf(mk, sl);
+  const ranked = order.filter(sl => mOf(sl) && mOf(sl).sales).sort((a, b) => mOf(b).volume - mOf(a).volume);
+  const tot = ranked.reduce((a, sl) => ({ v: a.v + mOf(sl).volume, n: a.n + mOf(sl).sales }), { v: 0, n: 0 });
+  const best = T.mergeTop(ranked.map(sl => mOf(sl).top.slice(0, 1)), 1)[0];
+  const bestSet = best && ranked.find(sl => mOf(sl).top[0] && T.sameSale(mOf(sl).top[0], best));
+  const years = [...new Set(order.map(sl => SETS[sl].year))].sort((a, b) => b - a);
+  const span = Math.min(...years) + ' – ' + Math.max(...years);
+
+  /* hero: the next release (or the newest), and the most traded sets */
+  const nextSlug = order.find(sl => SETS[sl].upcoming) || order.find(sl => isNew(SETS[sl])) || order[0];
+  const ns = SETS[nextSlug], up = !!ns.upcoming, nRel = releasedAt(ns);
+  const firstSentence = t => { const m = String(t || '').match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t || ''); };
+  const facts = [[ns.baseSize, 'base cards'], [parCount(ns), 'parallels'], [(ns.inserts || []).length, 'insert sets'], [(ns.autos || []).length, 'autograph sets']].filter(f => f[0]);
+  const hero = `<div class="sx-hero">
+  <div class="card sx-next" style="--lc:${LINE[lineOf(nextSlug)].color}">
+    <div>
+      <p class="label">${up ? 'Out next' : 'Just released'} &middot; ${esc(ns.released)}</p>
+      <h2><a href="/sets/${nextSlug}">${esc(ns.name.replace(/ Formula 1$/, ''))}</a></h2>
+      <p class="sx-next-t">${esc(firstSentence(ns.blurb))}</p>
+      ${up && nRel ? `<div class="sx-cd" data-cd="${isoDay(nRel)}" role="timer" aria-label="Time until release"><div><b>${esc(ns.released.replace(/,? \d{4}$/, ''))}</b><span>release day</span></div></div>` : ''}
+      <div class="btn-row"><a class="btn" href="/sets/${nextSlug}">See the checklist &rarr;</a><a class="btn ghost" href="${ebayShop(setQuery(ns), '', 'sets-hero')}" target="_blank" rel="noopener sponsored">${up ? 'Pre-orders' : 'Shop it'} on eBay &#8599;</a></div>
+    </div>
+    <ul class="sx-next-f">${facts.map(([v, l]) => `<li><b>${esc(v)}</b><span>${l}</span></li>`).join('')}</ul>
+  </div>
+  <div class="card sx-lbw">
+    <div class="sec-h"><h2>Most traded sets</h2><span class="label">verified sales</span></div>
+    <ol class="sx-lb" id="sxLb">${T.leaders(ranked.map(sl => ({ slug: sl, m: mOf(sl) })), metaAll)}</ol>
+    <p class="sx-lbn">Every verified sale whose listing names the set. Sort the grid below by <b>Most traded</b> for the full ranking.</p>
+  </div>
+</div>`;
+
+  const kpi = (l, v, s, k, cls) => `<div class="card kpi"><p class="label">${l}</p><p class="kpi-v${cls ? ' ' + cls : ''}"${k ? ` data-k="${k}"` : ''}>${v}</p><p class="kpi-s"${k ? ` data-k="${k}v"` : ''}>${s}</p></div>`;
+  const kpis = `<div class="kpis">` +
+    kpi('Sets covered', order.length, esc(span) + ' &middot; Chrome, Sapphire, Dynasty &amp; more') +
+    `<div class="card kpi"><p class="label">Tracked across sets</p><p class="kpi-v" data-k="vol">${T.moneyShort(tot.v)}</p><p class="kpi-s" data-k="n">${T.num(tot.n)} verified sales</p></div>` +
+    kpi('Most traded set', ranked[0] ? esc(shortName(ranked[0])) : '—', ranked[0] ? T.moneyShort(mOf(ranked[0]).volume) + ' &middot; ' + T.num(mOf(ranked[0]).sales) + ' sales' : '', 'topset', 'txt') +
+    kpi('Highest sale', best ? T.money(best.p) : '—', best ? `<a href="${esc(T.saleHref(best))}"><b>${esc((drivers[best.d] || { name: best.d }).name)}</b> &middot; ${esc(bestSet ? shortName(bestSet) : '')}</a>` : '', 'best') +
+    `</div>`;
+
+  const cards = order.map((sl, i) => {
+    const s = SETS[sl], m = mOf(sl), line = lineOf(sl);
+    const tag = s.upcoming ? `<span class="sx-tag up">Out ${esc(String(s.released).replace(/,? \d{4}$/, ''))}</span>` : isNew(s) ? '<span class="sx-tag">New</span>' : '';
+    const spec = [s.baseSize ? s.baseSize + '-card base' : '', parCount(s) + ' parallels', (s.upcoming ? 'out ' : 'released ') + s.released].filter(Boolean).join(' &middot; ');
+    return `<article class="sx card" data-set="${sl}" data-year="${s.year}" data-line="${line}" data-order="${i}" data-vol="${m ? Math.round(m.volume) : 0}" data-top="${m && m.top[0] ? Math.round(m.top[0].p) : 0}" data-n90="${m ? m.sales_90d : 0}" style="--lc:${LINE[line].color}">
+  <div class="sx-art" data-art><span class="sx-yr" aria-hidden="true">${s.year}</span><span class="sx-ln">${esc(LINE[line].name)}</span>${T.cardArt(m)}</div>
+  <div class="sx-b">
+    <p class="sx-l"><span class="label">${esc(s.year)} &middot; ${esc(s.tier)}</span>${tag}</p>
+    <h3 class="sx-n"><a class="stretch" href="/sets/${sl}">${esc(s.name.replace(/^\d{4} /, '').replace(/ Formula 1$/, ''))}</a></h3>
+    <p class="sx-s">${esc(spec).replace(/&amp;middot;/g, '&middot;')}</p>
+    <div class="sx-m" data-m>${T.cardMarket(m, setMeta(sl), drivers)}</div>
+    <a class="sx-e" href="${ebayShop(setQuery(s), '', 'sets-idx-' + sl)}" target="_blank" rel="noopener sponsored">Shop on eBay &#8599;</a>
+  </div>
+</article>`;
+  }).join('\n');
+
+  const chips = (attr, label, opts) => `<div class="chips" role="group" aria-label="${label}">` +
+    opts.map(([v, t], i) => `<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${i === 0}">${t}</button>`).join('') + `</div>`;
+  const grid = `<section class="sec" aria-labelledby="h-all">
+  <div class="sec-h"><h2 id="h-all">All sets</h2><span class="label" id="sxCount">${order.length} sets</span></div>
+  <div class="sx-tools noprint">
+    ${chips('fy', 'Filter by year', [['all', 'All years']].concat(years.map(y => [String(y), String(y)])))}
+    ${chips('fl', 'Filter by product line', [['all', 'All lines'], ['chrome', 'Chrome'], ['sapphire', 'Sapphire'], ['dynasty', 'Dynasty'], ['more', 'More']])}
+    <label class="sx-sort"><span class="label">Sort</span><select id="sxSort"><option value="new">Newest first</option><option value="vol">Most traded</option><option value="top">Highest sale</option><option value="hot">Busiest, last 90 days</option></select></label>
+  </div>
+  <div class="sx-grid" id="sxGrid">
+${cards}
+  </div>
+  <p class="sx-empty" id="sxEmpty" hidden>No sets match those filters. <button type="button" class="linkish" id="sxReset">Show every set</button></p>
+</section>`;
+
+  const pages = D.checklistPages || {};
+  const trackIds = Object.keys(pages).filter(id => drivers[id]).slice(0, 10);
+  const tracker = `<section class="card pad sx-trk" aria-labelledby="h-trk">
+  <div><p class="label">Collection trackers</p><h2 id="h-trk">Track your own run</h2><p>Every Topps parallel for ${Object.keys(pages).length} drivers: tick what you own, see what’s left to chase and climb the collector leaderboard. Saved on your device, no sign-up.</p></div>
+  <div class="sx-trk-l">${trackIds.map(id => `<a class="chip" href="/${esc(pages[id])}">${esc(drivers[id].name)}</a>`).join('')}<a class="more" href="/#checklists">All driver checklists &rarr;</a></div>
+</section>`;
+
+  const body = `<div class="view-head">
+  <div>
+    <p class="eyebrow">Every Topps F1 release &middot; ${esc(span)}</p>
+    <h1 id="h-sets" tabindex="-1">Set checklists</h1>
+    <p class="lede">Base sets, every parallel with its print run, autographs and inserts for ${order.length} Topps Formula 1 sets — and what each set’s cards actually sell for.</p>
+  </div>
+  <span class="status" id="sxLive" data-state="curated"><i></i>As of ${esc(T.fmtDate(new Date().toISOString()))}</span>
+</div>
+${kpis}
+${hero}
+${grid}
+<div data-nl-signup data-source="sets"></div>
+${tracker}
+<p class="sx-note">How sets are counted: a sale belongs to a set when its listing title starts with the year and names the product (“2025 Topps Chrome F1 …”). Prices are as reported by the auction house or marketplace; hand-verified record sales are included. <a href="/methodology">Methodology</a>.</p>
+${jsonScript('setx', { sets: metaAll, x: Object.fromEntries(order.map(sl => [sl, extrasFor(mk, sl, 1)])) })}`;
+
   const canonical = `${SITE}/sets`;
-  const lineRank = { 'Formula 1': 0, 'Sapphire Edition': 1 };
-  const order = slugs.slice().sort((a, b) =>
-    SETS[b].year - SETS[a].year
-    || (lineRank[SETS[a].line] ?? 2) - (lineRank[SETS[b].line] ?? 2)
-    || (SETS[a].brand > SETS[b].brand ? 1 : -1));
-  const cards = order.map(slug => {
-    const s = SETS[slug];
-    return `<a class="setcard" href="/sets/${slug}">
-      <span class="yr">${esc(s.year)} · ${esc(s.tier)}${s.upcoming ? ' · out ' + esc(s.released.replace(/, \d{4}$/, '')) : ''}</span>
-      <span class="nm">${esc(s.name.replace(s.year + ' ', ''))}</span>
-      <span class="sm">${s.baseSize ? esc(s.baseSize) + '-card base · ' : ''}${parCount(s)} parallels</span></a>`;
-  }).join('');
-  const body = `
-<a class="back" href="/">← F1 Card Index</a>
-<div class="eyebrow">◆ Set Checklists</div>
-<h1>F1 Trading Card Set Checklists</h1>
-<p class="meta">Base sets, full parallel ladders with print runs, inserts &amp; autographs — Topps Chrome, Sapphire &amp; Dynasty.</p>
-<div class="grid">${cards}</div>
-<div data-nl-signup data-source="set"></div>
-<div class="foot">Compiled by <a href="/">The F1 Card Index</a>.</div>`;
-  return shell('F1 Trading Card Set Checklists — Topps Chrome, Sapphire, Dynasty', 'Complete F1 card set checklists: base sets, parallel ladders with print runs and odds, autographs and inserts for Topps Chrome, Sapphire and Dynasty.', canonical, body);
+  const desc = `Every Topps Formula 1 set from ${span.replace(' – ', ' to ')}: checklists with every parallel and print run, plus what each set’s cards sell for — ${T.moneyShort(tot.v)} across ${T.num(tot.n)} verified sales.`;
+  return SHELL.open({
+    title: 'F1 Card Set Checklists & Values — Topps Chrome, Sapphire, Dynasty | F1 Card Index',
+    desc, canonical, css: SETS_CSS, head: AD_HEAD, crumbs: [['Set checklists', '']], current: '/sets',
+    jsonld: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'CollectionPage', name: 'F1 Trading Card Set Checklists', url: canonical, description: desc,
+        mainEntity: { '@type': 'ItemList', numberOfItems: order.length, itemListElement: order.map((sl, i) => ({ '@type': 'ListItem', position: i + 1, name: SETS[sl].name, url: `${SITE}/sets/${sl}` })) } },
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'F1 Card Index', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Set checklists', item: canonical }] }
+    ] }
+  }) + body + SHELL.close({ scripts: ['<script src="/nl-signup.js" defer></script>', '<script src="/sets/market.js" defer></script>'] });
 }
 
 // ---- write ------------------------------------------------------------------
 fs.mkdirSync(OUT, { recursive: true });
 const targets = ONLY || slugs;
-if (process.argv.includes('--index')) { fs.writeFileSync(path.join(OUT, 'index.html'), indexPage()); console.log('Wrote sets/index.html'); process.exit(0); }
-if (!ONLY) fs.writeFileSync(path.join(OUT, 'index.html'), indexPage());
 /* --inject: for pages edited by hand after generation (Chase panels, custom layouts), add the
    Shop on eBay panel and its CSS, tag every eBay link with the page's EPN customid and let their
    searches match "F1" as well as "Formula 1" — without regenerating (which would erase the edits). */
@@ -415,5 +724,24 @@ if (process.argv.includes('--inject')) {
   }
   process.exit(0);
 }
-for (const slug of targets) fs.writeFileSync(path.join(OUT, slug + '.html'), setPage(slug, SETS[slug]));
-console.log('Wrote ' + (ONLY ? '' : 'sets/index.html + ') + targets.length + ' checklist page(s) to ./sets/: ' + targets.join(', '));
+(async () => {
+  let mk = null;
+  try { mk = await MK.setMarket(); }
+  catch (e) { console.warn('Market data unavailable (' + e.message + ') — pages keep the numbers they have.'); }
+  if (mk || !fs.existsSync(path.join(OUT, 'index.html')) || process.argv.includes('--index')) {
+    if (!mk && process.argv.includes('--index')) console.warn('/sets is being built without market numbers.');
+    fs.writeFileSync(path.join(OUT, 'index.html'), indexPage(mk));
+    console.log('Wrote sets/index.html');
+  }
+  if (process.argv.includes('--index')) return;
+  const done = [];
+  for (const slug of targets) {
+    const file = path.join(OUT, slug + '.html');
+    if (ONLY || !fs.existsSync(file)) { fs.writeFileSync(file, setPage(slug, SETS[slug], mk)); done.push(slug + ' (built)'); continue; }
+    const h = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, setShell(slug, headOf(h), extractContent(h), mk, prevExtras(h)));
+    done.push(slug);
+  }
+  console.log('Wrote ' + done.length + ' set page(s): ' + done.join(', '));
+})().catch(e => { console.error(e); process.exit(1); });
+
