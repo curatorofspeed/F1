@@ -111,6 +111,7 @@ const SHELL = require('./tools/site-shell');
 const PARTS = require('./tools/page-parts');
 const MK = require('./tools/set-market');
 const T = require('./sets/market.js');
+const TNP = require('./tools/toppsnow-page');   /* /sets/topps-now-f1: every F1 Topps NOW card (tools/data/toppsnow.js) */
 
 const lineOf = slug => /composite/.test(slug) ? 'composite' : /carbon/.test(slug) ? 'carbon' : /lights-out/.test(slug) ? 'lightsout'
   : /logofractor/.test(slug) ? 'logofractor' : /sapphire/.test(slug) ? 'sapphire' : /dynasty/.test(slug) ? 'dynasty' : 'chrome';
@@ -682,6 +683,7 @@ ${cards}
 </div>
 ${kpis}
 ${hero}
+${TNP.band({ esc })}
 ${grid}
 <div data-nl-signup data-source="sets"></div>
 ${tracker}
@@ -692,7 +694,7 @@ ${jsonScript('setx', { sets: metaAll, x: Object.fromEntries(order.map(sl => [sl,
   const desc = `Every Topps Formula 1 set from ${span.replace(' – ', ' to ')}: checklists with every parallel and print run, plus what each set’s cards sell for — ${T.moneyShort(tot.v)} across ${T.num(tot.n)} verified sales.`;
   return SHELL.open({
     title: 'F1 Card Set Checklists & Values — Topps Chrome, Sapphire, Dynasty | F1 Card Index',
-    desc, canonical, css: SETS_CSS, head: AD_HEAD, crumbs: [['Set checklists', '']], current: '/sets',
+    desc, canonical, css: SETS_CSS + TNP.BAND_CSS, head: AD_HEAD, crumbs: [['Set checklists', '']], current: '/sets',
     jsonld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'CollectionPage', name: 'F1 Trading Card Set Checklists', url: canonical, description: desc,
         mainEntity: { '@type': 'ItemList', numberOfItems: order.length, itemListElement: order.map((sl, i) => ({ '@type': 'ListItem', position: i + 1, name: SETS[sl].name, url: `${SITE}/sets/${sl}` })) } },
@@ -815,6 +817,20 @@ if (process.argv.includes('--inject')) {
   }
   process.exit(0);
 }
+/* /sets/topps-now-f1, with its market from every verified Topps Now sale (keeps the page as it is if Supabase is down) */
+async function toppsNowBuild(mk) {
+  const D = mk ? mk.D : MK.siteData(), file = path.join(OUT, TNP.SLUG + '.html');
+  let db;
+  try { db = await TNP.fetchSales(D); }
+  catch (e) { console.warn('Topps NOW sales unavailable (' + e.message + ')' + (fs.existsSync(file) ? ' — page left as it is.' : ' — building without them.')); if (fs.existsSync(file)) return; db = []; }
+  fs.writeFileSync(file, TNP.page({ SHELL, SETPAGE_CSS, ICONS: SP_ICONS, VIEWER: SP_VIEWER, esc, ebayShop, T, D, db, extras: TNP.extrasFrom(D, db, T), SITE, jsonScript, AD_HEAD }));
+  console.log('Wrote sets/' + TNP.SLUG + '.html (' + TNP.cards.length + ' cards, ' + db.length + ' sales)');
+}
+/* --toppsnow builds only the Topps NOW page */
+if (process.argv.includes('--toppsnow')) {
+  toppsNowBuild(null).catch(e => { console.error(e); process.exit(1); });
+  return;
+}
 (async () => {
   let mk = null;
   try { mk = await MK.setMarket(); }
@@ -835,5 +851,6 @@ if (process.argv.includes('--inject')) {
     done.push(slug);
   }
   console.log('Wrote ' + done.length + ' set page(s): ' + done.join(', '));
+  if (!ONLY) await toppsNowBuild(mk);
 })().catch(e => { console.error(e); process.exit(1); });
 

@@ -13,8 +13,10 @@
   function tabs() {
   const slug = document.body.getAttribute('data-set') || '';
   const KEY = 'f1ci_set_' + slug;
-  const CHECKS = ['parallels', 'base', 'autos', 'relics', 'inserts'];
+  /* the tabs whose rows get a checkbox; a page can name its own (Topps Now: one tab per year) */
+  const CHECKS = (document.body.getAttribute('data-checks') || 'parallels base autos relics inserts').split(/\s+/).filter(Boolean);
   const NOUN = { parallels: 'parallels', base: 'base cards', autos: 'autographs', relics: 'relics', inserts: 'inserts' };
+  const noun = id => NOUN[id] || 'cards';
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const hash = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
 
@@ -62,7 +64,8 @@
       const label = norm(textOf(r)).replace(/\s*·\s*$/, '');
       if (!label) return;
       grp = norm(groupOf(r));
-      const k = id[0] + hash(id + '|' + grp + '|' + label);
+      /* a row can carry its own stable key (data-ck) when its text changes, e.g. a print run filled in later */
+      const k = r.getAttribute('data-ck') || (id[0] + hash(id + '|' + grp + '|' + label));
       const nameCell = r.matches('tr') ? (r.cells[1] && /^#/.test(r.cells[0].textContent.trim()) ? r.cells[1] : r.cells[0]) : r;
       const human = ((grp ? groupOf(r).trim() + ' ' : '') + textOf(nameCell).replace(/\s+/g, ' ').trim()).slice(0, 90);
       const box = document.createElement('input');
@@ -111,7 +114,7 @@
       if (h && h.matches('h3.grp')) { h.classList.toggle('sp-hide', hide); if (prev !== h) prev.classList.toggle('sp-hide', hide); }
     });
     empty.hidden = shown > 0;
-    if (!shown) empty.textContent = state.only && !v ? 'Nothing checked in ' + NOUN[state.tab] + ' yet — tick the cards you have.' : 'No ' + NOUN[state.tab] + ' match “' + q.value.trim() + '”.';
+    if (!shown) empty.textContent = state.only && !v ? 'Nothing checked in ' + noun(state.tab) + ' yet — tick the cards you have.' : 'No ' + noun(state.tab) + ' match “' + q.value.trim() + '”.';
   }
   if (q) q.addEventListener('input', filter);
   if (only) only.addEventListener('click', () => { state.only = !state.only; only.setAttribute('aria-pressed', String(state.only)); filter(); });
@@ -124,7 +127,7 @@
     Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; });
     const checkable = !!rows[id] && rows[id].length && !!tools;
     if (tools) tools.hidden = !checkable;
-    if (checkable) { q.placeholder = 'Search ' + NOUN[id] + '…'; q.value = ''; filter(); counts(); } else if (empty) empty.hidden = true;
+    if (checkable) { q.placeholder = 'Search ' + noun(id) + '…'; q.value = ''; filter(); counts(); } else if (empty) empty.hidden = true;
     const u = new URL(location.href);
     if (id === order[0]) u.searchParams.delete('tab'); else u.searchParams.set('tab', id);
     history.replaceState(null, '', u.pathname + u.search + u.hash);

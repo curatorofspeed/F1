@@ -230,6 +230,7 @@
 
   /* live numbers: the view + the baked extras */
   async function refresh() {
+    if (document.body.getAttribute('data-market') === 'own') return;   /* the page draws its own market (Topps Now) */
     const d = D();
     if (!d.supabaseUrl || !window.fetch) return;
     const one = document.body.getAttribute('data-set');
