@@ -111,8 +111,8 @@
     empty.hidden = shown > 0;
     if (!shown) empty.textContent = state.only && !v ? 'Nothing checked in ' + NOUN[state.tab] + ' yet — tick the cards you have.' : 'No ' + NOUN[state.tab] + ' match “' + q.value.trim() + '”.';
   }
-  q.addEventListener('input', filter);
-  only.addEventListener('click', () => { state.only = !state.only; only.setAttribute('aria-pressed', String(state.only)); filter(); });
+  if (q) q.addEventListener('input', filter);
+  if (only) only.addEventListener('click', () => { state.only = !state.only; only.setAttribute('aria-pressed', String(state.only)); filter(); });
 
   /* ---------- tabs ---------- */
   function show(id, focus) {
@@ -120,9 +120,9 @@
     state.tab = id;
     $$('[role="tab"]', bar).forEach(t => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; });
-    const checkable = !!rows[id] && rows[id].length;
-    tools.hidden = !checkable;
-    if (checkable) { q.placeholder = 'Search ' + NOUN[id] + '…'; q.value = ''; filter(); counts(); } else empty.hidden = true;
+    const checkable = !!rows[id] && rows[id].length && !!tools;
+    if (tools) tools.hidden = !checkable;
+    if (checkable) { q.placeholder = 'Search ' + NOUN[id] + '…'; q.value = ''; filter(); counts(); } else if (empty) empty.hidden = true;
     const u = new URL(location.href);
     if (id === order[0]) u.searchParams.delete('tab'); else u.searchParams.set('tab', id);
     history.replaceState(null, '', u.pathname + u.search + u.hash);

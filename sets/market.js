@@ -156,16 +156,29 @@
       `<p class="sp-gal-cap"><b>${money(top.p)}</b>${pics.length > 1 ? '<span class="sp-gal-n">Top ' + pics.length + ' sales</span>' : ''}<span class="sp-gal-t">${esc(td.name)} · ${esc(shortTitle(top.t, td.name))}</span></p>` +
       (pics.length > 1 ? `<div class="sp-gal-ths">${pics.slice(1).map((s, i) => item(s, i + 1)).join('')}</div>` : '');
   }
+  /* driver checklist pages: the driver's top sales with photos; else the card photo we keep for drivers
+     without one (tools/data/driver-photos.js); else their initials */
+  function driverGallery(top, who1, photo) {
+    const pics = (top || []).filter(s => s.img).slice(0, 4);
+    if (pics.length) return gallery({ top: pics }, { box: null }, { [pics[0].d]: who1 });
+    if (photo && photo.img) {
+      return `<div class="sp-gal-stage sp-gal-photo"><img src="${esc(photo.img)}" alt="${esc(who1.name + ': ' + photo.card)}" decoding="async"></div>` +
+        `<p class="sp-gal-cap"><span class="sp-gal-t">${esc(photo.card)}. Photos of ${esc(who1.name)}’s biggest sales will show here once they’re logged.</span></p>`;
+    }
+    return `<div class="sp-gal-empty"><span class="sp-gal-yr" aria-hidden="true">${esc(who1.abbr || '')}</span></div>` +
+      `<p class="sp-gal-cap">Photos of ${esc(who1.name)}’s biggest sales will show here once they’re logged.</p>`;
+  }
   function headStrip(m) {
     if (!m || !m.sales) return '';
     const top = m.top[0];
     return `<span class="label">Market</span> <b>${moneyShort(m.volume)}</b> across ${num(m.sales)} verified sale${m.sales === 1 ? '' : 's'}` +
       (top ? ` · record <b>${money(top.p)}</b>` : '') + ` <a href="#panel-market" data-go="market">See the market &rarr;</a>`;
   }
-  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders, gallery, headStrip, boxArt };
+  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders, gallery, headStrip, boxArt, driverGallery };
   if (typeof module === 'object' && module.exports) { module.exports = T; return; }
 
   /* ================= browser ================= */
+  window.F1CI_T = T;                                   /* the driver checklist pages draw their gallery with these */
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const baked = (() => { try { return JSON.parse(($('#setx') || {}).textContent || '{}'); } catch (e) { return {}; } })();
@@ -266,6 +279,9 @@
     const st = $('#sxLive'); if (st) { st.setAttribute('data-state', 'live'); st.lastChild.textContent = 'Live data'; }
   }
 
-  const go = () => { countdowns(); filters(); refresh(); };
+  const go = () => {
+    if (!document.getElementById('sxGrid') && !document.body.hasAttribute('data-set')) return;   /* not /sets or a set page */
+    countdowns(); filters(); refresh();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

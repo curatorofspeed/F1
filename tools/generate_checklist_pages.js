@@ -2610,31 +2610,71 @@ for(const d of DRIVERS){
   d.db.splice(at+1,0,add);
 }
 
-/* ---------------- emit ---------------- */
-const tpl=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');
+/* ---------------- emit ----------------
+   The template has three parts (CSS, BODY, SCRIPT). Each page = the homepage shell (tools/site-shell.js) +
+   the shared set-page layout (tools/page-parts.js) + the filled parts. The photo gallery is drawn with the
+   same templates the browser uses to refresh it (sets/market.js → /checklist-page.js). */
+const SHELL=require('./site-shell'), PARTS=require('./page-parts'), T=require('../sets/market.js');
+const SITE='https://www.f1cardindex.com';
+const tplAll=fs.readFileSync(path.join(__dirname,'checklist-template.html'),'utf8');
+const part=n=>{const tag='<!--CK:'+n+'-->',a=tplAll.indexOf(tag);if(a<0)throw new Error('checklist-template.html: no '+tag);
+  const b=tplAll.indexOf('<!--CK:',a+tag.length);return tplAll.slice(a+tag.length,b<0?undefined:b).replace(/^\n/,'').replace(/\n$/,'');};
+const TPL={css:part('CSS'),body:part('BODY'),script:part('SCRIPT')};
 /* the leaderboard reads/writes through the site's public Supabase endpoint (same as the homepage) */
 const IDX=fs.readFileSync(path.join(__dirname,'..','index-data.js'),'utf8');
 const SB_URL=(IDX.match(/"supabaseUrl":"([^"]+)"/)||[])[1]||'', SB_KEY=(IDX.match(/"supabaseAnonKey":"([^"]+)"/)||[])[1]||'';
 if(!SB_URL||!SB_KEY)throw new Error('supabase url/key not found in index-data.js');
+const SITEDATA=(()=>{const window={};new Function('window',IDX)(window);return window.F1CI_DATA;})();
+const DRV=Object.fromEntries(SITEDATA.drivers.map(x=>[x.id,x]));
 const esc=s=>String(s);
+const h=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* readable text on the team colour: dark or white, whichever contrasts more */
+const inkOn=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return '#04211d';const n=parseInt(m[1],16);
+  const lin=c=>(c/=255)<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);const L=.2126*lin(n>>16&255)+.7152*lin(n>>8&255)+.0722*lin(n&255);
+  return L>.179?'#04211d':'#ffffff';};
+/* eBay searches for the driver, tagged per page for EPN reports */
+const EPN=(q,params,tag)=>'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+params+'&customid='+encodeURIComponent(tag)+'&mkevt=1&mkcid=1&mkrid=711-53200-19255-0&campid=5339157397&toolid=10001';
+function eshopFor(d,id,dd){
+  const tag='cl-'+id,q=d.full+' (F1,Formula)';
+  const tiles=[
+    ['Ending soon','Auctions closing next',EPN(q,'&_sacat=212&LH_Auction=1&_sop=1',tag)],
+    ['Buy It Now','Newest listings first',EPN(q,'&_sacat=212&LH_BIN=1&_sop=10',tag)],
+    ['Autographs','Signed '+d.last+' cards',EPN(q+' (auto,autograph)','&_sacat=212',tag)],
+    ['SuperFractors & 1/1s','One-of-ones',EPN(q+' (superfractor,1/1,padparadscha)','&_sacat=212',tag)],
+    dd.rookieYear?['Rookie cards',dd.rookieYear+' rookies',EPN(dd.rookieYear+' '+q+' rookie','&_sacat=212',tag)]
+                 :['Graded','PSA, BGS and SGC slabs',EPN(q+' (PSA,BGS,SGC)','&_sacat=212',tag)],
+    ['Sold prices','What they actually sold for',EPN(q,'&_sacat=212&LH_Sold=1&LH_Complete=1&_sop=13',tag)]
+  ];
+  return `<div class="eshop"><div class="eshop-h"><b>Shop ${h(d.full)} on eBay</b><span>Affiliate links · we may earn a commission</span></div><div class="eshop-g">`+
+    tiles.map(([t,sub,u])=>`<a class="eshop-t" href="${h(u)}" target="_blank" rel="noopener sponsored"><b>${h(t)}</b><span>${h(sub)}</span><i aria-hidden="true">↗</i></a>`).join('')+`</div></div>`;
+}
 for(const d of DRIVERS){
-  let out=tpl;
+  const id=d.key.replace(/-index-v\d+$/,''), dd=DRV[id]||{};
   const title=`${d.full} Card Checklist & Collection Tracker — Every Topps Parallel | F1 Card Index`;
+  const canonical=`${SITE}/${d.slug}`;
+  const n=d.db.reduce((a,s)=>a+s.cards.reduce((b,c)=>b+c.pars.length,0),0);
+  const ones=d.db.reduce((a,s)=>a+s.cards.reduce((b,c)=>b+c.pars.filter(p=>p.pr===1).length,0),0);
+  const facts=[['i-cards',`<b>${n.toLocaleString('en-US')}</b> variations`],['i-layers',`<b>${d.db.length}</b> ${d.db.length===1?'set':'sets'}`],
+    ones?['i-ones',`<b>${ones}</b> one-of-ones`]:null,dd.rookieYear?['i-cal',`Rookie ${dd.rookieYear}`]:null]
+    .filter(Boolean).map(([ic,t])=>`<li><svg aria-hidden="true"><use href="#${ic}"/></svg>${t}</li>`).join('');
+  /* the gallery: the driver's hand-entered record sales with photos (the page adds live ones), or their card photo */
+  const curated=(dd.top10||[]).filter(e=>e.img&&Number(e.price)>0).map(e=>Object.assign({d:id,t:e.card||'',p:Math.round(Number(e.price)),dt:e.date||'',img:e.img,u:e.url||'',src:e.source||''},
+    e.url?{}:{k:(e.card||'')+'|'+e.price+'|'+(e.date||'')})).sort((a,b)=>b.p-a.p);
+  const who={name:d.full,abbr:dd.abbr||'',color:dd.color||''}, photo=dd.photo||null;
+  const guide=fs.existsSync(path.join(__dirname,'..','drivers',id+'.html'))?`<a class="btn ghost" href="/drivers/${id}">Price guide</a>\n    `:'';
   const rep={
-    '{{TITLE}}':title,
-    '{{TITLE_SHORT}}':`${d.full} Card Checklist & Collection Tracker`,
-    '{{DESC}}':`Every ${d.last} Topps F1 card in one checklist: all parallels, inserts, autographs and relics — with a collection tracker and record sales.`,
-    '{{OGDESC}}':`Every ${d.last} Topps parallel, insert, auto and relic — trackable.`,
-    '{{SLUG}}':d.slug,
-    '{{NUMBER}}':String(d.number),
-    '{{LASTUP}}':d.last.toUpperCase(),
-    '{{SUB}}':`${d.full} · ${d.team} · the F1 Card Index collection tracker`,
-    '{{ACCENT}}':d.accent,'{{ACCENT_D}}':d.accentD,
+    '{{FULL}}':h(d.full),
+    '{{EYEBROW}}':h('Card checklist · '+d.team+(d.number?' · #'+d.number:'')),
+    '{{FACTS}}':facts,
+    '{{BOARD}}':'/#'+id,
+    '{{GUIDE}}':guide,
+    '{{GALLERY}}':T.driverGallery(curated,who,photo),
+    '{{ESHOP}}':eshopFor(d,id,dd),
+    '{{ACCENT}}':d.accent,'{{ACCENT_D}}':d.accentD,'{{ACCENT_INK}}':inkOn(d.accent),
     '{{FIRST}}':d.first,
     '{{LAST}}':d.last,
-    '{{ID}}':d.key.replace(/-index-v\d+$/,''),
-    /* "Live prices": the driver's price page where one exists, else their homepage board */
-    '{{LIVE}}':fs.existsSync(path.join(__dirname,'..','drivers',d.key.replace(/-index-v\d+$/,'')+'.html'))?'/drivers/'+d.key.replace(/-index-v\d+$/,''):'/#'+d.key.replace(/-index-v\d+$/,''),
+    '{{LASTUP}}':d.last.toUpperCase(),
+    '{{ID}}':id,
     '{{SB_URL}}':SB_URL,'{{SB_KEY}}':SB_KEY,
     '{{PULSE}}':d.pulse,
     '{{PROV}}':d.prov,
@@ -2643,9 +2683,21 @@ for(const d of DRIVERS){
     '{{DB}}':JSON.stringify(d.db),
     '{{PAGES}}':JSON.stringify(DRIVERS.map(x=>({key:x.key,slug:x.slug,name:x.last})))
   };
-  for(const[k,v]of Object.entries(rep))out=out.split(k).join(esc(v));
+  const fill=s=>{for(const[k,v]of Object.entries(rep))s=s.split(k).join(esc(v));
+    const left=s.match(/\{\{[A-Z_]+\}\}/);if(left)throw new Error(d.slug+': template placeholder not filled: '+left[0]);return s;};
+  const out=SHELL.open({
+      title,desc:`Every ${d.last} Topps F1 card in one checklist: all parallels, inserts, autographs and relics — with a collection tracker and record sales.`,
+      canonical,css:PARTS.LAYOUT_CSS+fill(TPL.css),
+      jsonld:{'@context':'https://schema.org','@graph':[
+        {'@type':'WebPage',name:`${d.full} Card Checklist & Collection Tracker`,url:canonical,isPartOf:{'@type':'WebSite',name:'F1 Card Index',url:SITE+'/'}},
+        {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'F1 Card Index',item:SITE+'/'},
+          {'@type':'ListItem',position:2,name:'Driver checklists',item:SITE+'/#checklists'},{'@type':'ListItem',position:3,name:d.full,item:canonical}]}]},
+      crumbs:[['Driver checklists','/#checklists'],[d.full,'']],current:'',nav:'checklists',bodyAttrs:`data-driver="${id}"`})+
+    PARTS.ICONS+'\n'+fill(TPL.body)+'\n'+PARTS.VIEWER+'\n'+
+    `<script type="application/json" id="ckx">${JSON.stringify({top:curated.slice(0,8),who,photo}).replace(/</g,'\\u003c')}</script>`+
+    SHELL.close({scripts:[fill(TPL.script),'<script src="/nl-signup.js" defer></script>','<script src="/sets/market.js" defer></script>',
+      '<script src="/sets/set-page.js" defer></script>','<script src="/checklist-page.js" defer></script>']});
   const dest=path.join(__dirname,'..',d.slug+'.html');
   fs.writeFileSync(dest,out);
-  const n=d.db.reduce((a,s)=>a+s.cards.reduce((b,c)=>b+c.pars.length,0),0);
   console.log(`wrote ${d.slug}.html — ${n} variations`);
 }

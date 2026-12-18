@@ -224,9 +224,10 @@ main:focus,main:focus-visible{outline:none}
 const ICONS = '<link rel="icon" href="/icon.svg?v=helmet1" type="image/svg+xml">\n<link rel="icon" href="/favicon-32.png?v=helmet1" sizes="32x32">\n<link rel="manifest" href="/site.webmanifest?v=helmet1">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=helmet1">';
 
 /* <head> … </head> plus the opening of the shell, up to and including <main> */
-function open({ title, desc, canonical, css = '', jsonld = null, head = '', crumbs = [], current = '/sets', bodyAttrs = '' }) {
+function open({ title, desc, canonical, css = '', jsonld = null, head = '', crumbs = [], current = '/sets', nav = '', bodyAttrs = '' }) {
   const ld = jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : '';
-  const aside = ASIDE.replace(`<a href="${current}">`, `<a href="${current}" aria-current="page">`);
+  let aside = current ? ASIDE.replace(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : ASIDE;
+  if (nav) aside = aside.replace(`data-nav="${nav}" href="/#${nav}">`, `data-nav="${nav}" href="/#${nav}" aria-current="page">`);
   const crumb = [['The Index', '/']].concat(crumbs).map(([t, h], i, a) =>
     i === a.length - 1 ? `<b>${esc(t)}</b>` : `<a href="${esc(h)}">${esc(t)}</a>`).join(' &nbsp;/&nbsp; ');
   return `<!DOCTYPE html>
