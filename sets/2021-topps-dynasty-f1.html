@@ -417,9 +417,10 @@ main:focus,main:focus-visible{outline:none}
 @media (max-width:900px){.sp-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media (min-width:1240px){
   .sp{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"rail head" "rail body";column-gap:32px;row-gap:18px}
-  .sp-rail{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:thin;padding:0 2px 8px 0}
-  .sp-keys{display:block}
-  .setpage .sp-rail .eshop{padding:14px 16px 16px}
+  /* the column scrolls with the page (no scrollbar of its own); only the eBay panel stays in view */
+  .sp-rail{display:block;align-self:stretch}
+  .sp-keys{display:block;margin-top:12px}
+  .setpage .sp-rail .eshop{position:sticky;top:76px;margin-top:12px;padding:14px 16px 16px}
   .setpage .sp-rail .eshop-h b{font-size:16px}
   .setpage .sp-rail .eshop-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .setpage .sp-rail .eshop-t{min-height:0;padding:8px 26px 8px 10px;border-top-width:2px}
