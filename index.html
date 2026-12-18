@@ -2555,9 +2555,10 @@ function driverCard(d,mode){
     if(guide)links.push('<a href="/drivers/'+esc(d.id)+'">Price guide</a>');
     links.push('<a href="'+esc(ebayShortcuts(d,{tag:'grid'})[0][2])+'" target="_blank" rel="noopener sponsored">eBay &nearr;</a>');   /* "Ending soon", same wording as the board panel */
   }
-  /* the driver's most valuable card with a photo; initials if there's none (or it fails to load) */
-  const pic=(DATA.topImgByDriver||{})[d.id];
-  const thumb='<span class="dthumb">'+(pic?'<span class="abbr" hidden>'+esc(d.abbr)+'</span><img src="'+esc(pic.img)+'" alt="" title="'+esc(pic.card+' \u2014 '+money(pic.price))+'" loading="lazy" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'<span class="abbr">'+esc(d.abbr)+'</span>')+'</span>';
+  /* the driver's most valuable card with a photo; else a photo of one of their cards (tools/data/driver-photos.js);
+     initials if there's neither (or it fails to load) */
+  const pic=(DATA.topImgByDriver||{})[d.id]||(d.photo&&d.photo.img?{img:d.photo.img,card:d.photo.card,price:0}:null);
+  const thumb='<span class="dthumb">'+(pic?'<span class="abbr" hidden>'+esc(d.abbr)+'</span><img src="'+esc(pic.img)+'" alt="" title="'+esc(pic.price?pic.card+' \u2014 '+money(pic.price):pic.card)+'" loading="lazy" decoding="async" onerror="this.previousElementSibling.hidden=false;this.remove()">':'<span class="abbr">'+esc(d.abbr)+'</span>')+'</span>';
   return '<article class="card dcard" style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+thumb+
     '<div class="who"><a class="stretch" href="'+esc(primary)+'"><b>'+esc(d.name)+'</b></a><span>'+esc(d.team)+'</span><span>'+meta+'</span></div>'+
     '<span class="go" aria-hidden="true">&rarr;</span>'+(links.length?'<div class="dlinks">'+links.join('')+'</div>':'')+'</article>';

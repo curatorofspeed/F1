@@ -67,6 +67,13 @@ for (const [yr, js] of Object.entries(juniors)) {
   }
 }
 
+// card photos for drivers with no sale photo yet (tools/data/driver-photos.js)
+const photos = require('./data/driver-photos.js');
+for (const [id, ph] of Object.entries(photos)) {
+  if (!ids.has(id)) throw new Error('driver-photos.js: unknown driver ' + id);
+  if (!/^https:\/\//.test(ph.img || '') || !ph.card) throw new Error('driver-photos.js: ' + id + ' needs an https img and a card name');
+}
+
 const driverPages = fs.readdirSync(path.join(root, 'drivers'))
   .filter(f => f.endsWith('.html')).map(f => f.replace(/\.html$/, '')).sort();
 
@@ -82,7 +89,8 @@ const out = {
     top10: (d.top10 || []).map(e => ({
       card: e.card || '', grade: e.grade || '', price: e.price, date: e.date || '',
       source: e.source || '', url: e.url || '', img: e.img || ''
-    }))
+    })),
+    ...(photos[d.id] ? { photo: { img: photos[d.id].img, card: photos[d.id].card } } : {})
   })),
   feed: (state.feed || []).map(f => ({
     driver: f.driver, card: f.card || '', grade: f.grade || '', price: f.price,
