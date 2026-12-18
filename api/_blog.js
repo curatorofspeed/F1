@@ -379,9 +379,10 @@ async function draftFor(c, built, ex, { keepOnFail = false } = {}) {
 }
 
 // What to write next: the first candidate that's due (or of the asked-for kind) and not written yet.
-async function pick({ now = new Date(), kind = null } = {}) {
+async function pick({ now = new Date(), kind = null, key = null } = {}) {
   if (kind && !LABEL[kind]) throw new Error('Unknown kind ' + kind);
-  const pool = (await candidates(now)).filter(c => kind ? c.kind === kind : c.due);
+  const pool = (await candidates(now)).filter(c => key ? c.key === key : kind ? c.kind === kind : c.due);
+  if (key && !pool.length) return { reason: key + ' isn’t among today’s candidates (sales: a driver record this week, or ' + money(SPOTLIGHT_MIN) + '+ in the last three days).' };
   const taken = await existing(pool.map(c => c.key));
   for (const c of pool) {
     const ex = taken.get(c.key);

@@ -6,6 +6,7 @@
      node tools/blog_task.js check    the draft in ~/.f1-blog/draft.json against the job's facts:
                                       numbers that aren't in the facts, title/summary length, word count
      node tools/blog_task.js save     file that draft in /admin as a draft (never publishes)
+     next --key <dedupe key>          a specific item instead (e.g. sale:hamilton-5na3vm); save --model <name> labels the writer
 
    Order of work: requests queued in /admin ("Ask for a draft", "Rewrite" with an optional note), then
    whatever is due today (api/_blog.js decides). `next` says "none" when there's nothing to do.
@@ -27,13 +28,15 @@ const DIR = path.join(os.homedir(), '.f1-blog');
 const arg = (n, dflt) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : dflt; };
 const JOB = arg('job', path.join(DIR, 'job.json'));
 const DRAFT = arg('draft', path.join(DIR, 'draft.json'));
-const MODEL = 'Claude (scheduled task)';
+const MODEL = arg('model', 'Claude (scheduled task)');
 const readJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const flat = got => ({ kind: got.c.kind, key: got.c.key, existing: got.ex, facts: got.built.facts, cards: got.built.cards });
 
 async function next() {
   let job = null;
-  for (const r of (await B.pendingRequests()) || []) {
+  const key = arg('key', null);
+  if (key) { const got = await B.pick({ key }); job = got.reason ? { job: 'none', reason: got.reason } : { job: 'request', ...flat(got) }; }
+  for (const r of job ? [] : (await B.pendingRequests()) || []) {
     if (r.post_id) {
       const p = await B.getPost(r.post_id);
       if (!p || p.status === 'published') { await B.finishRequest(r.id, p ? 'skipped: it is published' : 'skipped: no such post'); continue; }
