@@ -1,21 +1,22 @@
 // =============================================================================
 //  api/ebay-pop.js  —  live eBay auctions for Pop Card Index (popcardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-pop?key=starwars&sort=ending&page=0
-//    → { key, sort, page, total, fetched_at, items: [{ id, title, price, currency, auction,
+//  GET /api/ebay-pop?key=starwars
+//    → { key, total, pages, fetched_at, items: [{ id, title, price, currency, auction,
 //        bids, ends_at, listed_at, img, url }] }
 //
 //  Pop Card Index's live-auction feed (its api/live.js) reads eBay through here because this
 //  project already holds the eBay keys, the token cache and the shared daily call budget.
 //
-//  Fixed searches only — a franchise key, a sort and a page, never free text — so nobody can
-//  spend the budget on searches of their own:
-//   - key:  starwars | marvel | disney | lorcana | movies (see POP below)
-//   - sort: ending (closing soonest) | top (highest current bid first)
-//   - page: 0-2, 200 auctions each, current bid $20+
-//  Each answer is kept 30 minutes in f1_ebay_cache, so a search costs at most 48 calls a day.
-//  Calls draw on the shared budget (ebay_budget_take) with a lower ceiling than F1's own
-//  functions (3,000 against 4,200), so the F1 site always keeps its share.
+//  Fixed searches only (a franchise key, never free text), so nobody can spend the budget on
+//  searches of their own. Each key is one search, swept page by page: every auction at $20+ in
+//  the card-singles category, closing soonest first. Only ~10-20% of them have a bid, so all
+//  pages are read and only listings with bids are kept.
+//
+//  Quota: a sweep costs one call per 200 listings (~59 calls for all five keys in Dec 2026) and
+//  is kept an hour in f1_ebay_cache, so Pop costs at most ~1,400 calls a day. Calls draw on the
+//  shared budget (ebay_budget_take) with a lower ceiling than F1's own functions (3,000 against
+//  4,200), so the F1 site always keeps its share.
 //
 //  Listing data only (title, price, photo, link); no seller or buyer information.
 // =============================================================================
@@ -29,35 +30,63 @@ const POP = {
   lorcana:  { q: 'lorcana', cat: '183454' },                         // CCG Individual Cards
   movies:   { q: '(harry potter, lord of the rings, jurassic park, jurassic world, marilyn monroe, bruce lee)', cat: '183050' },
 };
-const SORTS = { ending: 'endingSoonest', top: '-price' };
-const TTL_MIN = 30, POP_BUDGET = 3000, LIMIT = 200, PAGES = 3;
+const TTL_MIN = 60, POP_BUDGET = 3000, LIMIT = 200, MAX_PAGES = 30, PARALLEL = 8;
+
+const take = async n => {
+  const r = await E.sb('rpc/ebay_budget_take', { method: 'POST', body: JSON.stringify({ p_n: n, p_max: POP_BUDGET }) });
+  return r.ok && (await r.json()) === true;
+};
+
+async function sweep(key) {
+  const base = { q: POP[key].q, category_ids: POP[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
+                 filter: 'buyingOptions:{AUCTION},price:[20..],priceCurrency:USD' };
+  const first = await E.search({ ...base, offset: '0' });
+  const total = first.total || 0;
+  const pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
+  const got = [first];
+  let partial = false;
+  if (pages > 1) {
+    if (await take(pages - 1)) {
+      const todo = Array.from({ length: pages - 1 }, (_, i) => i + 1);
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, todo.length) }, async () => {
+        while (todo.length) {
+          const p = todo.shift();
+          try { got.push(await E.search({ ...base, offset: String(p * LIMIT) })); } catch (e) { partial = true; }
+        }
+      }));
+    } else partial = true;
+  }
+  const seen = new Map();
+  for (const j of got) {
+    for (const it of j.itemSummaries || []) {
+      if (!E.usable(it)) continue;
+      const s = E.slim(it);
+      if (s.auction && s.bids > 0 && !seen.has(s.id)) seen.set(s.id, s);
+    }
+  }
+  return { key, total, pages, partial, fetched_at: new Date().toISOString(),
+           items: [...seen.values()].sort((a, b) => Date.parse(a.ends_at || 0) - Date.parse(b.ends_at || 0)) };
+}
 
 module.exports = async (req, res) => {
-  const q = req.query || {};
-  const key = String(q.key || ''), sort = String(q.sort || 'ending'), page = Number(q.page || 0);
-  if (!POP[key] || !SORTS[sort] || !Number.isInteger(page) || page < 0 || page >= PAGES) {
+  const key = String((req.query || {}).key || '');
+  if (!POP[key]) {
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.status(400).json({ error: 'unknown search', keys: Object.keys(POP), sorts: Object.keys(SORTS), pages: PAGES });
+    res.status(400).json({ error: 'unknown search', keys: Object.keys(POP) });
     return;
   }
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1800');
   const missing = E.missingEnv();
   if (missing.length) { res.setHeader('Cache-Control', 'no-store'); res.status(503).json({ error: 'not configured', missing }); return; }
-  const ck = `pop:${key}:${sort}:${page}`;
+  const ck = `pop:${key}`;
   try {
     const cached = await E.cacheGet(ck);
     if (cached && Date.now() - cached.at < TTL_MIN * 60e3) { res.status(200).json({ ...cached.data, cached: true }); return; }
-    const r = await E.sb('rpc/ebay_budget_take', { method: 'POST', body: JSON.stringify({ p_n: 1, p_max: POP_BUDGET }) });
-    if (!(r.ok && (await r.json()) === true)) {
-      res.status(200).json(cached ? { ...cached.data, stale: true } : { key, sort, page, total: 0, items: [], over_budget: true });
+    if (!(await take(1))) {
+      res.status(200).json(cached ? { ...cached.data, stale: true } : { key, total: 0, pages: 0, items: [], over_budget: true });
       return;
     }
-    const j = await E.search({
-      q: POP[key].q, category_ids: POP[key].cat, sort: SORTS[sort], limit: String(LIMIT), offset: String(page * LIMIT),
-      filter: 'buyingOptions:{AUCTION},price:[20..],priceCurrency:USD',
-    });
-    const items = (j.itemSummaries || []).filter(E.usable).map(E.slim).filter(x => x.auction);
-    const data = { key, sort, page, total: j.total || 0, fetched_at: new Date().toISOString(), items };
+    const data = await sweep(key);
     await E.cacheSet(ck, data);
     res.status(200).json(data);
   } catch (e) {
