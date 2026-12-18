@@ -96,7 +96,7 @@ function shortCard(d, card) {
   if (/(^|[\s·])\/\S/.test(h0)) h0 = c.head;
   let h = h0
     .replace(/\bTopps\s+(?=(?:Chrome|Dynasty|Finest|Eccellenza|Paddock|Lights|Turbo|Sapphire|Formula|F1)\b)/gi, '')
-    .replace(/\b(?:Formula\s*(?:1|One)|F1)\b/gi, '')
+    .replace(/(?<![#\w-])(?:Formula\s*(?:1|One)|F1)\b(?!-)/gi, '')   // keeps card numbers like #F1-4
     .replace(/\b(?:Authentic\s+)?Autograph(?:s|ed)?\b/gi, 'Auto')
     .replace(/\bSigned\s+(Rookie\s+)?((?:Race-Used\s+)?(?:Patch|Relic)\s+)?Cards?\b/gi, (m, r, pt) => (pt || '') + (r ? 'RC' : ''))
     .replace(/\bRookie\s+Cards?\b/gi, 'RC')

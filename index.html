@@ -1956,7 +1956,7 @@ function shortCard(d,card){
   if(/(^|[\s\u00b7])\/(?!\d)\S/.test(h0))h0=c.head;   /* a shared card ("Senna/De Angelis"): keep both names -- but "/25" is a print run */
   let h=h0
     .replace(/\bTopps\s+(?=(?:Chrome|Dynasty|Finest|Eccellenza|Paddock|Lights|Turbo|Sapphire|Formula|F1|Carbon|Composite)\b)/gi,'')
-    .replace(/\b(?:Formula\s*(?:1|One)|F1)\b/gi,'')
+    .replace(/(?<![#\w-])(?:Formula\s*(?:1|One)|F1)\b(?!-)/gi,'')   /* keeps card numbers like #F1-4 */
     .replace(/\b(?:Authentic\s+)?Autograph(?:s|ed)?\b/gi,'Auto')
     .replace(/\bSigned\s+(Rookie\s+)?((?:Race-Used\s+)?(?:Patch|Relic)\s+)?Cards?\b/gi,(m,r,pt)=>(pt||'')+(r?'RC':''))
     .replace(/\bRookie\s+Cards?\b/gi,'RC')
