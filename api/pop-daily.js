@@ -1,8 +1,13 @@
 // =============================================================================
 //  api/pop-daily.js  —  Pop Card Index's daily job: Goldin results, newsletter signups, Friday issue
 // -----------------------------------------------------------------------------
-//  GET /api/pop-daily          Vercel cron, every day at 12:00 UTC (Authorization: Bearer CRON_SECRET)
-//  GET /api/pop-daily?dry=1    anyone: what a run would do; it only reads, nothing is written or sent
+//  GET /api/pop-daily?run=1    the daily run. Supabase pg_cron job 'pop-daily' calls it at 12:05 UTC (Vercel's
+//                              Hobby plan can't take another cron). Anyone may call it, but a run happens at most
+//                              once every 20 hours, and the Friday issue isn't built before 12:00 UTC. Nothing a
+//                              caller sends changes what it does: sales come from Goldin's own results for lots in
+//                              Pop's live feed, and at most one draft is created a week.
+//  GET /api/pop-daily?dry=1    what a run would do; it only reads, nothing is written or sent
+//  Authorization: Bearer CRON_SECRET skips the 20-hour wait (and with ?issue=1, builds the issue any day).
 //
 //  1. Goldin results. Pop's live feed (popcardindex.com/api/live) lists the Goldin lots for the
 //     Index's characters. Each run adds them to a watch list (f1_ebay_cache 'pop:goldin-watch'). Once a
@@ -70,7 +75,7 @@ module.exports = async (req, res) => {
   const dry = q.dry === '1';
   const secret = process.env.CRON_SECRET;
   const authed = !!secret && String((req.headers && req.headers.authorization) || '') === 'Bearer ' + secret;
-  if (!dry && !authed) { res.status(401).json({ error: 'cron only (add ?dry=1 to see what a run would do)' }); return; }
+  if (!dry && !authed && q.run !== '1') { res.status(400).json({ error: 'add ?run=1 for the daily run, or ?dry=1 to see what it would do' }); return; }
   const missing = P.missingEnv();
   if (missing.length) { res.status(503).json({ error: 'not configured', missing }); return; }
 
@@ -79,6 +84,10 @@ module.exports = async (req, res) => {
     // ---- 1. Goldin results ----
     const watch = (await cacheGet(WATCH_KEY)) || { lots: {} };
     watch.lots = watch.lots || {};
+    if (!dry && !authed && watch.last_run && now - Date.parse(watch.last_run) < 20 * 36e5) {
+      res.status(200).json({ ...out, skipped: 'ran in the last 20 hours', last_run: watch.last_run });
+      return;
+    }
     const feed = await fetch(`${P.POP_SITE}/api/live`, { signal: AbortSignal.timeout(25000) }).then(r => r.json()).catch(() => null);
     let added = 0;
     for (const a of (feed && feed.lots) || []) {
@@ -138,7 +147,8 @@ module.exports = async (req, res) => {
     if (!dry) await cacheSet(WATCH_KEY, watch);
 
     // ---- 3. Friday: this week's issue, as a draft in Resend ----
-    if (new Date(now).getUTCDay() === 5 || q.issue === '1') {
+    const d = new Date(now);
+    if ((d.getUTCDay() === 5 && d.getUTCHours() >= 12) || (q.issue === '1' && (authed || dry))) {
       const issue = await fetch(`${P.POP_SITE}/api/newsletter?format=json&t=${now}`, { signal: AbortSignal.timeout(30000) }).then(r => r.json());
       const name = `The Weekly Index · ${issue.weekKey}`;
       const list = await P.resend('/broadcasts?limit=100');

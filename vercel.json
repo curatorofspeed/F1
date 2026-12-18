@@ -65,10 +65,6 @@
     {
       "path": "/api/send-newsletter",
       "schedule": "0 14 * * 5"
-    },
-    {
-      "path": "/api/pop-daily",
-      "schedule": "0 12 * * *"
     }
   ]
 }
