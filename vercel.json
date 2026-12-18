@@ -68,6 +68,30 @@
     {
       "source": "/api/pop-daily",
       "destination": "/api/pop?part=daily"
+    },
+    {
+      "source": "/api/ebay-account-deletion",
+      "destination": "/api/ebay?part=account-deletion"
+    },
+    {
+      "source": "/api/ebay-bin",
+      "destination": "/api/ebay?part=bin"
+    },
+    {
+      "source": "/api/ebay-card",
+      "destination": "/api/ebay?part=card"
+    },
+    {
+      "source": "/api/ebay-live",
+      "destination": "/api/ebay?part=live"
+    },
+    {
+      "source": "/api/ebay-new",
+      "destination": "/api/ebay?part=new"
+    },
+    {
+      "source": "/api/ebay-set",
+      "destination": "/api/ebay?part=set"
     }
   ],
   "crons": [

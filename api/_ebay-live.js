@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-live.js  —  minute-by-minute eBay bids near the close
+//  api/_ebay-live.js (served at /api/ebay-live)  —  minute-by-minute eBay bids near the close
 // -----------------------------------------------------------------------------
 //  The 6-hourly radar is the only other thing that reads eBay, so a bid on the
 //  site could be hours old in an auction's last hour. While someone has the Index

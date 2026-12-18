@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-bin.js  —  a driver's Buy It Now listings on eBay
+//  api/_ebay-bin.js (served at /api/ebay-bin)  —  a driver's Buy It Now listings on eBay
 // -----------------------------------------------------------------------------
 //  GET /api/ebay-bin?driver=verstappen
 //    → { driver, fetched_at, items: [{ title, price, currency, img, url }] }

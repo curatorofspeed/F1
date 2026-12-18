@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-set.js  —  live eBay counts for a set checklist page
+//  api/_ebay-set.js (served at /api/ebay-set)  —  live eBay counts for a set checklist page
 // -----------------------------------------------------------------------------
 //  GET /api/ebay-set?set=2026-topps-carbon-f1
 //    → { fetched_at, total, scanned, complete, kw: { driver_id: keyword (all drivers) },

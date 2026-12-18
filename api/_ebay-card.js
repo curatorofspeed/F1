@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-card.js  —  "Copies for sale now": live eBay listings of one card
+//  api/_ebay-card.js (served at /api/ebay-card)  —  "Copies for sale now": live eBay listings of one card
 // -----------------------------------------------------------------------------
 //  GET /api/ebay-card?driver=antonelli&year=2025&num=CAC-ANT     (or &words=… without a number)
 //    → { fetched_at, items: [{ id, title, price, auction, bids, ends_at, img, url }] }

@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-new.js  —  "Just listed on eBay": new F1 one-of-ones and autographs
+//  api/_ebay-new.js (served at /api/ebay-new)  —  "Just listed on eBay": new F1 one-of-ones and autographs
 // -----------------------------------------------------------------------------
 //  GET /api/ebay-new → { fetched_at, items: [{ id, title, price, auction, bids, ends_at,
 //                        listed_at, img, url, driver, kinds: ['one'|'auto'] }] }

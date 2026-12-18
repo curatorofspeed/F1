@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-account-deletion.js  —  eBay Marketplace Account Deletion endpoint
+//  api/_ebay-account-deletion.js (served at /api/ebay-account-deletion)  —  eBay Marketplace Account Deletion endpoint
 // -----------------------------------------------------------------------------
 //  eBay requires every API app that stores eBay data to subscribe to account
 //  deletion/closure notifications (opting out is only for apps that store none).
