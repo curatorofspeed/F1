@@ -128,7 +128,7 @@ const NOW = Date.now();
 const isNew = s => { const t = releasedAt(s); return !s.upcoming && t != null && t <= NOW && NOW - t < 120 * 864e5; };
 const isoDay = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const driversById = D => { const o = {}; ((D && D.drivers) || []).forEach(d => { o[d.id] = d; }); return o; };
-const setMeta = slug => ({ short: shortName(slug), upcoming: !!SETS[slug].upcoming, released: SETS[slug].released || '' });
+const setMeta = slug => ({ short: shortName(slug), upcoming: !!SETS[slug].upcoming, released: SETS[slug].released || '', year: SETS[slug].year, line: LINE[lineOf(slug)].name });
 const jsonScript = (id, o) => `<script type="application/json" id="${id}">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /* what the browser merges with the live view: the hand-entered sales the view doesn't have */
 const extrasFor = (mk, slug, n) => { const m = mk && mk.bySet[slug]; return m ? { n: m.extra.n, vol: Math.round(m.extra.vol), top: m.extra.top.slice(0, n) } : { n: 0, vol: 0, top: [] }; };
@@ -254,31 +254,222 @@ const SETPAGE_CSS = `
   .setpage th,.setpage td{padding:9px 10px}
 }
 @media (prefers-reduced-motion:reduce){.setpage .eshop-t:hover{transform:none}}
+/* ---------- set page layout: header, photo rail, tabs (sets/set-page.js) ---------- */
+.sp{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "rail" "body";gap:20px;align-items:start}
+.sp-head{grid-area:head;min-width:0}
+.sp-rail{grid-area:rail;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.sp-body{grid-area:body;min-width:0}
+.sp-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-eyebrow i{width:22px;height:4px;border-radius:2px;background:var(--lc,var(--red));transform:skewX(-20deg)}
+.sp-head h1{margin:0 0 14px}
+.sp-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;padding:0;font-size:13.5px;color:var(--muted)}
+.sp-facts li{display:inline-flex;align-items:center;gap:7px}
+.sp-facts svg{width:16px;height:16px;flex:none}
+.sp-facts b{color:var(--txt);font-weight:600}
+.sp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.sp-actions .btn svg{width:15px;height:15px}
+.sp-got{font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--up);border:1px solid color-mix(in srgb,var(--up) 45%,var(--line));border-radius:999px;padding:7px 11px}
+.sp-src{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 4px}
+.sp-src:hover{color:var(--gold)}
+.sp-mkt{margin:0 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lc,var(--gold));border-radius:12px;font-size:13.5px;color:var(--muted);text-wrap:pretty}
+.sp-mkt .label{margin-right:6px}
+.sp-mkt b{color:var(--txt);font:700 13.5px var(--mono)}
+.setpage .sp-mkt a{color:var(--gold);font-weight:600;text-decoration:none;white-space:nowrap}
+.setpage .sp-mkt a:hover{text-decoration:underline}
+.sp-head .blurb{margin:4px 0 0}
+.sp-head .card.blurb{margin:8px 0 0}
+/* photo rail */
+.sp-gal{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.sp-gal-main{position:relative;display:block;width:100%;height:clamp(240px,34vh,340px);padding:16px;border:0;border-radius:0;cursor:zoom-in;background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 26%,var(--panel2)),var(--panel2) 72%)}
+.sp-gal-main img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28));transition:transform var(--dur-2) var(--ease)}
+.sp-gal-main:hover img{transform:scale(1.03)}
+.sp-gal-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0;padding:10px 14px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sp-gal-cap b{color:var(--txt);font:700 16px var(--mono)}
+.sp-gal-n{margin-left:auto;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.sp-gal-t{flex-basis:100%;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sp-gal-ths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+.sp-gal-th{height:96px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:zoom-in}
+.sp-gal-th img{width:100%;height:100%;object-fit:contain}
+.sp-gal-th:hover{border-color:var(--gold)}
+.sp-gal-empty{position:relative;height:200px;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--lc) 28%,var(--panel2)),var(--panel2) 72%)}
+.sp-gal-yr{position:absolute;left:14px;bottom:-18px;font:800 96px/1 var(--disp);letter-spacing:-1px;color:color-mix(in srgb,var(--lc) 45%,transparent)}
+.sp-gal-ln{position:absolute;left:16px;top:14px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 8px 3px}
+.setpage .sp-rh{display:block;margin:0 0 10px;font:700 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px}
+.sp-keys{display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+.sp-keys ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:12.5px;line-height:1.45}
+.sp-keys li{position:relative;padding-left:14px}
+.sp-keys li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--lc,var(--red))}
+.setpage .sp-rail .eshop{margin:0}
+/* tabs, search, check-offs */
+.sp-tabs{display:flex;gap:2px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sp-tabs::-webkit-scrollbar{display:none}
+.sp-tab{flex:none;margin-bottom:-1px;padding:10px 12px 11px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:600 13.5px var(--sans);white-space:nowrap;cursor:pointer}
+.sp-tab:hover{color:var(--txt)}
+.sp-tab[aria-selected="true"]{color:var(--txt);border-bottom-color:var(--red)}
+.sp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.sp-search{position:relative;flex:1 1 240px;max-width:440px}
+.sp-search input{width:100%;font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--field-line);border-radius:10px;padding:9px 12px 9px 36px}
+.sp-search svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.sp-count{margin-left:auto;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sp-empty{margin:0 0 12px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.sp-panel{outline:none}
+.setpage .sp-panel > h2:first-child,.setpage .sp-panel > .card:first-child,.setpage .sp-panel > .smk:first-child{margin-top:0}
+.sp-hide{display:none!important}
+.setpage th.ck,.setpage td.ck{width:42px;padding-right:0}
+.setpage .ck-box{width:18px;height:18px;margin:0;vertical-align:-4px;accent-color:var(--up);cursor:pointer}
+.setpage li > .ck-box{margin:0 10px 0 0}
+.setpage tr.got td,.setpage li.got{background:color-mix(in srgb,var(--up) 9%,transparent)}
+/* photo viewer */
+.sp-lb{width:min(92vw,560px);max-width:none;padding:0;border:0;background:transparent;color:var(--txt)}
+.sp-lb::backdrop{background:rgba(0,0,0,.78)}
+.sp-lb-in{position:relative;padding:18px 18px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.sp-lb img{display:block;width:100%;height:min(62vh,560px);object-fit:contain;background:var(--panel2);border-radius:10px}
+.sp-lb-cap{display:grid;justify-items:center;gap:2px;margin:12px 0 0;text-align:center}
+.sp-lb-p{font:700 22px var(--mono)}
+.sp-lb-t{font-weight:600}
+.sp-lb-m,.sp-lb-n{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sp-lb-go{margin:8px 0 4px;color:var(--gold);font-weight:600;text-decoration:none}
+.sp-lb-go:hover{text-decoration:underline}
+.sp-lb-x,.sp-lb-nav{position:absolute;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--txt);cursor:pointer;box-shadow:var(--shadow)}
+.sp-lb-x{top:10px;right:10px;z-index:1}
+.sp-lb-nav{top:calc(18px + min(62vh,560px) / 2 - 20px)}
+.sp-lb-prev{left:8px}
+.sp-lb-next{right:8px}
+.sp-lb-x svg,.sp-lb-nav svg{width:18px;height:18px}
+.sp-toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:var(--txt);color:var(--bg);font:600 13px var(--sans);box-shadow:var(--shadow)}
+@media (max-width:900px){.sp-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (min-width:1240px){
+  .sp{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"rail head" "rail body";column-gap:32px;row-gap:18px}
+  .sp-rail{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:thin;padding:0 2px 8px 0}
+  .sp-keys{display:block}
+  .setpage .sp-rail .eshop{padding:14px 16px 16px}
+  .setpage .sp-rail .eshop-h b{font-size:16px}
+  .setpage .sp-rail .eshop-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .setpage .sp-rail .eshop-t{min-height:0;padding:8px 26px 8px 10px;border-top-width:2px}
+  .setpage .sp-rail .eshop-t b{font-size:12.5px}
+  .setpage .sp-rail .eshop-t span{display:none}
+  .setpage .sp-rail .eshop-t i{top:7px;right:9px}
+}
 `;
 
-/* "The market" block, placed right after the eBay panel; replaced in place on later runs */
-const MARKET_A = '<!--market-->', MARKET_B = '<!--/market-->';
-function withMarket(content, slug, mk) {
-  const a = content.indexOf(MARKET_A), b = content.indexOf(MARKET_B);
-  if (!mk && a >= 0) return content;                       /* offline: keep what the page has */
-  if (a >= 0 && b > a) content = content.slice(0, a).replace(/\s+$/, '\n') + content.slice(b + MARKET_B.length).replace(/^\s+/, '\n');
-  const block = MARKET_A + `<section class="smk" aria-labelledby="smk-h"><div class="sec-h"><h2 id="smk-h">The market</h2><a class="more" href="/#sales">Sales archive &rarr;</a></div>` +
-    `<p class="smk-lede">What cards from this set have actually sold for: verified sales from Goldin, eBay, Fanatics and more. Each one opens its sale page on the Index.</p>` +
-    `<div id="smkBody">${T.marketBody(marketOf(mk, slug), setMeta(slug), driversById(mk && mk.D))}</div></section>` + MARKET_B;
-  const e = content.indexOf('<div class="eshop">');
-  if (e >= 0) {
-    const g = content.indexOf('<div class="eshop-g">', e), end = g > 0 ? content.indexOf('</div></div>', g) : -1;
-    if (end > 0) { const at = end + '</div></div>'.length; return content.slice(0, at) + '\n' + block + content.slice(at); }
+/* ---- set page layout (Dec 2026): header, photo rail, section tabs — runtime in sets/set-page.js ----
+   The page's own sections (between the <!--content--> markers) are kept as they are, each tagged
+   with the tab it belongs to (data-tab). The header, the photo rail with the eBay panel, the
+   market tab and the tab bar are rebuilt from hub.html and the sales data on every run. Without
+   JavaScript every section shows, stacked, as before. */
+const { blocks } = require('./tools/html-blocks');
+const TABS = [['parallels', 'Parallels'], ['base', 'Base cards'], ['autos', 'Autographs'], ['relics', 'Relics'], ['inserts', 'Inserts'],
+  ['chase', 'The Chase'], ['market', 'Market'], ['info', 'Set info']];
+const tabOf = h2 => {
+  const t = h2.toLowerCase();
+  return /^key cards/.test(t) ? 'info' : /^the chase/.test(t) ? 'chase' : /^parallel/.test(t) ? 'parallels' : /^base set/.test(t) ? 'base'
+    : /^autograph/.test(t) ? 'autos' : /^relic/.test(t) ? 'relics' : /^insert/.test(t) ? 'inserts' : 'info';
+};
+const unesc = x => String(x).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const plain = h => unesc(String(h).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const lis = h => [...String(h).matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(m => plain(m[1])).filter(Boolean);
+/* set (or replace) data-tab on a node's opening tag */
+const tagged = (html, tab) => html.replace(/^<([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/,
+  (m, name, attrs, sc) => '<' + name + attrs.replace(/\sdata-tab="[^"]*"/, '') + ' data-tab="' + tab + '"' + sc + '>');
+
+/* a page's content → its blurb, its nodes tagged by tab, and its key cards (for the rail) */
+function splitContent(content, prevBlurb) {
+  const bs = blocks(content);
+  const hasBase = bs.some(b => b.h2 && /^base set/i.test(plain(b.h2)));
+  let blurb = prevBlurb || '', tab = null, wantKeys = false;
+  const nodes = [], keys = [];
+  for (const b of bs) {
+    if (b.type !== 'el') { if (b.type === 'comment' && !/^<!--\/?(market|blurb)-->$/.test(b.html)) nodes.push(b.html); continue; }
+    const cls = ' ' + b.cls + ' ';
+    if (/ (smk|eshop) /.test(cls)) continue;                                              /* rebuilt every run */
+    if (tab === null && (b.tag === 'h1' || / (back|eyebrow|meta|cta|sub|pills) /.test(cls))) continue;    /* the old header */
+    if (tab === null && / blurb /.test(cls)) { blurb = b.html; continue; }
+    if (/ set-foot /.test(cls) || /\sdata-nl-signup\b/.test(b.attrs)) { nodes.push(tagged(b.html, 'all')); continue; }
+    if (b.h2) {
+      const h = plain(b.h2);
+      tab = tabOf(h); wantKeys = /^key cards/i.test(h);
+      if (wantKeys && b.tag !== 'h2') { keys.push(...lis(b.html)); wantKeys = false; }   /* Lights Out: heading and list in one card */
+    } else if (wantKeys && / key /.test(cls)) { keys.push(...lis(b.html)); wantKeys = false; }
+    nodes.push(tagged(b.html, tab === null || (/ chips /.test(cls) && !hasBase) ? 'info' : tab));
   }
-  const h2 = content.indexOf('<h2');
-  return h2 >= 0 ? content.slice(0, h2) + block + '\n' + content.slice(h2) : content + '\n' + block;
+  return { blurb, nodes, keys };
+}
+
+const SP_ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c1.6-3.4 3.4-8 5.2-8 1.8 0-.6 7.4 1.2 7.4 1.6 0 2.6-5 4.3-5 1.5 0 .1 4 1.5 4 1.1 0 2.1-1.4 3.8-2.4"/><path d="M3 20.5h18"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>`;
+const SP_VIEWER = `<dialog class="sp-lb" id="spLb" aria-label="Card photo"><div class="sp-lb-in">
+<button type="button" class="sp-lb-x" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+<img alt="">
+<button type="button" class="sp-lb-nav sp-lb-prev" aria-label="Previous photo"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+<button type="button" class="sp-lb-nav sp-lb-next" aria-label="Next photo"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+<p class="sp-lb-cap"><b class="sp-lb-p"></b><span class="sp-lb-t"></span><span class="sp-lb-m"></span><a class="sp-lb-go" href="/#sales">Open the sale page &rarr;</a><span class="sp-lb-n"></span></p>
+</div></dialog>`;
+
+const relShort = s => { const m = String(s.released || '').match(/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/); return m ? m[1].slice(0, 3) + ' ' + m[2] + ', ' + m[3] : String(s.released || ''); };
+function spHead(slug, s, m, blurb) {
+  const n = (s.autos || []).length;
+  const facts = [
+    s.baseSize ? ['i-cards', `<b>${esc(s.baseSize)}</b> base cards`] : null,
+    parCount(s) ? ['i-layers', `<b>${parCount(s)}</b> parallels`] : null,
+    n ? ['i-pen', `<b>${n}</b> autograph ${n === 1 ? 'set' : 'sets'}`] : null,
+    s.released ? ['i-cal', (s.upcoming ? 'Out ' : 'Released ') + esc(relShort(s))] : null
+  ].filter(Boolean);
+  const strip = T.headStrip(m);
+  return `<header class="sp-head">
+  <a class="back" href="/sets">&larr; All set checklists</a>
+  <p class="sp-eyebrow"><i aria-hidden="true"></i>Formula 1 &middot; ${esc(s.tier)}</p>
+  <h1>${esc(s.name.replace(/ Formula 1$/, ''))}</h1>
+  <ul class="sp-facts">${facts.map(([ic, h]) => `<li><svg aria-hidden="true"><use href="#${ic}"/></svg>${h}</li>`).join('')}</ul>
+  <div class="sp-actions">
+    <a class="btn" href="${ebayShop(setQuery(s), '', 'set-' + slug)}" target="_blank" rel="noopener sponsored">Shop on eBay &#8599;</a>
+    <button type="button" class="btn ghost" data-copy><svg aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
+    <span class="sp-got" id="spGot" hidden></span>
+    ${s.source ? `<a class="sp-src" href="${esc(s.source)}" target="_blank" rel="noopener">Topps’ checklist &#8599;</a>` : ''}
+  </div>
+  <p class="sp-mkt" id="spMkt"${strip ? '' : ' hidden'}>${strip}</p>
+  <!--blurb-->${blurb}<!--/blurb-->
+</header>`;
+}
+function spRail(slug, s, m, drivers, keys) {
+  return `<aside class="sp-rail" aria-label="Photos, key cards and eBay">
+  <figure class="sp-gal" id="spGal">${T.gallery(m, setMeta(slug), drivers)}</figure>
+  ${keys.length ? `<div class="sp-keys"><h2 class="sp-rh">Key cards</h2><ul>${keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul></div>` : ''}
+  ${eshopPanel(slug, s)}
+</aside>`;
+}
+function spBody(slug, m, drivers, nodes) {
+  const present = new Set(nodes.map(h => (h.match(/^<[a-zA-Z][\w-]*\b[^>]*?\sdata-tab="([^"]+)"/) || [])[1]).filter(Boolean));
+  present.add('market');
+  const tabs = TABS.filter(([id]) => present.has(id));
+  return `<div class="sp-body">
+  <div class="sp-tabs" role="tablist" aria-label="Checklist sections" hidden>${tabs.map(([id, label]) =>
+    `<button type="button" role="tab" class="sp-tab" id="tab-${id}" data-tab="${id}" aria-controls="panel-${id}" aria-selected="false" tabindex="-1">${label}</button>`).join('')}</div>
+  <div class="sp-tools" hidden>
+    <div class="sp-search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="vh" for="spQ">Search this section</label><input id="spQ" type="search" autocomplete="off" spellcheck="false" placeholder="Search…"></div>
+    <button type="button" class="chip sp-only" id="spOnly" aria-pressed="false">Checked only</button>
+    <span class="sp-count" id="spCount" aria-live="polite"></span>
+  </div>
+  <p class="sp-empty" id="spEmpty" hidden></p>
+  <section class="smk" data-tab="market" aria-labelledby="smk-h"><div class="sec-h"><h2 id="smk-h">The market</h2><a class="more" href="/#sales">Sales archive &rarr;</a></div><p class="smk-lede">What cards from this set have actually sold for: verified sales from Goldin, eBay, Fanatics and more. Each one opens its sale page on the Index.</p><div id="smkBody">${T.marketBody(m, setMeta(slug), drivers)}</div></section>
+<!--content-->
+${nodes.join('\n')}
+<!--/content-->
+</div>`;
 }
 
 /* a set page in the shell; content = the page's own sections */
-function setShell(slug, head, content, mk, prevX) {
-  const s = SETS[slug];
-  content = withMarket(content, slug, mk);
-  const x = mk ? { [slug]: extrasFor(mk, slug, 8) } : (prevX || {});
+function setShell(slug, head, content, mk, prev) {
+  const s = SETS[slug], m = marketOf(mk, slug), drivers = driversById(mk ? mk.D : MK.siteData());
+  const part = splitContent(content, prev && prev.blurb);
+  const x = mk ? { [slug]: extrasFor(mk, slug, 8) } : ((prev && prev.x) || {});
   return SHELL.open({
       title: head.title, desc: head.desc, canonical: head.canonical, css: SETPAGE_CSS, head: AD_HEAD,
       crumbs: [['Set checklists', '/sets'], [s.name.replace(/ Formula 1$/, ''), '']], current: '/sets', bodyAttrs: `data-set="${slug}"`,
@@ -286,13 +477,14 @@ function setShell(slug, head, content, mk, prevX) {
         { '@type': 'ListItem', position: 1, name: 'F1 Card Index', item: SITE + '/' },
         { '@type': 'ListItem', position: 2, name: 'Set checklists', item: SITE + '/sets' },
         { '@type': 'ListItem', position: 3, name: s.name, item: SITE + '/sets/' + slug }] }
-    }) +
-    `<div class="setpage" style="--lc:${LINE[lineOf(slug)].color}">\n<!--content-->\n${content.trim()}\n<!--/content-->\n</div>\n` +
+    }) + SP_ICONS +
+    `\n<div class="setpage sp" style="--lc:${LINE[lineOf(slug)].color}">\n` +
+    spHead(slug, s, m, part.blurb) + '\n' + spRail(slug, s, m, drivers, part.keys) + '\n' + spBody(slug, m, drivers, part.nodes) +
+    `\n</div>\n` + SP_VIEWER + '\n' +
     jsonScript('setx', { sets: { [slug]: setMeta(slug) }, x }) +
-    SHELL.close({ scripts: [countsTag(slug), '<script src="/nl-signup.js" defer></script>', '<script src="/sets/market.js" defer></script>'] });
+    SHELL.close({ scripts: [countsTag(slug), '<script src="/nl-signup.js" defer></script>', '<script src="/sets/market.js" defer></script>', '<script src="/sets/set-page.js" defer></script>'] });
 }
 
-const unesc = x => String(x).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 function headOf(h) {
   const t = h.match(/<title>([\s\S]*?)<\/title>/), d = h.match(/<meta name="description" content="([^"]*)"/), c = h.match(/<link rel="canonical" href="([^"]*)"/);
   if (!t || !d || !c) throw new Error('page head incomplete');
@@ -302,6 +494,7 @@ function prevExtras(h) {
   const m = h.match(/<script type="application\/json" id="setx">([\s\S]*?)<\/script>/);
   try { return m ? JSON.parse(m[1]).x : null; } catch (e) { return null; }
 }
+const prevBlurb = h => { const m = h.match(/<!--blurb-->([\s\S]*?)<!--\/blurb-->/); return m ? m[1] : null; };
 /* the page's own sections: between the markers (pages built by this version), or — first-generation
    pages — everything in <div class="wrap"> after the old site nav, inline scripts included */
 function extractContent(h) {
@@ -734,12 +927,13 @@ if (process.argv.includes('--inject')) {
     console.log('Wrote sets/index.html');
   }
   if (process.argv.includes('--index')) return;
+  if (!mk && !ONLY) { console.warn('Set pages left as they are (no market data).'); return; }
   const done = [];
   for (const slug of targets) {
     const file = path.join(OUT, slug + '.html');
     if (ONLY || !fs.existsSync(file)) { fs.writeFileSync(file, setPage(slug, SETS[slug], mk)); done.push(slug + ' (built)'); continue; }
     const h = fs.readFileSync(file, 'utf8');
-    fs.writeFileSync(file, setShell(slug, headOf(h), extractContent(h), mk, prevExtras(h)));
+    fs.writeFileSync(file, setShell(slug, headOf(h), extractContent(h), mk, { x: prevExtras(h), blurb: prevBlurb(h) }));
     done.push(slug);
   }
   console.log('Wrote ' + done.length + ' set page(s): ' + done.join(', '));

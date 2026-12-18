@@ -126,7 +126,32 @@
       `<span class="who"><b>${esc(sets[r.slug].short)}</b><span>${num(r.m.sales)} sales · top ${r.m.top[0] ? moneyShort(r.m.top[0].p) : '—'}</span></span>` +
       `<span class="price">${moneyShort(r.m.volume)}</span></a></li>`).join('');
   }
-  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders };
+  /* set page: the photo gallery (the set's top sales with photos) and the header's market line */
+  const bigImg = u => /i\.ebayimg\.com\/.*\/s-l\d+\./.test(u) ? u.replace(/s-l\d+\./, 's-l1600.') : u;
+  function gallery(m, set, drivers) {
+    const pics = m ? m.top.filter(s => s.img).slice(0, 4) : [];
+    if (!pics.length) {
+      return `<div class="sp-gal-empty"><span class="sp-gal-yr" aria-hidden="true">${esc(set.year)}</span><span class="sp-gal-ln">${esc(set.line)}</span></div>` +
+        `<p class="sp-gal-cap">${set.upcoming ? 'Out ' + esc(set.released) + '. Photos of the biggest sales will show here once they’re logged.' : 'Photos of the biggest sales will show here once they’re logged.'}</p>`;
+    }
+    const item = (s, i) => {
+      const d = who(drivers, s.d), short = shortTitle(s.t, d.name), meta = [srcName(s.src), grade(s.t), fmtDate(s.dt)].filter(Boolean).join(' · ');
+      return `<button type="button" class="${i ? 'sp-gal-th' : 'sp-gal-main'}" data-i="${i}" data-img="${esc(bigImg(s.img))}" data-href="${esc(saleHref(s))}" ` +
+        `data-p="${money(s.p)}" data-cap="${esc(d.name + ' · ' + short)}" data-m="${esc(meta)}" aria-label="${esc('Enlarge photo: ' + d.name + ', ' + short + ', sold for ' + money(s.p))}">` +
+        `<img src="${esc(s.img)}" alt=""${i ? ' loading="lazy"' : ''} decoding="async"></button>`;
+    };
+    const top = pics[0], td = who(drivers, top.d);
+    return item(top, 0) +
+      `<p class="sp-gal-cap"><b>${money(top.p)}</b>${pics.length > 1 ? '<span class="sp-gal-n">Top ' + pics.length + ' sales</span>' : ''}<span class="sp-gal-t">${esc(td.name)} · ${esc(shortTitle(top.t, td.name))}</span></p>` +
+      (pics.length > 1 ? `<div class="sp-gal-ths">${pics.slice(1).map((s, i) => item(s, i + 1)).join('')}</div>` : '');
+  }
+  function headStrip(m) {
+    if (!m || !m.sales) return '';
+    const top = m.top[0];
+    return `<span class="label">Market</span> <b>${moneyShort(m.volume)}</b> across ${num(m.sales)} verified sale${m.sales === 1 ? '' : 's'}` +
+      (top ? ` · record <b>${money(top.p)}</b>` : '') + ` <a href="#panel-market" data-go="market">See the market &rarr;</a>`;
+  }
+  const T = { esc, sameSale, mergeTop, merge, saleHref, hash36, shortTitle, money, moneyShort, num, fmtDate, srcName, tc, saleCard, saleRow, marketBody, cardMarket, cardArt, leaders, gallery, headStrip };
   if (typeof module === 'object' && module.exports) { module.exports = T; return; }
 
   /* ================= browser ================= */
@@ -197,8 +222,11 @@
     rows.forEach(r => { view[r.slug] = r; });
     const meta = baked.sets || {};
     if (one) {
-      const box = $('#smkBody');
-      if (box && meta[one]) box.innerHTML = marketBody(merge(view[one], (baked.x || {})[one]), meta[one], drivers);
+      if (!meta[one]) return;
+      const m = merge(view[one], (baked.x || {})[one]);
+      const box = $('#smkBody'); if (box) box.innerHTML = marketBody(m, meta[one], drivers);
+      const gal = $('#spGal'); if (gal) gal.innerHTML = gallery(m, meta[one], drivers);
+      const strip = $('#spMkt'); if (strip) { const h = headStrip(m); strip.innerHTML = h; strip.hidden = !h; }
       return;
     }
     const all = Object.keys(meta).map(slug => ({ slug, m: merge(view[slug], (baked.x || {})[slug]) }));
