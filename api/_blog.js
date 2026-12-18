@@ -502,9 +502,9 @@ const CSS = `
 .blog .cc .m{font-size:12px;color:var(--muted);padding:2px 12px 12px}
 .blog .fine{font-size:12.5px;line-height:1.55;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin:30px 0 18px}
 .blog .fine a{color:inherit}
-.blog .more{margin:30px 0 0}
+.blog .bl-more{margin:30px 0 0}
 .blog [data-nl-signup]{margin-top:30px}
-.blog .more h2{font:700 20px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 12px}
+.blog .bl-more h2{font:700 20px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 12px}
 .blog .plist{display:grid;gap:12px}
 .blog .pc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:center;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r,14px);box-shadow:var(--shadow);color:var(--txt);text-decoration:none}
 .blog .pc:hover{border-color:var(--gold)}
@@ -585,7 +585,7 @@ ${(p.body || []).map(s => (s.heading ? `    <h2>${esc(s.heading)}</h2>\n` : '') 
   ${rest.length ? `<section class="cards" aria-labelledby="bl-cards"><h2 id="bl-cards">Cards in this story</h2><div class="cgrid">${rest.map(cardHtml).join('')}</div></section>` : ''}
   ${cards.some(c => c.ext) ? '<p class="fine">Links to eBay are affiliate links: F1 Card Index may earn a commission. Listing prices are asking prices or current bids when this was written.</p>' : ''}
   <div data-nl-signup data-source="blog"></div>
-  ${more.length ? `<section class="more" aria-labelledby="bl-more"><h2 id="bl-more">More from the blog</h2><div class="plist">${more.map(postCard).join('')}</div></section>` : ''}
+  ${more.length ? `<section class="bl-more" aria-labelledby="bl-more"><h2 id="bl-more">More from the blog</h2><div class="plist">${more.map(postCard).join('')}</div></section>` : ''}
 </article>`;
   return page({ title: p.title + ' | F1 Card Index', desc: p.summary, canonical: url, ogType: 'article', ogImage: hero ? https(hero.img) : '',
     head, crumbs: crumbsHtml([['Blog', '/blog'], [p.title, '']]), main });
