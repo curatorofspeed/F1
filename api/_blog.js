@@ -476,13 +476,13 @@ const CSS = `
 .blog .eyebrow i{width:22px;height:3px;border-radius:2px;background:#e10600}
 .blog .lede{font-size:17px;line-height:1.55;color:var(--muted);margin:14px 0 24px;max-width:62ch;text-wrap:pretty}
 .blog .hero{margin:0 0 28px}
-.blog .hero a{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:22px;align-items:center;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r,14px);box-shadow:var(--shadow);color:var(--txt);text-decoration:none}
+.blog .hero a{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:center;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r,14px);box-shadow:var(--shadow);color:var(--txt);text-decoration:none}
 .blog .hero a:hover{border-color:var(--gold)}
 .blog .im{position:relative;display:block;overflow:hidden}
 .blog .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.blog .hero .im{aspect-ratio:3/4;background:var(--panel2);border-radius:12px}
+.blog .hero .im{aspect-ratio:1;background:var(--panel2);border-radius:12px}
 .blog .hero.box .im{aspect-ratio:1;background:transparent}
-.blog .hero img{padding:12px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28))}
+.blog .hero img{padding:14px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28))}
 .blog .hero .l{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .blog .hero b{display:block;font:700 22px/1.08 var(--disp);text-transform:uppercase;letter-spacing:.3px;margin:6px 0 8px}
 .blog .hero .p{display:block;font:700 26px/1 var(--mono);color:var(--gold);font-variant-numeric:tabular-nums}
@@ -516,7 +516,8 @@ const CSS = `
 .blog .empty{padding:26px 20px;background:var(--panel);border:1px dashed var(--line);border-radius:var(--r,14px);color:var(--muted)}
 .blog .bl-draft{margin:0 0 16px;padding:10px 14px;border:1px solid var(--gold);border-radius:10px;font:600 12px var(--mono);letter-spacing:.06em;color:var(--gold)}
 @media (max-width:640px){
-  .blog .hero a{grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px}
+  .blog .hero a{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}
+  .blog .hero .im{aspect-ratio:4/3}
   .blog .hero b{font-size:18px}.blog .hero .p{font-size:21px}
   .blog .pc{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px}
   .blog .pc b{font-size:18px}
