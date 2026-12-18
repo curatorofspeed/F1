@@ -189,6 +189,19 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
 .chat-board{margin-top:34px}
 .chat-board .chat-log{max-height:420px}
 .chat-empty{margin:auto;padding:14px 8px;text-align:center;color:var(--muted);font-size:13px}
+.chat-empty.after-note{margin:2px auto 0;padding:4px 8px 2px}
+/* market note: the Index's own automatic read, pinned first in every chat */
+.msg.ix{max-width:100%;align-items:flex-start}
+.msg.ix .av{background:#0a0c0d;border:1px solid var(--line)}
+.msg.ix .av img{width:17px;height:auto;display:block}
+.msg.ix .bub{border-radius:4px 14px 14px 14px;padding:9px 13px 8px;background:color-mix(in srgb,var(--tc,var(--gold)) 6%,var(--panel2));border-color:color-mix(in srgb,var(--tc,var(--gold)) 28%,var(--line));box-shadow:inset 3px 0 0 var(--tc,var(--gold))}
+.msg.ix .who{align-items:center;margin-bottom:4px}
+.ix-tag{font:600 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 7px 2px}
+.msg.ix p{line-height:1.55}
+.msg.ix p b{font-weight:700;color:var(--txt)}
+.msg.ix p a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.msg.ix p a:hover{text-decoration-color:currentColor}
+.msg.ix p.ix-src{margin-top:6px;font-size:11px;line-height:1.4;color:var(--muted)}
 .msg{display:flex;gap:8px;align-items:flex-end;max-width:90%}
 .msg .av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--sans);color:#fff;background:hsl(var(--h,210) 42% 40%)}
 .msg .bub{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 11px}
@@ -1885,6 +1898,8 @@ function fillSaleContext(s){
   if(comps.length){const hi=comps.reduce((a,x)=>x.price>a.price?x:a,comps[0]);
     ctx.push(comps.length+' other cop'+(comps.length===1?'y':'ies')+' of this card on file'+(hi.price!==s.price?' — '+(hi.price>s.price?'top':'next best')+' '+money(hi.price)+(hi.grade?' ('+esc(hi.grade)+')':''):''));}
   if(liveSame.length)ctx.push('Another copy is live right now — '+money(liveSame[0].current_bid)+' current bid');
+  const chat=$('#sdComments');
+  if(chat){chat._cmNote=saleNote(s,comps,mine);if(chat._cmRepaint)chat._cmRepaint();}
   const ul=$('#sdCtx'), rest=$('#sdRest');
   if(!ul||!rest)return;
   ul.innerHTML=ctx.map(x=>'<li>'+x+'</li>').join('');
@@ -1903,9 +1918,9 @@ function shortCard(d,card){
   /* some listings separate the grade with an en/em dash ("#349 RC – SGC GD 2 – Pop 1") */
   const c=cardSpec({card:String(card||'').replace(/\s+[\u2013\u2014]\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|MBA|Topps Encased|Pop\b))/gi,' - ')});
   let h0=headline(d,c.head);
-  if(/(^|[\s\u00b7])\/\S/.test(h0))h0=c.head;   /* a shared card ("Senna/De Angelis"): keep both names */
+  if(/(^|[\s\u00b7])\/(?!\d)\S/.test(h0))h0=c.head;   /* a shared card ("Senna/De Angelis"): keep both names -- but "/25" is a print run */
   let h=h0
-    .replace(/\bTopps\s+(?=(?:Chrome|Dynasty|Finest|Eccellenza|Paddock|Lights|Turbo|Sapphire|Formula|F1)\b)/gi,'')
+    .replace(/\bTopps\s+(?=(?:Chrome|Dynasty|Finest|Eccellenza|Paddock|Lights|Turbo|Sapphire|Formula|F1|Carbon|Composite)\b)/gi,'')
     .replace(/\b(?:Formula\s*(?:1|One)|F1)\b/gi,'')
     .replace(/\b(?:Authentic\s+)?Autograph(?:s|ed)?\b/gi,'Auto')
     .replace(/\bSigned\s+(Rookie\s+)?((?:Race-Used\s+)?(?:Patch|Relic)\s+)?Cards?\b/gi,(m,r,pt)=>(pt||'')+(r?'RC':''))
@@ -1915,6 +1930,7 @@ function shortCard(d,card){
     .replace(/\s{2,}/g,' ').trim();
   const tail=h.match(/\s+((?:Race-Used\s+)?(Patch|Relic))$/i);   /* "Patch Auto … Race-Used Patch" */
   if(tail&&new RegExp('\\b'+tail[2]+'\\b','i').test(h.slice(0,tail.index)))h=h.slice(0,tail.index);
+  h=h.replace(/\b([A-Za-z]{2,})(?:\s+\1\b)+/gi,'$1');   /* "Auto Auto", "Chrome Chrome" left by the trims above */
   if(c.serial&&!h.replace(/[\s#]/g,'').includes(c.serial))h+=' \u00b7 '+c.serial;
   return h.length>=6?h:headline(d,c.head);
 }
@@ -1955,6 +1971,88 @@ function endsLabel(a){
   return t!==null&&t-Date.now()<1728e5?(t-Date.now()<=0?clockHtml(a,true):'Ends in '+clockHtml(a,true)):esc(endsText(a.ends_on));
 }
 let tickT=0;
+/* ---------- market notes ----------
+   Each chat opens with a short read from the Index, built live from the sales on file and labelled
+   as automatic -- never posted as a person. It adds what the page above doesn't already say: how the
+   price moved against the previous copy, how it compares with the driver's typical sale, scarcity,
+   and the driver's 90-day momentum. */
+const median=a=>{const v=a.filter(x=>x>0).sort((x,y)=>x-y),m=v.length>>1;return !v.length?0:v.length%2?v[m]:(v[m-1]+v[m])/2;};
+const isDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&!/-00/.test(k);
+const fmtMonth=x=>{const k=dateKey(x);return isDay(k)?new Date(Date.parse(k+'T12:00:00Z')).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):'';};
+const mult=r=>(r>=10?String(Math.round(r)):r.toFixed(1).replace(/\.0$/,''))+'\u00d7';
+function momentum(sales){
+  const now=Date.parse(TODAY+'T12:00:00Z'),W=90*864e5,age=x=>now-Date.parse(dateKey(x.date)+'T12:00:00Z');
+  const dated=sales.filter(x=>x.price>0&&isDay(dateKey(x.date)));
+  const a=dated.filter(x=>age(x)>=0&&age(x)<W),b=dated.filter(x=>age(x)>=W&&age(x)<2*W);
+  /* like for like: an all-source median moves with which auction houses report (Fanatics' $50 cards
+     arrived in Dec 2026), so the trend compares one house with itself -- the busiest one in both windows */
+  let trend=null;
+  for(const src of new Set(a.map(x=>x.source).filter(Boolean))){
+    const ra=a.filter(x=>x.source===src),rb=b.filter(x=>x.source===src);
+    if(ra.length>=8&&rb.length>=8&&(!trend||ra.length>trend.n)){
+      const ma=median(ra.map(x=>x.price)),mb=median(rb.map(x=>x.price));
+      if(ma&&mb)trend={src,n:ra.length,med:ma,chg:Math.round((ma/mb-1)*100)};
+    }
+  }
+  return {recent:a,trend};
+}
+const momentumLine=(t,ln)=>'At '+esc(t.src)+', the median '+ln+' sale over the last 90 days was <b>'+money(t.med)+'</b>, '+
+  (Math.abs(t.chg)<5?'roughly level with':(t.chg>0?'up':'down')+' <b>'+Math.abs(t.chg)+'%</b> on')+' the 90 days before.';
+const typicalLine=(list,ln)=>ln+'\u2019s all-time median sale on file is <b>'+money(median(list.map(x=>x.price)))+'</b>, across '+list.length.toLocaleString('en-US')+' sales.';
+const noteSrc=(n,ln)=>'Automatic \u00b7 from '+n.toLocaleString('en-US')+' verified '+ln+' sale'+(n===1?'':'s')+' on file';
+function saleNote(s,comps,mine){
+  const d=s.d,ln=esc(lastName(d.name)),c=cardSpec(s),out=[],dk=dateKey(s.date);
+  const dated=comps.filter(x=>isDay(dateKey(x.date)));
+  const prev=isDay(dk)?dated.filter(x=>dateKey(x.date)<dk).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date)))[0]:null;
+  const next=isDay(dk)?dated.filter(x=>dateKey(x.date)>dk).sort((a,b)=>dateKey(a.date).localeCompare(dateKey(b.date)))[0]:null;
+  if(c.run===1)out.push('A true one-of-one'+(comps.length?': this exact card has now sold <b>'+(comps.length+1)+'</b> times on the Index.':', and its first sale on the Index.'));
+  else if(c.run>1&&c.run<=99)out.push('Numbered to <b>/'+c.run+'</b>'+(comps.length?', and one of <b>'+(comps.length+1)+'</b> sales of this card on the Index.':'. This is the first copy to sell on the Index.'));
+  else if(!comps.length&&compKey(d,s.card))out.push('The first sale of this exact card on the Index.');
+  const ref=prev||next;
+  if(ref&&ref.price>0&&s.price>0){
+    const g=ref.grade&&ref.grade!==s.grade?' ('+esc(ref.grade)+')':'',when=fmtMonth(ref.date);
+    if(prev){const p=Math.round((s.price/prev.price-1)*100);
+      out.push('The copy before it sold for <b>'+money(prev.price)+'</b>'+g+(when?' in '+when:'')+'; this result is '+(p===0?'level with that':'<b>'+Math.abs(p)+'% '+(p>0?'higher':'lower')+'</b>')+'.');}
+    else{const q=Math.round((next.price/s.price-1)*100);
+      out.push('A later copy sold for <b>'+money(next.price)+'</b>'+g+(when?' in '+when:'')+(q===0?', the same price.':', '+Math.abs(q)+'% '+(q>0?'more':'less')+'.'));}
+  }
+  if(mine.length>=8&&out.length<3){const m=median(mine.map(x=>x.price)),r=m?s.price/m:0;
+    if(r>=2)out.push('It sold for <b>'+mult(r)+'</b> '+ln+'\u2019s all-time median sale on file ('+money(m)+').');}
+  if(out.length<3){const t=momentum(mine).trend;if(t&&Math.abs(t.chg)>=10)out.push(momentumLine(t,ln));}
+  if(!out.length&&mine.length>=3)out.push(typicalLine(mine,ln));
+  return out.length?{html:out.slice(0,3).join(' '),src:noteSrc(mine.length,ln)}:null;
+}
+function lotNote(a,s,comps,sold){
+  const d=s.d,ln=esc(lastName(d.name)),c=cardSpec(s),out=[],bid=Number(a.current_bid)||0,bids=Number(a.bids)||0;
+  if(c.run===1)out.push('A one-of-one: whoever wins owns the only copy'+(comps.length?', and it has changed hands on the Index before.':'.'));
+  else if(c.run>1&&c.run<=99)out.push('Numbered to <b>/'+c.run+'</b>, so only '+c.run+' copies exist.');
+  const live=DATA.auctions.filter(x=>x.driver_id===d.id);
+  if(bids>=5&&live.length>1&&live.every(x=>x===a||(Number(x.bids)||0)<bids))out.push('<b>'+bids+' bids</b> so far, the most on any live '+ln+' lot.');
+  if(sold.length>=8&&bid>0){const m=median(sold.map(x=>x.price)),r=bid/m;
+    if(r>=2)out.push('The current bid is already <b>'+mult(r)+'</b> '+ln+'\u2019s all-time median sale on file ('+money(m)+').');}
+  if(out.length<3){const t=momentum(sold).trend;if(t&&Math.abs(t.chg)>=10)out.push(momentumLine(t,ln));}
+  if(!out.length&&sold.length>=3)out.push(typicalLine(sold,ln));
+  return out.length?{html:out.slice(0,3).join(' '),src:noteSrc(sold.length,ln)}:null;
+}
+function driverNote(d,sales,auctions){
+  const ln=esc(lastName(d.name)),out=[],mo=momentum(sales);
+  const best=mo.recent.slice().sort((x,y)=>y.price-x.price)[0];
+  if(mo.trend)out.push(momentumLine(mo.trend,ln));
+  if(best){
+    out.push('Best '+ln+' sale of the last 90 days: <a href="'+saleHref(best)+'"><b>'+money(best.price)+'</b> for '+esc(shortCard(d,best.card))+'</a>.');
+  }else{
+    const last=sales.filter(x=>isDay(dateKey(x.date))).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date)))[0];
+    if(last)out.push('No '+ln+' sales in the last 90 days; the latest was <a href="'+saleHref(last)+'"><b>'+money(last.price)+'</b></a> in '+fmtMonth(last.date)+'.');
+  }
+  const top=auctions.filter(x=>Number(x.current_bid)>0).sort((x,y)=>y.current_bid-x.current_bid)[0];
+  if(top)out.push('The top live lot is <a href="'+lotHref(top)+'">'+esc(shortCard(d,top.title))+'</a> at <b>'+money(top.current_bid)+'</b>.');
+  if(!out.length&&sales.length>=3)out.push(typicalLine(sales,ln));
+  return out.length?{html:out.join(' '),src:noteSrc(sales.length,ln)}:null;
+}
+const IX_AV='<span class="av" aria-hidden="true"><img src="/img/logo-helmet.svg" alt="" width="17" height="15"></span>';
+const noteItem=n=>'<li class="msg ix">'+IX_AV+'<div class="bub"><div class="who"><b>F1 Card Index</b><span class="ix-tag">Market note</span></div>'+
+  '<p>'+n.html+'</p><p class="ix-src">'+n.src+'</p></div></li>';
+
 /* ---------- comments ----------
    Public threads on sale and lot pages ('item:<id>': a lot and the sale it becomes share an id, so the
    talk follows the card) and on driver boards ('driver:<id>'). Read from the f1_comments_public view;
@@ -2009,12 +2107,15 @@ function mountComments(el,thread,label,o){
   const say=(t,err)=>{st.textContent=t;st.classList.toggle('err',!!err);};
   const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
   const paint=(rows,stick)=>{
-    const mine=cmMine();
-    log.innerHTML=rows.length?rows.map(c=>cmItem(c,mine.has(c.id))).join(''):'<li class="chat-empty">No messages yet &mdash; start the chat about '+esc(label)+'.</li>';
+    const mine=cmMine(),note=el._cmNote;
+    log.innerHTML=(note?noteItem(note):'')+(rows.length?rows.map(c=>cmItem(c,mine.has(c.id))).join(''):
+      note?'<li class="chat-empty after-note">No replies yet &mdash; what&rsquo;s your read on '+esc(label)+'?</li>':'<li class="chat-empty">No messages yet &mdash; start the chat about '+esc(label)+'.</li>');
     el.querySelector('[data-cm-n]').textContent=rows.length?rows.length+' message'+(rows.length===1?'':'s'):'';
     if(stick)log.scrollTop=log.scrollHeight;
   };
   const q='/rest/v1/f1_comments_public?thread=eq.'+encodeURIComponent(thread)+'&select=id,name,body,created_at&order=created_at.asc&limit=300';
+  /* pages set el._cmNote (the market note) and call this when their data lands */
+  el._cmRepaint=()=>{if(el.dataset.thread===thread&&el.contains(f))paint(CM.cache[thread]||[],false);};
   paint(CM.cache[thread]||[],true);
   sbGet(q).then(rows=>{if(Array.isArray(rows)&&el.dataset.thread===thread&&el.contains(f)){CM.cache[thread]=rows;paint(rows,true);}});
   /* live-ish: pick up other people's messages every 20 s while this chat is on screen */
@@ -2247,6 +2348,8 @@ function fillLotContext(a,s){
     if(s.price>0&&last.price>0)ctx.push('Current bid is '+Math.round(s.price/last.price*100)+'% of the last sale');
   }else ctx.push('No completed sale of this exact card on file yet');
   if(others.length)ctx.push(liveRank===1?'The top live '+esc(ln)+' lot by current bid':'#'+liveRank+' of '+(others.length+1)+' live '+esc(ln)+' lots by current bid');
+  const chat=$('#ldComments');
+  if(chat){chat._cmNote=lotNote(a,s,comps,sold);if(chat._cmRepaint)chat._cmRepaint();}
   const ul=$('#ldCtx'), rest=$('#ldRest');
   if(!ul||!rest)return;
   ul.innerHTML=ctx.map(x=>'<li>'+x+'</li>').join('');
@@ -2910,7 +3013,10 @@ function renderDriverBoard(d){
     '<div><div class="t">'+esc(s.card)+'</div><div class="m">'+esc([s.grade,s.source,fmtDate(s.date)].filter(Boolean).join(' · '))+'</div></div>'+
     '<div class="p">'+money(s.price)+'</div></a>').join('');
   renderDriverLb(d);
-  if($('#dComments').dataset.thread!=='driver:'+d.id)mountComments($('#dComments'),'driver:'+d.id,lastName(d.name)+'\u2019s cards',{title:lastName(d.name)+' chat',board:true});
+  const chat=$('#dComments');
+  chat._cmNote=DATA.live==='loading'?null:driverNote(d,sales,auctions);
+  if(chat.dataset.thread!=='driver:'+d.id)mountComments(chat,'driver:'+d.id,lastName(d.name)+'\u2019s cards',{title:lastName(d.name)+' chat',board:true});
+  else if(chat._cmRepaint)chat._cmRepaint();
   $('#dRecentAll').innerHTML=sales.length>top.length+recent.length?'<a href="#sales" data-sales-go="'+esc(d.id)+'">All '+sales.length+' '+esc(lastName(d.name))+' sales &rarr;</a>':'';
   if(fresh)['#dHead','#dTiles','#dTop10'].forEach(s=>refade($(s)));
 }
