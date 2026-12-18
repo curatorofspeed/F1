@@ -11,8 +11,9 @@
 //
 //  1. Goldin results. Pop's live feed (popcardindex.com/api/live) lists the Goldin lots for the
 //     Index's characters. Each run adds them to a watch list (f1_ebay_cache 'pop:goldin-watch'). Once a
-//     lot has closed, Goldin's sold search gives its final (hammer) price, and the sale goes into
-//     pop_sales, approved, unless its link is already on file or was taken off on purpose
+//     lot has closed, Goldin's sold search gives its final price, and the sale goes into
+//     pop_sales at what the buyer paid (winning bid + Goldin's buyer's premium, like F1; price_original
+//     keeps the bid), approved, unless its link is already on file or was taken off on purpose
 //     (popcardindex.com/tools/data/removed_sales.json). A lot Goldin doesn't report sold within 7 days
 //     of its close (unsold, withdrawn) is dropped.
 //  2. Signups. Pop addresses that reached the subscribers table but not Resend (the site's fallback
@@ -34,6 +35,11 @@ const MAX_LOOKUPS = 20, MAX_SIGNUPS = 10, GIVE_UP_DAYS = 7;
 // (the same rule as the F1 radar's _sold_keyword)
 const soldKeyword = t => String(t || '').replace(/\s+-\s+(PSA|SGC|BGS|CGC|TAG|HGA)\b.*$/, '').replace(/[()#/,]/g, ' ').replace(/\s+/g, ' ').trim();
 const cardPart = t => String(t || '').split(' - ')[0].replace(/[()#/,]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// What the buyer paid at Goldin: the winning bid plus Goldin's buyer's premium, rounded half-up to the dollar
+// (the F1 radar's paid_price). Goldin's lots carry their premium; 20% through early Sep 2023, 22% since.
+const paidPrice = (bid, bp) => Math.floor(bid * (100 + bp) / 100 + 0.5);
+const premiumOn = date => (String(date || '') < '2023-09-15' ? 20 : 22);
 
 function gradeOf(t) {   // tools/fetch_sales.py grade_of, for a title alone
   t = String(t || '');
@@ -104,9 +110,11 @@ module.exports = async (req, res) => {
       const hit = await finalResult(lot).catch(() => null);
       const st = String((hit && hit.status) || '');
       if (hit && st === 'Completed_Sold' && Number(hit.current_price) > 0) {
-        const title = String(hit.title || lot.title).trim();
-        sales.push({ driver_id: lot.driver_id, title, grade: gradeOf(title), price_usd: Math.round(Number(hit.current_price) * 100) / 100,
-                     sale_date: String(hit.end_timestamp || lot.ends_at).slice(0, 10), source: 'goldin', url: lot.url,
+        const title = String(hit.title || lot.title).trim(), date = String(hit.end_timestamp || lot.ends_at).slice(0, 10);
+        // the price is what the buyer paid (bid + buyer's premium), as on F1; the bid and the premium are kept
+        const bid = Number(hit.current_price), bp = Number(hit.buyer_premium) > 0 ? Number(hit.buyer_premium) : premiumOn(date);
+        sales.push({ driver_id: lot.driver_id, title, grade: gradeOf(title), price_usd: paidPrice(bid, bp), price_original: bid, buyer_premium: bp,
+                     sale_date: date, source: 'goldin', url: lot.url,
                      image_url: lot.image_url || (hit.lot_id && hit.primary_image_name ? `${GOLDIN_IMG}/${hit.lot_id}/${hit.primary_image_name}@1x` : null),
                      status: 'approved' });
         tally.sold++; delete watch.lots[slug];
