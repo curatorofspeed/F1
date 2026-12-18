@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/ebay-pop.js  —  live eBay auctions for Pop Card Index (popcardindex.com)
+//  api/_pop-ebay.js (served at /api/ebay-pop)  —  live eBay auctions for Pop Card Index (popcardindex.com)
 // -----------------------------------------------------------------------------
 //  GET /api/ebay-pop?key=starwars
 //    → { key, total, pages, fetched_at, items: [{ id, title, price, currency, auction,

@@ -2,10 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/ebay-pop.js": {
-      "maxDuration": 60
-    },
-    "api/pop-daily.js": {
+    "api/pop.js": {
       "maxDuration": 60
     }
   },
@@ -59,6 +56,18 @@
     {
       "source": "/newsletter/:week",
       "destination": "/api/newsletter-issue?week=:week"
+    },
+    {
+      "source": "/api/ebay-pop",
+      "destination": "/api/pop?part=ebay"
+    },
+    {
+      "source": "/api/pop-subscribe",
+      "destination": "/api/pop?part=subscribe"
+    },
+    {
+      "source": "/api/pop-daily",
+      "destination": "/api/pop?part=daily"
     }
   ],
   "crons": [

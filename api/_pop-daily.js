@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/pop-daily.js  —  Pop Card Index's daily job: Goldin results, newsletter signups, Friday issue
+//  api/_pop-daily.js (served at /api/pop-daily)  —  Pop Card Index's daily job: Goldin results, newsletter signups, Friday issue
 // -----------------------------------------------------------------------------
 //  GET /api/pop-daily?run=1    the daily run. Supabase pg_cron job 'pop-daily' calls it at 12:05 UTC (Vercel's
 //                              Hobby plan can't take another cron). Anyone may call it, but a run happens at most

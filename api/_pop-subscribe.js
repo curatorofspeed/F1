@@ -1,5 +1,5 @@
 // =============================================================================
-//  api/pop-subscribe.js  —  sign up for Pop Card Index's newsletter, The Weekly Index
+//  api/_pop-subscribe.js (served at /api/pop-subscribe)  —  sign up for Pop Card Index's newsletter, The Weekly Index
 // -----------------------------------------------------------------------------
 //  POST /api/pop-subscribe  { email, hp }      (from popcardindex.com, cross-origin)
 //    → 200 { ok: true } | 400 { error } | 403 | 429 | 502 { error }
