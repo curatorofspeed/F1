@@ -36,8 +36,8 @@
 .setpage .eshop-t:hover{transform:translateY(-2px);border-color:var(--gold);border-top-color:var(--lc,var(--gold))}
 /* checklist: search + filters (stay in view while scrolling on desktop) */
 .controls{position:sticky;top:61px;z-index:15;padding:2px 0 14px;background:linear-gradient(var(--bg) 84%,transparent)}
-#q{width:100%;margin-bottom:9px;padding:10px 13px;background:var(--panel);border:1px solid var(--field-line);border-radius:10px;color:var(--txt);font:500 14px var(--sans)}
-#q::placeholder{color:var(--muted)}
+#ckQ{width:100%;margin-bottom:9px;padding:10px 13px;background:var(--panel);border:1px solid var(--field-line);border-radius:10px;color:var(--txt);font:500 14px var(--sans)}
+#ckQ::placeholder{color:var(--muted)}
 .ck-app .chips{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ck-app .chips::-webkit-scrollbar{display:none}
 .ck-app .chip{flex:0 0 auto;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--txt);font:600 12px var(--sans)}
@@ -204,7 +204,8 @@
 <div class="sp-body">
   <div class="sp-tabs" role="tablist" aria-label="Checklist sections" hidden><button type="button" role="tab" class="sp-tab" id="tab-list" data-tab="list" aria-controls="panel-list" aria-selected="false" tabindex="-1">Checklist</button><button type="button" role="tab" class="sp-tab" id="tab-board" data-tab="board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Leaderboard</button><button type="button" role="tab" class="sp-tab" id="tab-values" data-tab="values" aria-controls="panel-values" aria-selected="false" tabindex="-1">Top values</button><button type="button" role="tab" class="sp-tab" id="tab-grails" data-tab="grails" aria-controls="panel-grails" aria-selected="false" tabindex="-1">Grail board</button></div>
 <div class="controls" data-tab="list">
-  <input id="q" type="search" placeholder="Search set, card, parallel… (e.g. 75th, superfractor, auto)">
+  <label class="vh" for="ckQ">Search {{LAST}}’s checklist</label>
+  <input id="ckQ" type="search" placeholder="Search set, card, parallel… (e.g. 75th, superfractor, auto)" autocomplete="off" spellcheck="false">
   <div class="chips" id="chips">
     <button class="chip on" data-f="all">All</button>
     <button class="chip" data-f="num">Numbered</button>
@@ -523,7 +524,7 @@ document.addEventListener("change",e=>{
   const n=e.target.closest("input[data-note]");
   if(n){const pid=decodeURIComponent(n.dataset.note);if(state.owned[pid]){state.owned[pid].n=n.value;save()}}
 });
-$("#q").addEventListener("input",e=>{query=e.target.value.toLowerCase().trim();render()});
+$("#ckQ").addEventListener("input",e=>{query=e.target.value.toLowerCase().trim();render()});
 $("#chips").addEventListener("click",e=>{
   const c=e.target.closest(".chip");if(!c)return;
   document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
