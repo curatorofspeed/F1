@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 //  Vercel's Hobby plan deploys at most 12 functions, so Pop's three share this one. vercel.json
 //  rewrites keep their own addresses:
-//    /api/ebay-pop?key=...   → part=ebay       api/_pop-ebay.js       live eBay auctions for Pop's feed
+//    /api/ebay-pop?key=...   → part=ebay       api/_pop-ebay.js       live eBay auctions + just listed for Pop
 //    /api/pop-subscribe      → part=subscribe  api/_pop-subscribe.js  newsletter signup (Resend list)
 //    /api/pop-daily?...      → part=daily      api/_pop-daily.js      Goldin results, signups, Friday issue
 // =============================================================================
