@@ -286,7 +286,7 @@ ${infoSection(ctx, per)}
 
   return SHELL.open({
       title, desc, canonical, css: SETPAGE_CSS + CSS, head: ctx.AD_HEAD || '',
-      crumbs: [['Set checklists', '/sets'], ['Topps NOW', '']], current: '/sets',
+      crumbs: [['Set checklists', '/sets'], ['Topps NOW', '']], current: '/sets/topps-now-f1',
       bodyAttrs: `data-set="${SLUG}" data-market="own" data-checks="${years.map(y => 'y' + y).join(' ')}"`,
       jsonld: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'F1 Card Index', item: SITE + '/' },
