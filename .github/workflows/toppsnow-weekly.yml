@@ -1,0 +1,58 @@
+name: Topps NOW weekly check
+
+# Spots new F1 Topps NOW cards in eBay presale listings (tools/toppsnow-spot.js). When it finds
+# any, it rebuilds /sets/topps-now-f1 and /sets and commits; Vercel deploys the push.
+# Topps' own site blocks automated reading, so print runs and Topps' details are added
+# separately, with Drew, about once a month (tools/toppsnow-topps.js).
+# "Run workflow" by hand defaults to a dry run that only reports what it would add.
+
+on:
+  schedule:
+    - cron: '0 15 * * 3'     # Wednesdays 15:00 UTC: Topps drops cards Mon–Tue after a race; presales follow in a day or two
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only report what would be added (no commit)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toppsnow-weekly
+  cancel-in-progress: false
+
+jobs:
+  spot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TN_COMMIT_MSG: ${{ runner.temp }}/toppsnow-commit.txt
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Spot new cards in eBay presales
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node tools/toppsnow-spot.js ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Rebuild the pages and commit
+        run: |
+          if git diff --quiet -- tools/data/toppsnow.js; then echo "No new cards: nothing to commit."; exit 0; fi
+          node generate_sets_pages.js --toppsnow
+          node generate_sets_pages.js --index
+          git add tools/data/toppsnow.js sets/topps-now-f1.html sets/index.html
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -F "$TN_COMMIT_MSG"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin main; then git log --oneline -1; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 15
+          done
+          echo "Couldn't push the update."; exit 1

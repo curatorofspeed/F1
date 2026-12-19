@@ -13,8 +13,14 @@
 
    Row: [year, number, subject, team, moment, print run (null until Topps publishes it), released,
          ordering closes (cards on sale now), flags (A auto, DA dual auto, R relic, AR auto relic,
-         SP short prints / image variations), parallels, topps.com product handle (cards on sale)]
-   Refresh: re-read the archive (24 pages of 24) and add new cards and print runs here. */
+         SP short prints / image variations), parallels, topps.com product handle (cards on sale),
+         and for a card spotted in eBay presales a 12th field "ebay" (Topps' details still to come)]
+   Refresh: Topps' site blocks automated reading (since Dec 18 2026), so
+   - weekly, GitHub (.github/workflows/toppsnow-weekly.yml): tools/toppsnow-spot.js adds new cards
+     spotted in eBay presale listings (two sellers must agree), marked "ebay";
+   - about monthly, in a Claude session with Drew: tools/toppsnow-topps.js reads only the cards
+     that need it on topps.com (print runs, teams, parallels) and clears the "ebay" mark.
+   Both edit this file through tools/toppsnow-data.js, which keeps this header and the row layout. */
 module.exports = {
   updated: '2026-12-18',
   source: 'https://www.topps.com/collections/formula-1-topps-now-archive',

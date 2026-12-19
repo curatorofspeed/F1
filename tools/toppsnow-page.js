@@ -19,7 +19,7 @@ const COLOR = '#ff5a1f';
 const NAME = 'Topps NOW Formula 1';
 
 /* ---------------------------------------------------------------- the data */
-const COLS = ['y', 'n', 'who', 'team', 'moment', 'pr', 'out', 'closes', 'flags', 'par', 'handle'];
+const COLS = ['y', 'n', 'who', 'team', 'moment', 'pr', 'out', 'closes', 'flags', 'par', 'handle', 'src'];
 const cards = TN.cards.map(r => { const c = {}; COLS.forEach((k, i) => { c[k] = r[i]; }); c.key = c.y + '-' + c.n; return c; });
 const years = [...new Set(cards.map(c => c.y))].sort((a, b) => b - a);
 const byYear = y => cards.filter(c => c.y === y).sort((a, b) => cmpNum(a.n, b.n));
@@ -78,13 +78,14 @@ function row(c, ctx, max, sales, today) {
   const flags = String(c.flags || '').split(' ').filter(Boolean).map(f => `<span class="tn-f">${esc(FLAG[f] || f)}</span>`).join('');
   const sub = [c.who && c.moment ? c.moment : '', c.team && c.team !== c.who ? c.team : ''].filter(Boolean).join(' · ');
   const live = c.closes && c.closes >= today;
+  const spotted = c.src === 'ebay';   /* tools/toppsnow-spot.js: seen in eBay presales, not yet checked on Topps */
   const pr = c.pr ? `<b>${num(c.pr)}</b><i class="tn-bar" style="--w:${Math.max(2, Math.round(Math.sqrt(c.pr / max) * 100))}%"></i>`
     : live ? `<a class="tn-order" href="${esc(toppsUrl(c.handle))}" target="_blank" rel="noopener">On sale ↗</a>`
     : pending(c, today) ? '<span class="tn-none">not yet</span>' : '<span class="tn-none" title="Topps hasn’t published this print run">—</span>';
   return `<tr data-ck="n${String(c.y).slice(2)}-${esc(c.n)}" data-card="${esc(c.key)}"${live ? ' data-until="' + esc(c.closes) + '"' : ''}>` +
     `<td class="num">#${esc(c.n)}</td>` +
-    `<td><b class="tn-w">${esc(label(c))}</b>${flags}${sub ? `<span class="tn-m">${esc(sub)}</span>` : ''}<span class="tn-ks" data-sales="${esc(c.key)}">${salesCell(sales[c.key], T)}</span></td>` +
-    `<td class="tn-d">${esc(day(c.out))}</td>` +
+    `<td><b class="tn-w">${esc(label(c))}</b>${flags}${spotted ? '<span class="tn-f tn-eb" title="Spotted in eBay presale listings. Topps’ print run and details to come.">eBay presale</span>' : ''}${sub ? `<span class="tn-m">${esc(sub)}</span>` : ''}<span class="tn-ks" data-sales="${esc(c.key)}">${salesCell(sales[c.key], T)}</span></td>` +
+    (spotted && c.out ? `<td class="tn-d" title="First eBay presale listing">~${esc(day(c.out))}</td>` : `<td class="tn-d">${esc(day(c.out))}</td>`) +
     `<td class="pr r tn-pr">${pr}</td>` +
     `<td class="tn-k" data-sales="${esc(c.key)}">${salesCell(sales[c.key], T)}</td>` +
     `<td><a class="shop" href="${ebayShop(cardQuery(c), '', 'set-' + SLUG)}" target="_blank" rel="noopener sponsored">Shop ↗</a></td></tr>`;
@@ -187,6 +188,7 @@ const CSS = `
 .tn .tn-w{font-weight:600}
 .tn .tn-m{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;text-wrap:pretty}
 .tn .tn-f{display:inline-block;font:700 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:3px 6px 2px;margin-left:7px;vertical-align:2px;white-space:nowrap}
+.tn .tn-f.tn-eb{color:var(--muted);border-style:dashed}
 .tn .tn-d{font:600 12px var(--mono);color:var(--muted);white-space:nowrap}
 .tn .tn-pr{min-width:92px}
 .tn .tn-pr b{font-weight:700}
@@ -281,7 +283,7 @@ ${years.map(y => yearSection(y, ctx, sales, today)).join('\n')}
 ${infoSection(ctx, per)}
 <section class="smk" data-tab="market" aria-labelledby="smk-h"><div class="sec-h"><h2 id="smk-h">The market</h2><a class="more" href="/#sales">Sales archive &rarr;</a></div><p class="smk-lede">What Topps NOW F1 cards have actually sold for: every verified sale on the Index whose listing says Topps Now, base cards, parallels and autographs together.</p><div id="smkBody">${T.marketBody(m, meta, drivers)}</div></section>
 <div data-nl-signup data-source="set"></div>
-<p class="set-foot">Card list, print runs and release dates from Topps’ own <a href="${esc(TN.source)}" target="_blank" rel="noopener">Formula 1 Topps NOW archive</a>, checked ${esc(day(TN.updated, true))}. A print run shows once Topps publishes it after the sale closes. Sales from the Index’s verified sales. Some links are eBay affiliate links — we may earn a commission at no extra cost to you.</p>
+<p class="set-foot">Card list, print runs and release dates from Topps’ own <a href="${esc(TN.source)}" target="_blank" rel="noopener">Formula 1 Topps NOW archive</a>, checked ${esc(day(TN.updated, true))}. A print run shows once Topps publishes it after the sale closes.${cards.some(c => c.src === 'ebay') ? ' Cards marked “eBay presale” were spotted in eBay presale listings (checked weekly) and get Topps’ details once they’re checked.' : ''} Sales from the Index’s verified sales. Some links are eBay affiliate links — we may earn a commission at no extra cost to you.</p>
 </div>`;
 
   return SHELL.open({
