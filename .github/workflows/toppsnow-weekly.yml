@@ -27,8 +27,6 @@ jobs:
   spot:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      TN_COMMIT_MSG: ${{ runner.temp }}/toppsnow-commit.txt
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,8 +40,11 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TN_COMMIT_MSG: ${{ runner.temp }}/toppsnow-commit.txt
         run: node tools/toppsnow-spot.js ${{ inputs.dry_run && '--dry-run' || '' }}
       - name: Rebuild the pages and commit
+        env:
+          TN_COMMIT_MSG: ${{ runner.temp }}/toppsnow-commit.txt
         run: |
           if git diff --quiet -- tools/data/toppsnow.js; then echo "No new cards: nothing to commit."; exit 0; fi
           node generate_sets_pages.js --toppsnow
