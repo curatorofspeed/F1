@@ -89,6 +89,32 @@
   /* ---------- toolbar: search, "checked only", progress ---------- */
   const tools = $('.sp-tools'), q = $('#spQ'), only = $('#spOnly'), count = $('#spCount'), got = $('#spGot'), empty = $('#spEmpty');
   const state = { tab: order[0], only: false };
+  /* matches in the other tabs: a search on the wrong tab (2026 for a 2025 card) still finds them */
+  let also = $('#spAlso');
+  if (!also && empty) {
+    also = document.createElement('p');
+    also.className = 'sp-also'; also.id = 'spAlso'; also.hidden = true;
+    also.setAttribute('aria-live', 'polite');
+    empty.after(also);
+  }
+  const labelOf = id => { const t = $('[role="tab"][data-tab="' + id + '"]', bar); return t ? t.textContent.trim() : id; };
+  function elsewhere(v, shown) {
+    if (!also) return 0;
+    const hits = v ? Object.keys(rows).filter(id => id !== state.tab)
+      .map(id => [id, rows[id].filter(x => x.text.indexOf(v) > -1 && (!state.only || x.box.checked)).length]).filter(h => h[1]) : [];
+    also.replaceChildren();
+    also.hidden = !hits.length;
+    if (hits.length) {
+      also.append(shown ? 'Also in' : 'Found in');
+      hits.forEach(([id, n]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.dataset.also = id;
+        b.textContent = labelOf(id) + ' · ' + n;
+        also.append(b);
+      });
+    }
+    return hits.length;
+  }
   function counts() {
     const list = rows[state.tab];
     if (list && count) count.textContent = list.filter(x => x.box.checked).length + ' of ' + list.length + ' checked';
@@ -114,9 +140,19 @@
       if (h && h.matches('h3.grp')) { h.classList.toggle('sp-hide', hide); if (prev !== h) prev.classList.toggle('sp-hide', hide); }
     });
     empty.hidden = shown > 0;
-    if (!shown) empty.textContent = state.only && !v ? 'Nothing checked in ' + noun(state.tab) + ' yet — tick the cards you have.' : 'No ' + noun(state.tab) + ' match “' + q.value.trim() + '”.';
+    const what = NOUN[state.tab] || labelOf(state.tab) + ' cards';
+    if (!shown) empty.textContent = state.only && !v ? 'Nothing checked in ' + noun(state.tab) + ' yet — tick the cards you have.' : 'No ' + what + ' match “' + q.value.trim() + '”.';
+    elsewhere(v, shown);
   }
   if (q) q.addEventListener('input', filter);
+  /* "Found in 2025 · 1": open that tab with the same search */
+  if (also) also.addEventListener('click', e => {
+    const b = e.target.closest('button[data-also]');
+    if (!b) return;
+    const v = q.value;
+    show(b.dataset.also);
+    q.value = v; filter(); q.focus();
+  });
   if (only) only.addEventListener('click', () => { state.only = !state.only; only.setAttribute('aria-pressed', String(state.only)); filter(); });
 
   /* ---------- tabs ---------- */
@@ -127,7 +163,7 @@
     Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== id; });
     const checkable = !!rows[id] && rows[id].length && !!tools;
     if (tools) tools.hidden = !checkable;
-    if (checkable) { q.placeholder = 'Search ' + noun(id) + '…'; q.value = ''; filter(); counts(); } else if (empty) empty.hidden = true;
+    if (checkable) { q.placeholder = 'Search ' + noun(id) + '…'; q.value = ''; filter(); counts(); } else { if (empty) empty.hidden = true; if (also) also.hidden = true; }
     const u = new URL(location.href);
     if (id === order[0]) u.searchParams.delete('tab'); else u.searchParams.set('tab', id);
     history.replaceState(null, '', u.pathname + u.search + u.hash);

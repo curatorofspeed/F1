@@ -72,6 +72,9 @@ const LAYOUT_CSS = `/* ---------- set page layout: header, photo rail, tabs (set
 .sp-search svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .sp-count{margin-left:auto;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .sp-empty{margin:0 0 12px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.sp-also{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.setpage .sp-also .chip{cursor:pointer}
+.setpage .sp-also .chip:hover{border-color:var(--muted)}
 .sp-panel{outline:none}
 .setpage .sp-panel > h2:first-child,.setpage .sp-panel > .card:first-child,.setpage .sp-panel > .smk:first-child{margin-top:0}
 .sp-hide{display:none!important}
