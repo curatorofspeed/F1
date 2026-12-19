@@ -1,19 +1,44 @@
 name: Update race results
 
-# Pulls the latest F1 race classification into Supabase after each round.
-# Runs Mondays (races are Sundays); also runnable by hand. Idempotent.
+# Pulls F1 race classifications into Supabase race_results after each round: the latest
+# race, plus any earlier rounds of the season a run missed (Supabase paused, schedule
+# disabled). Runs Mondays (races are Sundays); also runnable by hand. Idempotent.
+# To re-pull one round: Run workflow with "round" (e.g. 21), and "season" for a past year.
 
 on:
   schedule:
     - cron: '0 11 * * 1'      # Mondays 11:00 UTC — after Sunday races
-  workflow_dispatch: {}        # manual "Run workflow" button
+  workflow_dispatch:           # manual "Run workflow" button
+    inputs:
+      round:
+        description: 'Re-pull just this round (e.g. 21). Blank = latest race plus any missed rounds.'
+        required: false
+        default: ''
+      season:
+        description: 'Season of that round (e.g. 2026). Blank = current season.'
+        required: false
+        default: ''
 
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull latest F1 result into race_results
+      - name: Pull F1 results into race_results
+        env:
+          ROUND: ${{ inputs.round }}
+          SEASON: ${{ inputs.season }}
         run: |
-          curl -fsS -L --location-trusted -X POST \
-            "https://www.f1cardindex.com/api/update-results" \
+          query=""
+          if [ -n "$ROUND" ]; then
+            [[ "$ROUND" =~ ^[0-9]{1,2}$ ]] || { echo "round must be a number"; exit 1; }
+            query="?round=$ROUND"
+            if [ -n "$SEASON" ]; then
+              [[ "$SEASON" =~ ^[0-9]{4}$ ]] || { echo "season must be a year"; exit 1; }
+              query="$query&season=$SEASON"
+            fi
+          fi
+          # --fail-with-body: a failed run still prints the endpoint's error message
+          curl -sS -L --location-trusted --fail-with-body --max-time 120 -X POST \
+            "https://www.f1cardindex.com/api/update-results$query" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+          echo

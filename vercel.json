@@ -7,6 +7,9 @@
     },
     "api/newsletter-preview.js": {
       "maxDuration": 60
+    },
+    "api/update-results.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [
