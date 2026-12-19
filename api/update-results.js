@@ -54,9 +54,11 @@ async function sb(path, opts){
   return r;
 }
 
+// Jolpica's Cloudflare front answers 403 to Node's default User-Agent ("node"): seen Dec 2026,
+// while the Nov 16 run still got through. So name the client.
 async function jolpica(path){
-  const r = await fetch(`${JOLPICA}/${path}`,
-    { headers:{ accept:'application/json' }, signal: AbortSignal.timeout(15000) });
+  const r = await fetch(`${JOLPICA}/${path}`, { signal: AbortSignal.timeout(15000),
+    headers:{ accept:'application/json', 'user-agent':'race-results/1.0' } });
   if(!r.ok) throw new Error(`jolpica ${path} -> ${r.status}`);
   return r.json();
 }
