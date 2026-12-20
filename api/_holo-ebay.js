@@ -10,11 +10,11 @@
 //
 //  Fixed searches only. Each key is "pokemon" plus a group of the Pokémon / trainers Holo follows (eBay keeps a
 //  query to 100 characters; groups sized by how much each one trades, Pikachu and Charizard on their own) in CCG
-//  Individual Cards (183454), auctions at $50+, closing soonest first. Only the first MAX_PAGES pages are read
-//  (the auctions ending soonest, which is what the site shows) and only listings with bids are kept.
+//  Individual Cards (183454), auctions at $50+, closing soonest first. Only the first MAX_PAGES pages are read (10 for
+//  Pikachu and Charizard, ~3,500 and ~2,300 such auctions at a time) and only listings with bids are kept.
 //  The groups mirror HoloIndex/tools/data/pokemon.json: change both together.
 //
-//  Quota: at most 18 keys x 4 pages every 3 hours (~580 calls a day when the site is busy). Calls draw on the
+//  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy). Calls draw on the
 //  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
 //  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
 //
@@ -24,8 +24,8 @@
 const E = require('./_ebay');
 
 const HOLO = {
-  h1: { q: 'pokemon pikachu', cat: '183454' },
-  h2: { q: 'pokemon (charizard, charmander)', cat: '183454' },
+  h1: { q: 'pokemon pikachu', cat: '183454', pages: 10 },
+  h2: { q: 'pokemon (charizard, charmander)', cat: '183454', pages: 10 },
   h3: { q: 'pokemon (gengar, blastoise, dragonite, eternatus)', cat: '183454' },
   h4: { q: 'pokemon (umbreon, mewtwo, venusaur, sabrina)', cat: '183454' },
   h5: { q: 'pokemon (gyarados, mew, lugia, rayquaza, decidueye)', cat: '183454' },
@@ -55,7 +55,7 @@ async function sweep(key) {
                  filter: 'buyingOptions:{AUCTION},price:[50..],priceCurrency:USD' };
   const first = await E.search({ ...base, offset: '0' });
   const total = first.total || 0;
-  const pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
+  const pages = Math.min(HOLO[key].pages || MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
   const got = [first];
   let partial = false;
   if (pages > 1) {
