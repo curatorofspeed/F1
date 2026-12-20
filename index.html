@@ -516,7 +516,15 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .rec-lab{align-self:center}
 .cal{display:grid;gap:6px}
 /* ---------- off-season: the season in cards + next season's countdown ---------- */
-.sw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.75fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
+.sw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 36px;align-items:start;margin-top:6px}
+/* the sale of the year: a compact row (thumbnail + details) under the champion's text */
+.sw-sale{margin-top:20px}
+.sw-sale .sw-k{margin-top:0}
+.sw .sale{flex-direction:row;max-width:520px}
+.sw .sale .media{flex:none;width:96px;aspect-ratio:4/5;border-bottom:0;border-right:1px solid var(--line)}
+.sw .sale .media img{padding:6px}
+.sw .sale .badge{display:none}   /* the grade is in the card line */
+.sw .sale-b{padding:12px 16px}
 .sw-champ{display:inline-flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:12px 0 0}
 .sw-champ::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc,var(--gold))}
 .sw .race-meta b{color:var(--txt);font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -536,7 +544,6 @@ a.srow:hover,a.rec-chip:hover{border-color:var(--muted)}
 .cal-more summary::-webkit-details-marker{display:none}
 .cal-more summary:hover{color:var(--gold);border-color:var(--muted)}
 .cal-more[open] summary{margin-bottom:2px}
-@media (max-width:1120px){.sw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sw-lb{grid-column:1/-1}}
 @media (max-width:700px){.sw{grid-template-columns:minmax(0,1fr)}.cd-name{font-size:23px}.cd-v{font-size:38px}}
 @media (max-width:540px){.crow .dt{display:grid;justify-items:end;gap:4px}.crow .dt .tag-rec{margin-right:0}}
 .crow{display:grid;grid-template-columns:38px 58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px}
@@ -2535,8 +2542,8 @@ function renderWrap(box,year){
         '<h2 class="race-name" id="h-race">'+(champ?esc(lastName(champ.name))+'\u2019s year':'The '+year+' market')+'</h2>'+
         '<p class="race-meta">'+lede+'</p>'+
         (champ?'<div class="btn-row"><a class="btn" href="'+boardHref(champ.id)+'">'+esc(lastName(champ.name))+' board &rarr;</a></div>':'')+
+        (top?'<div class="sw-sale"><p class="sw-k">Sale of the year</p>'+saleCard(top)+'</div>':'')+
       '</div>'+
-      (top?'<div><p class="sw-k">Sale of the year</p>'+saleCard(top)+'</div>':'<div></div>')+
       (lb.length?'<div class="sw-lb"><p class="sw-k">Biggest markets of '+year+'</p><div class="holders"><ol>'+lb.map((b,i)=>
         '<li><a href="'+boardHref(b.d.id)+'" style="--tc:'+tc(b.d.color)+';--tct:'+tct(b.d.color)+'"><span class="rank'+(i<3?' pod p'+(i+1):'')+'">P'+(i+1)+'</span>'+
         '<span class="abbr">'+esc(b.d.abbr)+'</span><span class="who"><b>'+esc(b.d.name)+'</b><span>'+b.n.toLocaleString('en-US')+' sale'+(b.n===1?'':'s')+'</span></span>'+
@@ -2582,8 +2589,8 @@ function renderJuniors(year){
         '<h2 class="race-name" id="h-jr">'+(champ?esc(lastName(champ.name))+'\u2019s title':'The '+year+' junior season')+'</h2>'+
         '<p class="race-meta">'+lede+'</p>'+
         (champ?'<div class="btn-row"><a class="btn" href="'+boardHref(champ.id)+'">'+esc(lastName(champ.name))+' board &rarr;</a></div>':'')+
+        '<div class="sw-sale"><p class="sw-k">Prospect sale of the year</p>'+(top?saleCard(top):'<p class="race-meta">'+(loading?'Loading sales\u2026':'No '+year+' prospect sales on file yet.')+'</p>')+'</div>'+
       '</div>'+
-      (top?'<div><p class="sw-k">Prospect sale of the year</p>'+saleCard(top)+'</div>':'<div><p class="sw-k">Prospect sale of the year</p><p class="race-meta">'+(loading?'Loading sales\u2026':'No '+year+' prospect sales on file yet.')+'</p></div>')+
       '<div class="sw-lb"><p class="sw-k">F2 final standings \u00b7 best card</p><div class="holders"><ol>'+f2rows+'</ol>'+
         (f3row?'<ol class="jr-split">'+f3row+'</ol>':'')+'</div></div>'+
     '</div>'+
