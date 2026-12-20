@@ -37,8 +37,14 @@ const soldKeyword = t => String(t || '').replace(/\s+-\s+(PSA|SGC|BGS|CGC|TAG|HG
 const cardPart = t => String(t || '').split(' - ')[0].replace(/[()#/,]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // What the buyer paid at Goldin: the winning bid plus Goldin's buyer's premium, rounded half-up to the dollar
-// (the F1 radar's paid_price). Goldin's lots carry their premium; 20% through early Sep 2023, 22% since.
-const paidPrice = (bid, bp) => Math.floor(bid * (100 + bp) / 100 + 0.5);
+// (the F1 radar's paid_price). Goldin's lots carry their premium; 20% through early Sep 2023, 22% since. Auction lots
+// ending after 2024-06-22 pay at least $19 (goldin.co's calculateBuyersPremium: a bid under $86.36 pays bid + $19);
+// Fixed Price lots have no minimum.
+const GOLDIN_MIN_BP_FROM = '2024-06-22T00:00:00';
+const minPremium = end => { const e = String(end || '').trim().replace(' ', 'T');
+  return !e || (e.length > 10 ? e.slice(0, 19) > GOLDIN_MIN_BP_FROM : e >= GOLDIN_MIN_BP_FROM.slice(0, 10)); };
+const paidPrice = (bid, bp, end, fixed) =>
+  Math.floor((!fixed && bid < 86.36 && minPremium(end) ? bid + 19 : bid * (100 + bp) / 100) + 0.5);
 const premiumOn = date => (String(date || '') < '2023-09-15' ? 20 : 22);
 
 function gradeOf(t) {   // tools/fetch_sales.py grade_of, for a title alone
@@ -113,7 +119,7 @@ module.exports = async (req, res) => {
         const title = String(hit.title || lot.title).trim(), date = String(hit.end_timestamp || lot.ends_at).slice(0, 10);
         // the price is what the buyer paid (bid + buyer's premium), as on F1; the bid and the premium are kept
         const bid = Number(hit.current_price), bp = Number(hit.buyer_premium) > 0 ? Number(hit.buyer_premium) : premiumOn(date);
-        sales.push({ driver_id: lot.driver_id, title, grade: gradeOf(title), price_usd: paidPrice(bid, bp), price_original: bid, buyer_premium: bp,
+        sales.push({ driver_id: lot.driver_id, title, grade: gradeOf(title), price_usd: paidPrice(bid, bp, hit.end_timestamp || lot.ends_at, hit.auction_type === 'Fixed_Price'), price_original: bid, buyer_premium: bp,
                      sale_date: date, source: 'goldin', url: lot.url,
                      image_url: lot.image_url || (hit.lot_id && hit.primary_image_name ? `${GOLDIN_IMG}/${hit.lot_id}/${hit.primary_image_name}@1x` : null),
                      status: 'approved' });

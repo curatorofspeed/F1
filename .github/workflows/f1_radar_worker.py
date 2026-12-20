@@ -363,15 +363,33 @@ def build_sale(source: str, source_item_id: str, url: str, title: str,
     return s
 
 
-def paid_price(bid: float, premium) -> Optional[int]:
-    """What the buyer paid at Goldin: the winning bid plus the buyer's premium, rounded half-up to the
-    dollar (as SQL round() does in f1_closing_tick). None when the premium isn't a positive number."""
+GOLDIN_MIN_BP_FROM = "2024-06-22T00:00:00"   # Goldin auction lots ending after this pay at least $19 premium
+
+
+def _goldin_min_bp(end) -> bool:
+    """Does Goldin's $19 minimum premium apply to a lot ending at `end`? Goldin's own checkCutOffDate:
+    the lot ended after 2024-06-22 00:00 UTC, or has no end date. A bare date (sale_date) counts from
+    that day on, as Goldin's evening closes all land after midnight UTC."""
+    if not end:
+        return True
+    e = str(end).strip().replace(" ", "T")
+    return e[:19] > GOLDIN_MIN_BP_FROM if len(e) > 10 else e >= GOLDIN_MIN_BP_FROM[:10]
+
+
+def paid_price(bid: float, premium, end=None, fixed: bool = False) -> Optional[int]:
+    """What the buyer paid at Goldin, as goldin.co shows it on the lot page (its calculateBuyersPremium):
+    the winning bid plus the buyer's premium -- and on auction lots ending after 2024-06-22 the premium
+    is at least $19: any bid under $86.36 pays bid + $19 (Goldin's own cut-off, whatever the lot's rate).
+    Fixed Price lots (calculateFixedPricePremium) have no minimum. Rounded half-up to the dollar (as SQL
+    round() does in f1_closing_tick / f1_goldin_paid). None when the premium isn't a positive number."""
     try:
         bp, bid = float(premium), float(bid)
     except (TypeError, ValueError):
         return None
     if bp <= 0 or bid <= 0:
         return None
+    if not fixed and bid < 86.36 and _goldin_min_bp(end):
+        return int(math.floor(bid + 19 + 0.5))
     return int(math.floor(bid * (100 + bp) / 100 + 0.5))
 
 
@@ -381,7 +399,7 @@ def with_premium(s: "Sale", premium) -> None:
     keeps the winning bid. Live lots stay at the current bid. Safe to call twice."""
     if "price:with_premium" in s.flags:
         return
-    paid = paid_price(s.price_original or s.price_usd or 0, premium)
+    paid = paid_price(s.price_original or s.price_usd or 0, premium, s.ends_at or s.sale_date, s.sale_type == "buy_now")
     if paid is None:
         return
     s.price_original = float(s.price_original or s.price_usd)
@@ -686,6 +704,21 @@ def normalize_goldin_lot(base, lot):
             "sale_date": (str(date)[:10] if date else None), "sale_type": "auction",
             "bids": _first(d, _BID_KEYS), "image_url": img}
 
+def fanatics_url(rec: dict) -> Optional[str]:
+    """A Fanatics sales-history record -> its sale page on www.fanaticscollect.com, built the way
+    Fanatics' own sales-history site links its rows: /buy-now/<listingUuid> when marketplaceSource is
+    'bo', else /<auctionType>/<listingUuid> for WEEKLY and PREMIER auctions. None for anything else
+    (legacy PWCC-era FIXED / MONTHLY / FLASH pages 404 or redirect to a later listing of the card)."""
+    uid, at = rec.get("listingUuid"), (rec.get("auctionType") or "").upper()
+    if not uid:
+        return None
+    if (rec.get("marketplaceSource") or "").lower() == "bo":
+        return f"https://www.fanaticscollect.com/buy-now/{uid}"
+    if at in ("WEEKLY", "PREMIER"):
+        return f"https://www.fanaticscollect.com/{at.lower()}/{uid}"
+    return None
+
+
 class FanaticsAdapter(Adapter):
     source = "fanatics"
     base = "https://sales-history.fanaticscollect.com"
@@ -728,8 +761,12 @@ class FanaticsAdapter(Adapter):
         return rec.get("mediumImage1") or rec.get("smallImage1") or rec.get("thumbnailImage1")
 
     def _url(self, rec):
-        u = rec.get("listingUuid")
-        return f"https://sales-history.fanaticscollect.com/item/{u}" if u else self.base
+        """The sale's own page, linked the way Fanatics' sales-history site links its rows:
+        www.fanaticscollect.com/buy-now/<listingUuid> for marketplace sales (marketplaceSource 'bo'),
+        /weekly/ or /premier/<listingUuid> for auctions -- each shows "SOLD <date> $<price>".
+        sales-history.fanaticscollect.com/item/<uuid> (used until Dec 2026) now 404s. Legacy PWCC-era
+        FIXED / MONTHLY / FLASH listings have no page left: None (the site then links nothing)."""
+        return fanatics_url(rec)
 
     def _sale_type(self, rec):
         # FIXED = buy_now ; WEEKLY/PREMIER = auction (mirrors Goldin's Fixed_Price mapping)
@@ -1189,7 +1226,7 @@ def finalize_closed():
             price = float(lot["current_price"])
             # what the buyer paid: the lot's premium, else the one the live sighting recorded
             bp = lot.get("buyer_premium") or next((f.split(":", 1)[1] for f in keep if f.startswith("buyer_premium:")), None)
-            paid = paid_price(price, bp)
+            paid = paid_price(price, bp, lot.get("end_timestamp") or row.get("sale_date"), lot.get("auction_type") == "Fixed_Price")
             patch = {"price_usd": paid if paid is not None else round(price), "price_original": price, "sale_type": "auction",
                      "flags": sorted(set(keep + ["goldin_sold", f"finalized:{method}"] + (["price:with_premium"] if paid is not None else [])))}
             if lot.get("number_of_bids"): patch["bids"] = int(lot["number_of_bids"])
@@ -1511,9 +1548,33 @@ def selftest():
         ("applied once (flag)", sold.flags.count("price:with_premium") == 1),
         ("half-up rounding like SQL ($1,125 + 22% = $1,373)", paid_price(1125, 22) == 1373),
         ("no premium -> no change", paid_price(500, None) is None and paid_price(500, 0) is None),
+        # Goldin's $19 minimum (goldin.co calculateBuyersPremium): checked on goldin.co Dec 20 2026 --
+        # 2023 NSCC Gold Sainz /50, $43 winning bid, ended 2026-12-18T04:55:23Z -> lot page shows $62
+        ("$43 bid after 2024-06-22 pays the $19 minimum = $62", paid_price(43, 22, "2026-12-18T04:55:23Z") == 62),
+        ("bare sale date counts from 2024-06-22 on", paid_price(43, 22, "2024-06-22") == 62 and paid_price(43, 22, "2024-06-21") == 52),
+        ("$86.36 is Goldin's cut-off ($86 -> $105, $87 -> $106)", paid_price(86, 22, "2026-01-01") == 105 and paid_price(87, 22, "2026-01-01") == 106),
+        ("cut-off ignores the lot's rate (20% lot: $90 -> $108)", paid_price(80, 20, "2026-01-01") == 99 and paid_price(90, 20, "2026-01-01") == 108),
+        ("before 2024-06-22: percentage only ($43 -> $52)", paid_price(43, 22, "2024-06-21T03:00:00Z") == 52),
+        ("Fixed Price lots: no minimum ($43 -> $52)", paid_price(43, 22, "2026-12-18", fixed=True) == 52),
     ]:
         ok &= bool(cond)
         print(f"{'PASS' if cond else 'FAIL'}  [goldin premium] {label}")
+    cheap = build_sale("goldin", "x-cheap", "https://goldin.co/item/x-cheap", "2026 Topps Now F1 #38 Lewis Hamilton - PSA GEM MT 10",
+                       price=51.0, sale_date="2026-12-18", sale_type="auction", ends_at="2026-12-18T03:34:47Z")
+    with_premium(cheap, 22.0)
+    ok &= cheap.price_usd == 70 and cheap.price_original == 51.0
+    print(f"{'PASS' if cheap.price_usd == 70 else 'FAIL'}  [goldin premium] with_premium applies the minimum ($51 bid -> $70)")
+    # Fanatics sale pages: linked the way Fanatics' own sales-history site links them (old /item/ links 404)
+    u = "fef014e6-b931-11f1-a7e3-02ffe0c2e509"
+    for label, cond in [
+        ("weekly auction -> /weekly/<listingUuid>", fanatics_url({"listingUuid": u, "auctionType": "WEEKLY", "marketplaceSource": "auction"}) == f"https://www.fanaticscollect.com/weekly/{u}"),
+        ("premier auction -> /premier/<listingUuid>", fanatics_url({"listingUuid": u, "auctionType": "PREMIER"}) == f"https://www.fanaticscollect.com/premier/{u}"),
+        ("marketplace sale (bo) -> /buy-now/<listingUuid>", fanatics_url({"listingUuid": u, "auctionType": "FIXED", "marketplaceSource": "bo"}) == f"https://www.fanaticscollect.com/buy-now/{u}"),
+        ("legacy FIXED / MONTHLY: no page", fanatics_url({"listingUuid": u, "auctionType": "FIXED"}) is None and fanatics_url({"listingUuid": u, "auctionType": "MONTHLY"}) is None),
+        ("no listing id: no link", fanatics_url({"auctionType": "WEEKLY"}) is None),
+    ]:
+        ok &= bool(cond)
+        print(f"{'PASS' if cond else 'FAIL'}  [fanatics link] {label}")
     print("-"*60)
     print("ALL PASS" if ok else "FAILURES ABOVE")
     return 0 if ok else 1

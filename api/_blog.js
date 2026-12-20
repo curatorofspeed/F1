@@ -88,7 +88,7 @@ const saleCard = s => ({ title: tidyCard(s.short), driver: s.d.name, price: mone
 async function saleFacts(s, issue) {
   const last = await issue.lastCopy(s).catch(() => null);
   const rec = (issue.records || []).find(r => r.s.id === s.id);
-  const row = s.url ? ((await sb(`f1_sales?url=eq.${encodeURIComponent(s.url)}&select=price_original,flags&limit=1`).catch(() => [])) || [])[0] : null;
+  const row = s.url ? ((await sb(`f1_sales?url=eq.${encodeURIComponent(s.url)}&select=price_original,price_usd,flags&limit=1`).catch(() => [])) || [])[0] : null;
   const bp = row && (row.flags || []).includes('price:with_premium') ? +((row.flags.find(f => f.startsWith('buyer_premium:')) || '').split(':')[1] || 0) : 0;
   // the driver's top sales on file: the database plus the site's hand-entered board (index-data.js)
   const rows = await sb(`f1_sales?status=eq.approved&driver_id=eq.${encodeURIComponent(s.d.id)}&price_usd=gt.0&order=price_usd.desc&limit=15` +
@@ -104,7 +104,9 @@ async function saleFacts(s, issue) {
   const facts = {
     article: 'sale',
     sale: { ...saleLine(s), fullTitle: clean(s.card),
-      ...(bp > 0 ? { priceIncludes: `the winning bid of ${money(row.price_original)} plus ${s.source}'s ${bp}% buyer's premium` } : {}) },
+      // a bid under $86.36 on a lot ending after 2024-06-22 paid Goldin's $19 minimum premium instead of the percentage
+      ...(bp > 0 ? { priceIncludes: `the winning bid of ${money(row.price_original)} plus ${s.source}'s ${
+        +row.price_original < 86.36 && Math.round(+row.price_usd) === Math.round(+row.price_original + 19) ? '$19 minimum' : bp + '%'} buyer's premium` } : {}) },
     team: s.d.team || undefined,
     newRecordForDriver: rec ? { previousBestOnFile: money(rec.prev), above: '+' + rec.pct + '%' } : 'no',
     lastCopyOfThisCard: last ? { price: money(last.price), date: fmtDate(last.date), grade: last.grade || 'Raw', change: change(s.price, last.price) } : 'none on file',
