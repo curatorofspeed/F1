@@ -92,6 +92,10 @@
       "destination": "/api/pop?part=ebay"
     },
     {
+      "source": "/api/ebay-pro",
+      "destination": "/api/pop?part=ebay-pro"
+    },
+    {
       "source": "/api/pop-subscribe",
       "destination": "/api/pop?part=subscribe"
     },
