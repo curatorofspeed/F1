@@ -306,6 +306,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <option value="release">New release</option>
           </select>
           <button id="blWrite" type="button">✍️ Ask for a draft</button>
+          <button class="ghost" id="blPop" type="button" title="Opens Pop Card Index’s admin, signed in with this passphrase">Pop Card Index blog ↗</button>
         </div>
         <div class="msg" id="blMsg" role="status" aria-live="polite"></div>
         <p class="soc-note" style="margin-top:10px">Drafts are written by the <b>F1 blog writer</b> task in the Claude app on Drew’s Mac, every morning at 8 AM. Requests from here wait for its next run; to have one now, open the Claude app → Scheduled → F1 blog writer → <b>Run now</b>.</p>
@@ -699,6 +700,22 @@ $('loadBtn').onclick=async()=>{
     const b=e.target.closest('[data-bl]'); if(b) open(+b.dataset.bl);
   });
   $i('blLoad').onclick=()=>load(false);
+  /* Pop Card Index's blog drafts live in popcardindex.com/admin, behind this same passphrase. This opens it and
+     hands the passphrase over once that page says it's ready: only to the window opened here, and only if it is
+     on popcardindex.com (the page there accepts it only from this site). Nothing goes in the address. */
+  $i('blPop').onclick=()=>{
+    if(!sec()){ say('Enter the admin passphrase above first.','err'); return; }
+    const POP=['https://www.popcardindex.com','https://popcardindex.com'];
+    const w=window.open('https://www.popcardindex.com/admin#from-f1','pop-admin');
+    if(!w){ say('Your browser blocked the new window; allow pop-ups for this page and try again.','err'); return; }
+    const onMsg=e=>{
+      if(e.source!==w||!POP.includes(e.origin)||!e.data||e.data.type!=='pop-admin-ready') return;
+      w.postMessage({type:'pop-admin-secret',secret:sec()},e.origin);
+      window.removeEventListener('message',onMsg);
+    };
+    window.addEventListener('message',onMsg);
+    setTimeout(()=>window.removeEventListener('message',onMsg),60000);
+  };
   $i('blSave').onclick=()=>act('Save',async()=>{ say('Saving…'); await save(); say('Saved.','ok'); });
   $i('blPrev').onclick=()=>act('Preview',async()=>{
     if(dirty) await save();
