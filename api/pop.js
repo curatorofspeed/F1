@@ -7,6 +7,7 @@
 //    /api/pop-subscribe      → part=subscribe  api/_pop-subscribe.js  newsletter signup (Resend list)
 //    /api/pop-daily?...      → part=daily      api/_pop-daily.js      Goldin results, signups, Friday issue
 //    /api/ebay-pro?key=...   → part=ebay-pro   api/_pro-ebay.js       live eBay auctions for Pro Card Index (procardindex.com)
+//    /api/ebay-holo?key=...  → part=ebay-holo  api/_holo-ebay.js      live eBay auctions for Holo Card Index (holocardindex.com)
 // =============================================================================
 
 const parts = {
@@ -14,6 +15,7 @@ const parts = {
   subscribe: require('./_pop-subscribe'),
   daily: require('./_pop-daily'),
   'ebay-pro': require('./_pro-ebay'),
+  'ebay-holo': require('./_holo-ebay'),
 };
 
 module.exports = async (req, res) => {

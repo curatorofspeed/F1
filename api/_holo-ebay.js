@@ -1,0 +1,109 @@
+// =============================================================================
+//  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
+// -----------------------------------------------------------------------------
+//  GET /api/ebay-holo?key=h1..h18
+//    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
+//        listed_at, img, url }] }
+//
+//  Same design as api/_pro-ebay.js: this project holds the eBay keys, the token cache and the shared daily call
+//  budget, so Holo Card Index's api/live.js reads eBay through here.
+//
+//  Fixed searches only. Each key is "pokemon" plus a group of the Pokémon / trainers Holo follows (eBay keeps a
+//  query to 100 characters; groups sized by how much each one trades, Pikachu and Charizard on their own) in CCG
+//  Individual Cards (183454), auctions at $50+, closing soonest first. Only the first MAX_PAGES pages are read
+//  (the auctions ending soonest, which is what the site shows) and only listings with bids are kept.
+//  The groups mirror HoloIndex/tools/data/pokemon.json: change both together.
+//
+//  Quota: at most 18 keys x 4 pages every 3 hours (~580 calls a day when the site is busy). Calls draw on the
+//  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
+//  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
+//
+//  Listing data only (title, price, photo, link); no seller or buyer information.
+// =============================================================================
+
+const E = require('./_ebay');
+
+const HOLO = {
+  h1: { q: 'pokemon pikachu', cat: '183454' },
+  h2: { q: 'pokemon (charizard, charmander)', cat: '183454' },
+  h3: { q: 'pokemon (gengar, blastoise, dragonite, eternatus)', cat: '183454' },
+  h4: { q: 'pokemon (umbreon, mewtwo, venusaur, sabrina)', cat: '183454' },
+  h5: { q: 'pokemon (gyarados, mew, lugia, rayquaza, decidueye)', cat: '183454' },
+  h6: { q: 'pokemon (raichu, zapdos, alakazam, snorlax, vaporeon)', cat: '183454' },
+  h7: { q: 'pokemon (moltres, machamp, tyranitar, eevee, espeon, zacian)', cat: '183454' },
+  h8: { q: 'pokemon (flareon, articuno, squirtle, magikarp, jolteon, ninetales, acerola)', cat: '183454' },
+  h9: { q: 'pokemon (suicune, giratina, typhlosion, celebi, ditto, arcanine, clefairy)', cat: '183454' },
+  h10: { q: 'pokemon (gardevoir, ho-oh, bulbasaur, raikou, entei, scizor, lapras, togekiss)', cat: '183454' },
+  h11: { q: 'pokemon (feraligatr, slowpoke, kyogre, garchomp, greninja, groudon, latias, yveltal)', cat: '183454' },
+  h12: { q: 'pokemon (reshiram, metagross, psyduck, ampharos, arceus, blaziken, lillie, scyther)', cat: '183454' },
+  h13: { q: 'pokemon (lucario, togepi, victini, jigglypuff, jirachi, meganium, shaymin, sceptile, mimikyu)', cat: '183454' },
+  h14: { q: 'pokemon (milotic, absol, leafeon, glaceon, sylveon, iono, misty, salamence, kyurem)', cat: '183454' },
+  h15: { q: 'pokemon (marnie, dialga, marshadow, hydreigon, palkia, swampert, solgaleo, latios, infernape, erika)', cat: '183454' },
+  h16: { q: 'pokemon (darkrai, xerneas, genesect, cynthia, calyrex, zekrom, zoroark, dragapult, deoxys, miraidon)', cat: '183454' },
+  h17: { q: 'pokemon (terapagos, zamazenta, serena, koraidon, lusamine, lycanroc, necrozma, meowscarada, lunala)', cat: '183454' },
+  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona)', cat: '183454' }
+};
+const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
+
+const take = async n => {
+  const r = await E.sb('rpc/ebay_budget_take', { method: 'POST', body: JSON.stringify({ p_n: n, p_max: HOLO_BUDGET }) });
+  return r.ok && (await r.json()) === true;
+};
+
+async function sweep(key) {
+  const base = { q: HOLO[key].q, category_ids: HOLO[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
+                 filter: 'buyingOptions:{AUCTION},price:[50..],priceCurrency:USD' };
+  const first = await E.search({ ...base, offset: '0' });
+  const total = first.total || 0;
+  const pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
+  const got = [first];
+  let partial = false;
+  if (pages > 1) {
+    if (await take(pages - 1)) {
+      const todo = Array.from({ length: pages - 1 }, (_, i) => i + 1);
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, todo.length) }, async () => {
+        while (todo.length) {
+          const p = todo.shift();
+          try { got.push(await E.search({ ...base, offset: String(p * LIMIT) })); } catch (e) { partial = true; }
+        }
+      }));
+    } else partial = true;
+  }
+  const seen = new Map();
+  for (const j of got) {
+    for (const it of j.itemSummaries || []) {
+      if (!E.usable(it)) continue;
+      const s = E.slim(it);
+      if (s.auction && s.bids > 0 && !seen.has(s.id)) seen.set(s.id, s);
+    }
+  }
+  return { key, total, pages, partial, fetched_at: new Date().toISOString(),
+           items: [...seen.values()].sort((a, b) => Date.parse(a.ends_at || 0) - Date.parse(b.ends_at || 0)) };
+}
+
+module.exports = async (req, res) => {
+  const key = String((req.query || {}).key || '');
+  if (!HOLO[key]) {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(400).json({ error: 'unknown search', keys: Object.keys(HOLO) });
+    return;
+  }
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1800');
+  const missing = E.missingEnv();
+  if (missing.length) { res.setHeader('Cache-Control', 'no-store'); res.status(503).json({ error: 'not configured', missing }); return; }
+  const ck = `holo:${key}`;
+  try {
+    const cached = await E.cacheGet(ck);
+    if (cached && Date.now() - cached.at < TTL_MIN * 60e3) { res.status(200).json({ ...cached.data, cached: true }); return; }
+    if (!(await take(1))) {
+      res.status(200).json(cached ? { ...cached.data, stale: true } : { key, total: 0, pages: 0, items: [], over_budget: true });
+      return;
+    }
+    const data = await sweep(key);
+    await E.cacheSet(ck, data);
+    res.status(200).json(data);
+  } catch (e) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(502).json({ error: String(e.message || e).slice(0, 200) });
+  }
+};
