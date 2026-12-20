@@ -144,12 +144,15 @@ async function buildIssue(opts = {}) {
   const known = id => !byId.size || byId.has(id);
   const drv = id => byId.get(id) || { id, name: String(id).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), color: '#d9b878' };
 
-  const [weekRows, liveRows, feedRows, supplyRows] = await Promise.all([
+  const [weekRows, liveRows, feedRows, supplyRows, blogRows] = await Promise.all([
     sb(`f1_sales?status=eq.approved&driver_id=not.is.null&price_usd=gt.0&sale_date=gte.${since}&order=price_usd.desc&limit=400` +
        `&select=driver_id,title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url`),
     sb('live_auctions?select=driver_id,title,current_bid,bids,ends_on,ends_at,url,image_url,source,grade&limit=3000').catch(() => []),
     sb(`f1_ebay_cache?key=eq.${encodeURIComponent('new:feed')}&select=fetched_at,data`).catch(() => []),
     sb('f1_ebay_supply?select=day,driver_id,total,auctions&order=day.desc&limit=3000').catch(() => []),
+    // the blog's posts from the 7 days before this issue (/blog), newest first
+    sb(`f1_blog_posts?status=eq.published&published_at=gte.${new Date(t0 - 7 * DAY).toISOString()}&published_at=lte.${now.toISOString()}` +
+       '&order=published_at.desc&limit=3&select=slug,kind,title,summary,published_at,cards').catch(() => []),
   ]);
 
   const seen = new Set();
@@ -226,10 +229,14 @@ async function buildIssue(opts = {}) {
 
   const news = NEWS.filter(n => { const t = dayMs(n.date); return t <= t0 && t0 - t <= 10 * DAY; });
 
+  const httpsImg = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
+  const blog = (Array.isArray(blogRows) ? blogRows : []).map(p => ({ slug: p.slug, kind: p.kind, title: p.title, summary: p.summary || '',
+    at: p.published_at, img: httpsImg(((Array.isArray(p.cards) ? p.cards : []).find(c => c && httpsImg(c.img)) || {}).img) }));
+
   return {
     weekKey: weekKey(now), at: now.toISOString(), since,
     campid: (D && D.ebayCampid) || '5339157397',
-    lead, leadLast, topSales, records: records.slice(0, 3), ending, justListed, supply, news,
+    lead, leadLast, topSales, records: records.slice(0, 3), ending, justListed, supply, news, blog,
     totals: { sales: week.length, volume: week.reduce((a, s) => a + s.price, 0), live: live.length },
     week, live, drivers: byId, lastCopy,   // lastCopy: the blog's sale articles (api/_blog.js)
     hasContent: !!(lead || ending.length || justListed.length),
@@ -259,6 +266,7 @@ function preheaderFor(issue) {
 }
 
 // ---------- rendering ---------------------------------------------------------------------
+const BLOG_LABEL = { roundup: 'Weekly roundup', sale: 'Sale spotlight', just_listed: 'Just listed', release: 'New release' };   // as api/_blog.js LABEL
 const C = { bg: '#0c0d0e', panel: '#15171a', panel2: '#1b1e22', line: '#2a2e33', txt: '#eef1f3', muted: '#9aa3a9', gold: '#d9b878', red: '#e10600', up: '#39e08a', down: '#ef6a6a', ink: '#9fb7ff' };
 const F = { head: "'Saira Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif",
             body: "Sora,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif",
@@ -376,6 +384,21 @@ function renderIssue(issue, opts = {}) {
   </td></tr>`);
     }
   }
+
+  // from the blog: this week's posts, each linking to /blog/<slug>
+  if ((issue.blog || []).length) parts.push(section('From the blog', 'This week’s stories on the Index.',
+    issue.blog.map(p => {
+      const href = page('/blog/' + encodeURIComponent(p.slug));
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}"><tr>
+      <td width="60" valign="top" style="padding:12px 12px 12px 0">${thumb(p.img, { color: C.gold, abbr: 'F1' }, href, 60)}</td>
+      <td valign="top" style="padding:12px 0">
+        <div style="font:500 10px/1.3 ${F.mono};letter-spacing:.12em;text-transform:uppercase;color:${C.muted}">${esc(BLOG_LABEL[p.kind] || 'Blog')} &middot; ${esc(fmtDay(String(p.at || '').slice(0, 10)))}</div>
+        <a href="${esc(href)}" class="rt" style="display:block;font:600 15px/1.35 ${F.body};color:${C.txt};text-decoration:none;margin-top:5px">${esc(p.title)}</a>
+        ${p.summary ? `<div style="font:400 13px/1.5 ${F.body};color:${C.muted};margin-top:4px">${esc(p.summary)}</div>` : ''}
+      </td>
+    </tr></table>`;
+    }).join('') +
+    `<div style="border-top:1px solid ${C.line};padding:14px 0 0"><a href="${esc(page('/blog'))}" style="font:600 13px ${F.body};color:${C.gold};text-decoration:none">All posts →</a></div>`));
 
   if (issue.records.length) parts.push(section('New records', 'Sales that beat everything on file for that driver.',
     issue.records.map(r => row({ href: site('sale/' + r.s.id), img: r.s.img, d: r.s.d, title: r.s.short,
