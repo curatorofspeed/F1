@@ -706,7 +706,7 @@ $('loadBtn').onclick=async()=>{
   $i('blPop').onclick=()=>{
     if(!sec()){ say('Enter the admin passphrase above first.','err'); return; }
     const POP=['https://www.popcardindex.com','https://popcardindex.com'];
-    const w=window.open('https://www.popcardindex.com/admin#from-f1','pop-admin');
+    const w=window.open('https://www.popcardindex.com/admin?from=f1&t='+Date.now(),'pop-admin');   /* a fresh load each time, even if that tab is open */
     if(!w){ say('Your browser blocked the new window; allow pop-ups for this page and try again.','err'); return; }
     const onMsg=e=>{
       if(e.source!==w||!POP.includes(e.origin)||!e.data||e.data.type!=='pop-admin-ready') return;
