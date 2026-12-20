@@ -581,6 +581,26 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 .center{display:flex;justify-content:center}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
 .sets-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;border-left:4px solid var(--gold)}
+/* the new-release card: box photo, then the text and its buttons */
+.rel-cta{display:grid;grid-template-columns:164px minmax(0,1fr);align-items:center;gap:8px 24px}
+.rel-box{display:block}
+.rel-box img{display:block;width:184px;height:184px;margin:-22px -10px;max-width:none;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(4,4,10,.28));transform:rotate(-2deg);transition:transform .2s ease}   /* the photo has empty space around the box */
+.rel-box:hover img{transform:rotate(-2deg) scale(1.04)}
+.rel-cta .eyebrow{margin:0}
+.rel-cta h2{margin:6px 0 0}
+.rel-cta .race-meta{margin:6px 0 0}
+.rel-act{margin-top:14px}
+.rel-aff{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+/* phones: the box beside the heading, the rest full width below */
+@media (max-width:560px){
+  .rel-cta{grid-template-columns:92px minmax(0,1fr);gap:0 14px}
+  .rel-cta > div{display:contents}
+  .rel-box{grid-row:1 / span 2}
+  .rel-box img{width:108px;height:108px;margin:-12px -8px}
+  .rel-cta .race-meta,.rel-act,.rel-aff{grid-column:1 / -1}
+  .rel-cta .race-meta{margin-top:14px}
+}
+@media (prefers-reduced-motion:reduce){.rel-box img{transition:none}.rel-box:hover img{transform:rotate(-2deg)}}
 
 .cta-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 .nl-form{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
@@ -897,13 +917,15 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <p class="jl-note">New one-of-ones and autographs listed on eBay at $100 or more, newest first. Affiliate links &middot; we may earn a commission.</p>
         </section>
 
-        <section class="card pad sets-cta" aria-labelledby="h-new26">
+        <section class="card pad sets-cta rel-cta" aria-labelledby="h-new26">
+          <a class="rel-box" href="/sets/2026-topps-composite-f1" tabindex="-1" aria-hidden="true"><img src="/img/sets/2026-topps-composite-f1.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></a>
           <div>
-            <p class="eyebrow" style="margin:0">Out December 29 · checklist live</p>
-            <h2 id="h-new26" style="margin:6px 0 0">2026 Topps Composite Formula 1</h2>
-            <p class="race-meta" style="margin:6px 0 0">Topps&rsquo; seven brands in one set: Paddock Pass, Allen &amp; Ginter, Heritage, Chrome Black, Cosmic Chrome, Midnight and Resurgence. 862 cards, all 22 drivers signing, and Arvid Lindblad&rsquo;s rookie card in every base set. 2026 Carbon landed December 10.</p>
+            <p class="eyebrow">Out December 29 · checklist live</p>
+            <h2 id="h-new26">2026 Topps Composite Formula 1</h2>
+            <p class="race-meta">Topps&rsquo; seven brands in one set: Paddock Pass, Allen &amp; Ginter, Heritage, Chrome Black, Cosmic Chrome, Midnight and Resurgence. 862 cards, all 22 drivers signing, and Arvid Lindblad&rsquo;s rookie card in every base set. 2026 Carbon landed December 10.</p>
+            <div class="btn-row rel-act"><a class="btn" href="/sets/2026-topps-composite-f1">Composite checklist &rarr;</a><a class="btn ghost" href="https://www.ebay.com/sch/i.html?_nkw=2026%20Topps%20Composite%20(F1%2CFormula)&amp;customid=home-composite&amp;mkevt=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339157397&amp;toolid=10001" target="_blank" rel="noopener sponsored">Shop on eBay &#8599;</a><a class="btn ghost" href="/sets/2026-topps-carbon-f1">2026 Carbon</a></div>
+            <p class="rel-aff">The eBay link is an affiliate link &middot; we may earn a commission.</p>
           </div>
-          <div class="btn-row"><a class="btn" href="/sets/2026-topps-composite-f1">Composite checklist &rarr;</a><a class="btn ghost" href="/sets/2026-topps-carbon-f1">2026 Carbon</a></div>
         </section>
 
         <div class="hero">
