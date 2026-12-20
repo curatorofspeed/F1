@@ -608,6 +608,17 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .rel-cta .race-meta{margin-top:14px}
 }
 @media (prefers-reduced-motion:reduce){.rel-box img{transition:none}.rel-box:hover img{transform:rotate(-2deg)}}
+/* From the blog (overview): the newest posts in one row, scrolling sideways when narrow */
+.bstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;list-style:none;margin:0;padding:2px 2px 6px}
+.bstrip>li{display:flex;min-width:0;scroll-snap-align:start}
+.bstrip a{flex:1;min-width:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;text-decoration:none;transition:border-color var(--dur-2) var(--ease)}
+.bstrip a:hover{border-color:var(--muted)}
+.bstrip a:hover b{color:var(--gold)}
+.bstrip-im{display:grid;place-items:center;width:64px;aspect-ratio:4/5;border-radius:8px;background:var(--panel2);overflow:hidden;font:700 13px var(--mono);color:var(--muted)}
+.bstrip-im img{width:100%;height:100%;object-fit:contain;padding:3px}
+.bstrip-k{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.bstrip b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;font-weight:600}
+.bstrip-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 
 .cta-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 .nl-form{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
@@ -944,6 +955,11 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
             <div class="btn-row rel-act"><a class="btn" href="/sets/2026-topps-carbon-f1">Carbon checklist &rarr;</a><a class="btn ghost" href="https://www.ebay.com/sch/i.html?_nkw=2026%20Topps%20Carbon%20(F1%2CFormula)&amp;customid=home-carbon&amp;mkevt=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339157397&amp;toolid=10001" target="_blank" rel="noopener sponsored">Shop on eBay &#8599;</a></div>
             <p class="rel-aff">The eBay link is an affiliate link &middot; we may earn a commission.</p>
           </div>
+        </section>
+
+        <section class="sec" id="ovBlogSec" hidden aria-labelledby="h-ovblog">
+          <div class="sec-h"><h2 id="h-ovblog">From the blog</h2><a class="more" href="/blog">All posts &rarr;</a></div>
+          <ul class="bstrip" id="ovBlog" role="list"></ul>
         </section>
 
         <div class="hero">
@@ -2560,6 +2576,23 @@ function renderWrap(box,year){
     '</div>'+
     (sales.length&&!loading?'<p class="sw-foot">'+sales.length.toLocaleString('en-US')+' verified sales \u00b7 '+moneyM(vol)+' tracked in '+year+' \u00b7 from sales on file with a '+year+' date</p>':'');
 }
+/* From the blog: the newest posts on the overview (Supabase rpc f1_blog_recent: public, read-only,
+   only what /blog shows). Labels match /blog's (api/_blog.js LABEL). */
+const BLOG_LABEL={roundup:'Weekly roundup',sale:'Sale spotlight',just_listed:'Just listed',release:'New release'};
+async function loadBlogStrip(){
+  const sec=$('#ovBlogSec'),ul=$('#ovBlog');
+  if(!sec||!ul||!SB)return;
+  const rows=await sbGet('/rest/v1/rpc/f1_blog_recent?p_limit=3');
+  if(!Array.isArray(rows)||!rows.length)return;
+  const day=iso=>{const t=Date.parse(iso||'');if(isNaN(t))return '';const o={month:'short',day:'numeric',timeZone:'UTC'};
+    if(new Date(t).getUTCFullYear()!==new Date().getUTCFullYear())o.year='numeric';return new Date(t).toLocaleDateString('en-US',o);};
+  ul.innerHTML=rows.map(p=>{
+    const img=/^https:\/\/[^\s"'<>]+$/.test(p.img||'')?p.img:'';
+    return '<li><a href="/blog/'+encodeURIComponent(p.slug)+'"><span class="bstrip-im">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':'F1')+'</span>'+
+      '<span><span class="bstrip-k">'+esc(BLOG_LABEL[p.kind]||'Blog')+' \u00b7 '+esc(day(p.published_at))+'</span><b>'+esc(p.title)+'</b><span class="bstrip-s">'+esc(p.summary||'')+'</span></span></a></li>';
+  }).join('');
+  sec.hidden=false;
+}
 /* Road to F1: the junior (F2/F3) season next to the F1 wrap. Championship order from
    seasons.js; prices are each driver's best sale on the Index (prospect markets are thin,
    so a volume ranking would mislead). */
@@ -3455,7 +3488,7 @@ function renderAll(){
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
-initSearch();initTheme();initSignup();initNlStrips();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust(true);
+initSearch();initTheme();initSignup();initNlStrips();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust(true);loadBlogStrip();
 renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
 
 (async()=>{
