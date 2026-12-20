@@ -1,6 +1,7 @@
 /* F1 Card Index — the homepage's shell on standalone pages (built by tools/site-shell.js):
    Light/Dark buttons (shared choice: localStorage f1CardIndex:v1), the driver search in the top
-   bar (results open the driver's board on the homepage) and the footer year.
+   bar (results open the driver's board on the homepage), the footer year, and /blog-new.js
+   (the "New" tag on the Blog links).
    Needs /index-data.js for the driver list; loads after it (both deferred). */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -26,6 +27,11 @@
 
   var yr = document.getElementById('yr');
   if (yr) yr.textContent = new Date().getFullYear();
+
+  /* "New" on the Blog links while a post is fresh (/blog-new.js) */
+  var bn = document.createElement('script');
+  bn.src = '/blog-new.js'; bn.async = true;
+  document.head.appendChild(bn);
 
   /* ---- driver search ---- */
   var inp = $('#q'), box = $('#qres');
