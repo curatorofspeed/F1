@@ -1,6 +1,27 @@
 {
  "_about": "Pro Card Index live-auction searches for its other sports, written by tools/ebay_groups_write.js in the procardindex repo. keys: bb1-3 basketball, mb1-3 baseball, fb1-3 football, hk1-3 hockey (each with its own pages and ttl in minutes); new: each sport's just-listed searches (key new-<sport>), refreshed every newTtl minutes.",
  "keys": {
+  "mb1": {
+   "q": "(ohtani, aaron judge, skenes, trout, witt, roman anthony, de la cruz, crow-armstrong, mantle, ruth)",
+   "cat": "261328",
+   "aspect": "Sport:{Baseball}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "mb2": {
+   "q": "(griffey, juan soto, misiorowski, murakami, yamamoto, kurtz, chourio, acuna, julio rodriguez, mays)",
+   "cat": "261328",
+   "aspect": "Sport:{Baseball}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "mb3": {
+   "q": "(gunnar henderson, raleigh, jackson holliday, konnor griffin, jesus made, mcgonigle, de vries)",
+   "cat": "261328",
+   "aspect": "Sport:{Baseball}",
+   "pages": 3,
+   "ttl": 240
+  },
   "fb1": {
    "q": "(mahomes, josh allen, caleb williams, burrow, jayden daniels, maye, herbert, lamar jackson, brady)",
    "cat": "261328",
@@ -100,6 +121,18 @@
     "q": "(auto, autograph, signed) (lebron, wembanyama, flagg, stephen curry, gilgeous-alexander, doncic)",
     "cat": "261328",
     "aspect": "Sport:{Basketball}"
+   }
+  ],
+  "baseball": [
+   {
+    "q": "(superfractor, 1/1, printing plate) (ohtani, aaron judge, skenes, trout, witt, roman anthony)",
+    "cat": "261328",
+    "aspect": "Sport:{Baseball}"
+   },
+   {
+    "q": "(auto, autograph, signed) (ohtani, aaron judge, skenes, trout, witt, roman anthony, de la cruz)",
+    "cat": "261328",
+    "aspect": "Sport:{Baseball}"
    }
   ]
  },
