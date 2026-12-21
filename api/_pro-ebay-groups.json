@@ -1,0 +1,107 @@
+{
+ "_about": "Pro Card Index live-auction searches for its other sports, written by tools/ebay_groups_write.js in the procardindex repo. keys: bb1-3 basketball, mb1-3 baseball, fb1-3 football, hk1-3 hockey (each with its own pages and ttl in minutes); new: each sport's just-listed searches (key new-<sport>), refreshed every newTtl minutes.",
+ "keys": {
+  "fb1": {
+   "q": "(mahomes, josh allen, caleb williams, burrow, jayden daniels, maye, herbert, lamar jackson, brady)",
+   "cat": "261328",
+   "aspect": "Sport:{Football}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "fb2": {
+   "q": "(barry sanders, peyton manning, purdy, nix, stroud, mccarthy, hurts, lawrence, jordan love, rodgers)",
+   "cat": "261328",
+   "aspect": "Sport:{Football}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "fb3": {
+   "q": "(ja'marr chase, jefferson, barkley, jaxson dart, cam ward, shedeur, mendoza, jeanty, jerry rice)",
+   "cat": "261328",
+   "aspect": "Sport:{Football}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "hk1": {
+   "q": "(mcdavid, celebrini, ovechkin, crosby, bedard, jack hughes, matthews, makar, gretzky, orr, kaprizov)",
+   "cat": "261328",
+   "aspect": "Sport:{Ice Hockey}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "hk2": {
+   "q": "(gordie howe, mackinnon, draisaitl, quinn hughes, hutson, michkov, patrick kane, kucherov, pastrnak)",
+   "cat": "261328",
+   "aspect": "Sport:{Ice Hockey}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "hk3": {
+   "q": "(hellebuyck, leo carlsson, schaefer, demidov, mckenna, stenberg, hagens, lemieux, patrick roy, jagr)",
+   "cat": "261328",
+   "aspect": "Sport:{Ice Hockey}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "bb1": {
+   "q": "(lebron, wembanyama, flagg, stephen curry, gilgeous-alexander, doncic, caitlin clark, kobe bryant)",
+   "cat": "261328",
+   "aspect": "Sport:{Basketball}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "bb2": {
+   "q": "(anthony edwards, michael jordan, magic johnson, jokic, antetokounmpo, cunningham, brunson, tatum)",
+   "cat": "261328",
+   "aspect": "Sport:{Basketball}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "bb3": {
+   "q": "(kevin durant, stephon castle, morant, banchero, trae young, jalen williams, dylan harper, knueppel)",
+   "cat": "261328",
+   "aspect": "Sport:{Basketball}",
+   "pages": 3,
+   "ttl": 240
+  }
+ },
+ "new": {
+  "football": [
+   {
+    "q": "(superfractor, 1/1, printing plate) (mahomes, josh allen, caleb williams, burrow, jayden daniels)",
+    "cat": "261328",
+    "aspect": "Sport:{Football}"
+   },
+   {
+    "q": "(auto, autograph, signed) (mahomes, josh allen, caleb williams, burrow, jayden daniels, maye)",
+    "cat": "261328",
+    "aspect": "Sport:{Football}"
+   }
+  ],
+  "hockey": [
+   {
+    "q": "(superfractor, 1/1, printing plate) (mcdavid, celebrini, ovechkin, crosby, bedard, jack hughes)",
+    "cat": "261328",
+    "aspect": "Sport:{Ice Hockey}"
+   },
+   {
+    "q": "(auto, autograph, signed) (mcdavid, celebrini, ovechkin, crosby, bedard, jack hughes, matthews)",
+    "cat": "261328",
+    "aspect": "Sport:{Ice Hockey}"
+   }
+  ],
+  "basketball": [
+   {
+    "q": "(superfractor, 1/1, printing plate) (lebron, wembanyama, flagg, stephen curry, gilgeous-alexander)",
+    "cat": "261328",
+    "aspect": "Sport:{Basketball}"
+   },
+   {
+    "q": "(auto, autograph, signed) (lebron, wembanyama, flagg, stephen curry, gilgeous-alexander, doncic)",
+    "cat": "261328",
+    "aspect": "Sport:{Basketball}"
+   }
+  ]
+ },
+ "newTtl": 60
+}

@@ -6,6 +6,8 @@
 //        bids, ends_at, listed_at, img, url }] }
 //  GET /api/ebay-pro?key=new
 //    → { key, partial, fetched_at, items: [...same fields, newest listed first] }
+//  GET /api/ebay-pro?key=b1 | new-basketball ...  the other sports (api/_pro-ebay-groups.json): two player
+//    groups each (b basketball, m baseball, f football, h hockey) and a "just listed" search per sport
 //
 //  Same design as api/_pop-ebay.js (Pop Card Index): this project holds the eBay keys, the token cache and
 //  the shared daily call budget, so Pro Card Index's api/live.js reads eBay through here.
@@ -15,8 +17,9 @@
 //  MAX_PAGES pages are read (the auctions ending soonest, which is what the site shows) and only
 //  listings with bids are kept.
 //
-//  Quota: at most 4 keys x 10 pages every 2 hours (~480 calls a day) plus "new" (2 calls every
-//  15 minutes, ~190 a day). Calls draw on the shared budget (ebay_budget_take) with the lowest ceiling
+//  Quota: soccer's 4 keys x 10 pages every 2 hours (~480 calls a day) plus "new" (2 calls every
+//  15 minutes, ~190 a day); each other sport 2 keys x 3 pages every 4 hours plus its "new" (2 calls an
+//  hour): ~84 a day a sport. Calls draw on the shared budget (ebay_budget_take) with the lowest ceiling
 //  of the three sites (2,600 against Pop's 3,000 and F1's 4,200), so F1 and Pop always keep their share.
 //
 //  Listing data only (title, price, photo, link); no seller or buyer information.
@@ -32,6 +35,10 @@ const POP = {
   s4: { q: '(messi, cristiano ronaldo, neymar, modric, zlatan, iniesta, xavi, luis suarez, aguero)', cat: '261328' },
 };
 const TTL_MIN = 120, POP_BUDGET = 2600, LIMIT = 200, MAX_PAGES = 10, PARALLEL = 8;
+/* the other sports' searches (Pro Card Index writes them with tools/ebay_groups.js): each key may set its own
+   pages and ttl (minutes); "new" holds each sport's just-listed searches */
+const GROUPS = require('./_pro-ebay-groups.json');
+const KEYS = { ...POP, ...(GROUPS.keys || {}) };
 
 // "just listed": eBay keeps a search query to 100 characters and one category, so the franchises are
 // split this way (one-of-ones barely exist outside the big three; Lorcana cards sit in their own category)
@@ -40,6 +47,8 @@ const NEW = [
   { q: '(auto, autograph, signed) (yamal, messi, mbappe, haaland, bellingham, endrick, estevao)', cat: '261328' },
 ];
 const NEW_TTL_MIN = 15;
+const NEW_BY_KEY = { new: NEW, ...Object.fromEntries(Object.entries(GROUPS.new || {}).map(([sport, list]) => ['new-' + sport, list])) };
+const NEW_TTL_BY_KEY = k => k === 'new' ? NEW_TTL_MIN : (GROUPS.newTtl || 60);
 
 const take = async n => {
   const r = await E.sb('rpc/ebay_budget_take', { method: 'POST', body: JSON.stringify({ p_n: n, p_max: POP_BUDGET }) });
@@ -47,11 +56,13 @@ const take = async n => {
 };
 
 async function sweep(key) {
-  const base = { q: POP[key].q, category_ids: POP[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
+  const base = { q: KEYS[key].q, category_ids: KEYS[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
                  filter: 'buyingOptions:{AUCTION},price:[20..],priceCurrency:USD' };
+  /* the other sports' searches keep to their own sport (eBay's Sport aspect), so a hockey "matthews" never brings Clay Matthews */
+  if (KEYS[key].aspect) base.aspect_filter = `categoryId:${KEYS[key].cat},${KEYS[key].aspect}`;
   const first = await E.search({ ...base, offset: '0' });
   const total = first.total || 0;
-  const pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
+  const pages = Math.min(KEYS[key].pages || MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
   const got = [first];
   let partial = false;
   if (pages > 1) {
@@ -77,9 +88,10 @@ async function sweep(key) {
            items: [...seen.values()].sort((a, b) => Date.parse(a.ends_at || 0) - Date.parse(b.ends_at || 0)) };
 }
 
-async function newest() {
-  const got = await Promise.allSettled(NEW.map(s => E.search({ q: s.q, category_ids: s.cat, sort: 'newlyListed', limit: String(LIMIT),
-                                                                filter: 'price:[100..],priceCurrency:USD' })));
+async function newest(key) {
+  const got = await Promise.allSettled(NEW_BY_KEY[key].map(s => E.search({ q: s.q, category_ids: s.cat, sort: 'newlyListed', limit: String(LIMIT),
+                                                                filter: 'price:[100..],priceCurrency:USD',
+                                                                ...(s.aspect ? { aspect_filter: `categoryId:${s.cat},${s.aspect}` } : {}) })));
   if (!got.some(g => g.status === 'fulfilled')) throw got[0].reason;
   const seen = new Map();
   for (const g of got) {
@@ -89,16 +101,16 @@ async function newest() {
       if (!seen.has(s.id)) seen.set(s.id, s);
     }
   }
-  return { key: 'new', partial: got.some(g => g.status !== 'fulfilled'), fetched_at: new Date().toISOString(),
+  return { key, partial: got.some(g => g.status !== 'fulfilled'), fetched_at: new Date().toISOString(),
            items: [...seen.values()].sort((a, b) => Date.parse(b.listed_at || 0) - Date.parse(a.listed_at || 0)) };
 }
 
 module.exports = async (req, res) => {
   const key = String((req.query || {}).key || '');
-  const isNew = key === 'new';
-  if (!POP[key] && !isNew) {
+  const isNew = !!NEW_BY_KEY[key];
+  if (!KEYS[key] && !isNew) {
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.status(400).json({ error: 'unknown search', keys: [...Object.keys(POP), 'new'] });
+    res.status(400).json({ error: 'unknown search', keys: [...Object.keys(KEYS), ...Object.keys(NEW_BY_KEY)] });
     return;
   }
   res.setHeader('Cache-Control', isNew ? 'public, s-maxage=120, stale-while-revalidate=300' : 'public, s-maxage=300, stale-while-revalidate=1800');
@@ -107,12 +119,12 @@ module.exports = async (req, res) => {
   const ck = `pro:${key}`;
   try {
     const cached = await E.cacheGet(ck);
-    if (cached && Date.now() - cached.at < (isNew ? NEW_TTL_MIN : TTL_MIN) * 60e3) { res.status(200).json({ ...cached.data, cached: true }); return; }
-    if (!(await take(isNew ? NEW.length : 1))) {
+    if (cached && Date.now() - cached.at < (isNew ? NEW_TTL_BY_KEY(key) : (KEYS[key].ttl || TTL_MIN)) * 60e3) { res.status(200).json({ ...cached.data, cached: true }); return; }
+    if (!(await take(isNew ? NEW_BY_KEY[key].length : 1))) {
       res.status(200).json(cached ? { ...cached.data, stale: true } : { key, total: 0, pages: 0, items: [], over_budget: true });
       return;
     }
-    const data = isNew ? await newest() : await sweep(key);
+    const data = isNew ? await newest(key) : await sweep(key);
     await E.cacheSet(ck, data);
     res.status(200).json(data);
   } catch (e) {
