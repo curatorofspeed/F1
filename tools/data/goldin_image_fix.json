@@ -1,0 +1,228 @@
+{
+ "fixed": [
+  {
+   "id": 3263,
+   "driver_id": "gasly",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202310-0211-2510-3ec0b3cf-5569-4ba1-979e-0673ae89d76b/https://d1htnxwo4o0jhw.cloudfront.net/cert/147116334/small/Iwgb65hiGUOF8ZGnR0eyGw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/147116334/small/Iwgb65hiGUOF8ZGnR0eyGw.jpg"
+  },
+  {
+   "id": 3283,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202405-0115-4532-8a5d9b07-1e98-490e-9d35-733568e73ce3/https://d1htnxwo4o0jhw.cloudfront.net/cert/156527362/small/CQW3jgL9RUmImeh_wDdZTQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156527362/small/CQW3jgL9RUmImeh_wDdZTQ.jpg"
+  },
+  {
+   "id": 3284,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202405-0115-4532-41557628-0690-454c-a3e1-1c3e0c1fb551/https://d1htnxwo4o0jhw.cloudfront.net/cert/156527356/small/xuVtFnOelkyXdsYtf5UTHg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156527356/small/xuVtFnOelkyXdsYtf5UTHg.jpg"
+  },
+  {
+   "id": 3286,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1915-3011-774f1686-a4ce-4b5a-b24c-a487279ce07d/https://d1htnxwo4o0jhw.cloudfront.net/cert/156978266/small/aa7FymeU9EK3i679BXoGLw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156978266/small/aa7FymeU9EK3i679BXoGLw.jpg"
+  },
+  {
+   "id": 3287,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1915-3010-e8ed2b26-a442-447f-9a86-68156f8a3947/https://d1htnxwo4o0jhw.cloudfront.net/cert/156978270/small/9vMbZYnWfEiY1n354PfW-w.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156978270/small/9vMbZYnWfEiY1n354PfW-w.jpg"
+  },
+  {
+   "id": 3289,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1915-3010-9fb84d12-218d-4ca1-8e19-b388b5a7ac32/https://d1htnxwo4o0jhw.cloudfront.net/cert/156978267/small/tsa5VKXKUEGuUW_IQhZm5w.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156978267/small/tsa5VKXKUEGuUW_IQhZm5w.jpg"
+  },
+  {
+   "id": 3290,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1915-3010-71afa5c8-a093-4514-b690-bf1cccb82597/https://d1htnxwo4o0jhw.cloudfront.net/cert/156978268/small/8pFLVFViOUW6Ds0t3JU05g.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156978268/small/8pFLVFViOUW6Ds0t3JU05g.jpg"
+  },
+  {
+   "id": 3291,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202405-0115-4532-9f0d4524-5800-4109-9486-bbffef9248a3/https://d1htnxwo4o0jhw.cloudfront.net/cert/156527351/small/2ch0d4Ru3UW8la_eYzIXMw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156527351/small/2ch0d4Ru3UW8la_eYzIXMw.jpg"
+  },
+  {
+   "id": 10065,
+   "driver_id": "stroll",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-1210-3501-60a2a247-fcea-4b0f-83e0-b1595a2f68f5/https://d1htnxwo4o0jhw.cloudfront.net/cert/150904726/small/fKe_VAVBDUiF1xkeDC_EqQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/150904726/small/fKe_VAVBDUiF1xkeDC_EqQ.jpg"
+  },
+  {
+   "id": 84935,
+   "driver_id": "lawson",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202309-2319-4117-6fcfbc2d-9ea1-4398-975f-8e3604fe1e18/https://d1htnxwo4o0jhw.cloudfront.net/cert/130616965/small/ijKjwJbi8UWgh1k3lDFk4A.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/130616965/small/ijKjwJbi8UWgh1k3lDFk4A.jpg"
+  },
+  {
+   "id": 84937,
+   "driver_id": "lawson",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202405-1104-4358-1a401c0a-fad9-4630-9fd8-663ea054e520/https://d1htnxwo4o0jhw.cloudfront.net/vault/010300016360816/small/-ENvUZvOSky6FlqAERByLg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010300016360816/small/-ENvUZvOSky6FlqAERByLg.jpg"
+  },
+  {
+   "id": 84940,
+   "driver_id": "lawson",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202304-2416-1229-a6b120e6-77ad-4d46-ae82-b96d660a6faa/https://d1htnxwo4o0jhw.cloudfront.net/vault/01027810874/small/vWGH9XkoK0e9eGwvryvD0g.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/01027810874/small/vWGH9XkoK0e9eGwvryvD0g.jpg"
+  },
+  {
+   "id": 91723,
+   "driver_id": "albon",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202309-0612-0600-108b810d-2ee0-406b-b47c-03b79dce9aa7/https://d1htnxwo4o0jhw.cloudfront.net/cert/140567069/small/3zck_sBAzkCZDzDHAoVMWg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/140567069/small/3zck_sBAzkCZDzDHAoVMWg.jpg"
+  },
+  {
+   "id": 91739,
+   "driver_id": "albon",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202308-0918-5715-3e0ed82c-5721-4266-af40-45243f6d9ba1/https://d1htnxwo4o0jhw.cloudfront.net/cert/140567070/small/InI2qsWUxky95ZOg8JWgcA.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/140567070/small/InI2qsWUxky95ZOg8JWgcA.jpg"
+  },
+  {
+   "id": 176188,
+   "driver_id": "tsunoda",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-1210-3501-c513a8ef-4b6a-4e0b-9e88-f4a3b5d52ed2/https://d1htnxwo4o0jhw.cloudfront.net/cert/150904727/small/SuHmBVYdckCDw2McFxn2jw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/150904727/small/SuHmBVYdckCDw2McFxn2jw.jpg"
+  },
+  {
+   "id": 176209,
+   "driver_id": "senna",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-0221-5309-5ce74692-7c90-47af-8c74-11e6be0530c5/https://d1htnxwo4o0jhw.cloudfront.net/cert/150829397/small/91IFIF6KL028zXuZplB7gQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/150829397/small/91IFIF6KL028zXuZplB7gQ.jpg"
+  },
+  {
+   "id": 176256,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202403-2122-1607-ee6b95d9-27c4-41d5-89ec-bd880093df56/https://d1htnxwo4o0jhw.cloudfront.net/cert/153395107/small/rg1mtpFSyEaqz1qTLgpJpw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/153395107/small/rg1mtpFSyEaqz1qTLgpJpw.jpg"
+  },
+  {
+   "id": 176268,
+   "driver_id": "hakkinen",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-2101-5540-15f31085-9fe8-4865-9787-ad505c956b30/https://d1htnxwo4o0jhw.cloudfront.net/cert/151512983/small/byJfkxXN60CTuHFQu6nIwA.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/151512983/small/byJfkxXN60CTuHFQu6nIwA.jpg"
+  },
+  {
+   "id": 176288,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1718-5405-1f7fa3f2-3ad9-44a1-a345-49bc50b15ad3/https://d1htnxwo4o0jhw.cloudfront.net/cert/156200660/small/Aqu5M3Wl8UCGWT7jgmcBxQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156200660/small/Aqu5M3Wl8UCGWT7jgmcBxQ.jpg"
+  },
+  {
+   "id": 176291,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-2122-0330-51a0c56c-e4f1-4f00-b09b-8d2a223e06ae/https://d1htnxwo4o0jhw.cloudfront.net/vault/010166782382/small/mJJFaSRQokeoNiCuVcTq6Q.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010166782382/small/mJJFaSRQokeoNiCuVcTq6Q.jpg"
+  },
+  {
+   "id": 176778,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202306-0717-3013-a3cb9745-b18b-47c4-b54f-d553d2f5e127/https://d1htnxwo4o0jhw.cloudfront.net/cert/140656765/small/1FL90DQk7EebZBRbm58GLQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/140656765/small/1FL90DQk7EebZBRbm58GLQ.jpg"
+  },
+  {
+   "id": 179880,
+   "driver_id": "bearman",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-1915-3010-e7a0c37b-0cb9-472d-afea-cdb94473d39c/https://d1htnxwo4o0jhw.cloudfront.net/cert/156978265/small/rbZQ9mEcCUKksCqPBHCiHA.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/156978265/small/rbZQ9mEcCUKksCqPBHCiHA.jpg"
+  },
+  {
+   "id": 180073,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202305-0309-4808-f10519b5-f3d8-42e8-b071-a916474f88ab/https://d1htnxwo4o0jhw.cloudfront.net/vault/010172371910/small/hN19zZqjfUaR2bF3yRnh7g.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010172371910/small/hN19zZqjfUaR2bF3yRnh7g.jpg"
+  },
+  {
+   "id": 180075,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-1613-5303-5f148db5-b2d1-4cf1-b5f6-c821026d4100/https://d1htnxwo4o0jhw.cloudfront.net/vault/010183219917/small/Xx7YHbv45EGR9SkiYV45bg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010183219917/small/Xx7YHbv45EGR9SkiYV45bg.jpg"
+  },
+  {
+   "id": 180083,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202307-1820-0743-561b905a-dcb6-47b4-b63b-218ca96fb108/https://d1htnxwo4o0jhw.cloudfront.net/cert/136664782/small/7c7vWswXIEmSMp5GMkM44w_ef13b.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/136664782/small/7c7vWswXIEmSMp5GMkM44w_ef13b.jpg"
+  },
+  {
+   "id": 180088,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202311-0805-0155-a40998cf-8509-494e-b659-85461ba3b083/https://d1htnxwo4o0jhw.cloudfront.net/cert/146619988/small/PikP0wS7XkS4vow9qtbqvg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/146619988/small/PikP0wS7XkS4vow9qtbqvg.jpg"
+  },
+  {
+   "id": 180089,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202310-1205-4831-83be70e2-d9ff-4648-9dcd-9bcdc01a5fa0/https://d1htnxwo4o0jhw.cloudfront.net/cert/145017343/small/Dk9BaLeKLEqlrwLfrxq1hg.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/145017343/small/Dk9BaLeKLEqlrwLfrxq1hg.jpg"
+  },
+  {
+   "id": 180090,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202310-3021-0440-4bc4ec8a-1ee4-42da-bbcc-68bbfec85437/https://d1htnxwo4o0jhw.cloudfront.net/cert/144965673/small/Tnjgm1F85UmVjT3LTBWEPw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/144965673/small/Tnjgm1F85UmVjT3LTBWEPw.jpg"
+  },
+  {
+   "id": 180092,
+   "driver_id": "fangio",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202311-0805-0155-eb57b074-e293-4949-8af2-6bb71f8d5f79/https://d1htnxwo4o0jhw.cloudfront.net/cert/146619990/small/IeWAyQjtXk-AXYVBsfgNbw.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/146619990/small/IeWAyQjtXk-AXYVBsfgNbw.jpg"
+  },
+  {
+   "id": 180103,
+   "driver_id": "hakkinen",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202402-2122-0303-5d44e759-90d9-42e5-81bb-f40cd1998384/https://d1htnxwo4o0jhw.cloudfront.net/vault/010166782386/small/cx2wY37BxEGhIAcT6aMeag.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010166782386/small/cx2wY37BxEGhIAcT6aMeag.jpg"
+  },
+  {
+   "id": 180114,
+   "driver_id": "andretti",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202305-0900-1747-c0315dfa-d72c-42b5-b87d-f48811f66336/https://d1htnxwo4o0jhw.cloudfront.net/cert/131806746/small/fhzl0P700EGc8QvPVvLZuQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/131806746/small/fhzl0P700EGc8QvPVvLZuQ.jpg"
+  },
+  {
+   "id": 180117,
+   "driver_id": "andretti",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202310-3123-2324-6381e365-3739-4f1d-bd5c-b7f11eb3c6f2/https://d1htnxwo4o0jhw.cloudfront.net/cert/144563689/small/XO0Ps7dKqkSikF4IJr82PQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/144563689/small/XO0Ps7dKqkSikF4IJr82PQ.jpg"
+  },
+  {
+   "id": 180119,
+   "driver_id": "andretti",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202401-1700-0020-69ceb0e6-73c8-49f8-bf85-68f42a55be50/https://d1htnxwo4o0jhw.cloudfront.net/cert/151092309/small/tcYaor-VpUeb86sCN52ulA_88ea5.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/151092309/small/tcYaor-VpUeb86sCN52ulA_88ea5.jpg"
+  },
+  {
+   "id": 180136,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202404-0509-5245-1ef84120-4eb2-491d-841d-a792e213c492/https://d1htnxwo4o0jhw.cloudfront.net/vault/010177046731/small/18tSqi3Lc0OKbmhJUTtj3A.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/vault/010177046731/small/18tSqi3Lc0OKbmhJUTtj3A.jpg"
+  },
+  {
+   "id": 180137,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202306-2215-3202-1a342b23-4f1a-4ba3-8c5d-40e95faf4271/https://d1htnxwo4o0jhw.cloudfront.net/cert/140656766/small/56k2-nVlxEqKYRqZ9SFKGA.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/140656766/small/56k2-nVlxEqKYRqZ9SFKGA.jpg"
+  },
+  {
+   "id": 180138,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202401-0216-4910-323f0e2d-464e-448d-bc77-cee6043a5a59/https://d1htnxwo4o0jhw.cloudfront.net/cert/150941144/small/Vr-jdiChI0eYWjHqqCHMAQ.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/150941144/small/Vr-jdiChI0eYWjHqqCHMAQ.jpg"
+  },
+  {
+   "id": 180139,
+   "driver_id": "mansell",
+   "old": "https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202302-2406-1906-c03d300b-b059-4c40-820d-cfdc3f76cefe/https://d1htnxwo4o0jhw.cloudfront.net/cert/134394263/small/67BlkfLl9UiCQkf3ppKW3w.jpg@1x",
+   "new": "https://d1htnxwo4o0jhw.cloudfront.net/cert/134394263/small/67BlkfLl9UiCQkf3ppKW3w.jpg"
+  }
+ ],
+ "skipped": [],
+ "_about": "f1_sales photos mended by tools/fix_goldin_images.py: a Goldin lot path glued in front of the photo's own address. Undo a row: set image_url back to its \"old\"."
+}
