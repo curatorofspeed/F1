@@ -21,6 +21,27 @@ P("Orange Refractor",25),P("Red Refractor",5),P("SuperFractor",1),P("Printing Pl
 const SAPP20=[P("Base Sapphire"),P("Aqua",99),P("70th Anniversary",70),P("Gold",50),P("Orange",25),
 P("Purple",10),P("Red",5),P("Padparadscha",1)];
 
+/* 2021–2022 ladders and 2025 Lights Out, as listed on the /sets checklists (Topps checklists + odds sheets); added Dec 2026 */
+const CHROME21=[P("Base"),P("Refractor"),P("Checker Flag Refractor"),P("Purple/Green Refractor"),P("Gold/Purple Refractor"),
+P("Orange/Red Refractor"),P("Red/Green Refractor"),P("Purple Refractor",399),P("Purple Checker Flag Refractor",199),
+P("Green RayWave Refractor",99,"LITE"),P("Gold Refractor",50),P("Gold Wave Refractor",50),P("Gold Checker Flag Refractor",50,"Hobby"),
+P("Gold RayWave Refractor",50,"LITE"),P("Orange Refractor",25),P("Orange Wave Refractor",25),P("Orange Checker Flag Refractor",25),
+P("Red Refractor",5),P("Red Wave Refractor",5),P("Red Checker Flag Refractor",5,"Hobby"),P("Red RayWave Refractor",5,"LITE"),
+P("Black RayWave Refractor",1,"LITE"),P("SuperFractor",1),P("Printing Plates C/M/Y/K",-4)];
+const AUTO21=[P("Base Auto"),P("Green Refractor",99),P("Gold Refractor",50),P("Gold Wave Refractor",50),P("Orange Refractor",25),
+P("Red Refractor",5),P("SuperFractor",1)];
+const SAPP21=[P("Base Sapphire"),P("Chartreuse",199),P("Negative (Sepia)",100),P("Aqua",99),P("Green",75),P("Gold",50),
+P("Orange",25),P("B&W",15),P("Purple",10),P("Red",5),P("Padparadscha",1)];
+const CHROME22=[P("Base"),P("Refractor"),P("Checker Flag Refractor"),P("B&W RayWave Refractor",0,"LITE"),P("Purple Refractor",399),
+P("Purple Checker Flag Refractor",199),P("Green Refractor",99),P("Pink Refractor",75),P("Pink RayWave Refractor",75,"LITE"),
+P("Gold Refractor",50),P("Gold Wave Refractor",50),P("Gold Checker Flag Refractor",50),P("Orange Refractor",25),
+P("Orange Wave Refractor",25),P("Orange Checker Flag Refractor",25),P("Red Refractor",5),P("Red Wave Refractor",5),
+P("Red Checker Flag Refractor",5,"Hobby"),P("Red RayWave Refractor",5,"LITE"),P("Black RayWave Refractor",1,"LITE"),
+P("SuperFractor",1),P("Printing Plates C/M/Y/K",-4)];
+const AUTO22=AUTO21;
+const LIGHTS25=[P("Base"),P("Blue",99),P("Green",75),P("Purple",49),P("Orange",25),P("Black",10),P("Red",5),P("Gold · metal-framed",1)];
+const LIGHTSAUTO25=[P("Base Auto"),P("Blue",99),P("Green",75),P("Purple",49),P("Orange",25),P("Black",10),P("Red",5),P("Gold · metal-framed",1)];
+
 const CHROME24=[P("Base"),P("Refractor"),P("Sepia Refractor",0,"Value"),P("B&W RayWave Refractor",0,"QL"),
 P("Checker Flag X-Fractor"),P("Purple/Green Refractor"),P("Gold/Purple Refractor"),P("Orange/Red Refractor"),
 P("Red/Green Refractor"),P("Mini-Diamond Refractor",299),P("Fuchsia Lava Refractor",225),
@@ -1308,6 +1329,114 @@ const DRIVERS=[
   C("—","2026 Cadillac-era cards — add on release","Base",[P("Base")]),
   C("—","Turbo Attax base + LE variants (2011–2024)","Base",[P("Base")]),
   C("—","Topps Now F1 moment cards","Base",[P("Base")])]}
+  ]
+},
+{
+  slug:"yuki-tsunoda-card-checklist", first:"Yuki", last:"Tsunoda", full:"Yuki Tsunoda",
+  number:22, team:"Red Bull Reserve", accent:"#3671C6", accentD:"#24518f",
+  key:"tsunoda-index-v1",
+  pulse:"RECORD \u00b7 $6,954 \u2014 2025 Chrome Sapphire Helmet Collection Padparadscha #HC-3 1/1, PSA 9 (Goldin, Aug 2026)",
+  prov:"seeded Dec 2026 from the F1 Card Index set checklists (Topps checklists and odds sheets: the 2021, 2024 and 2025 Chrome base numbers and the 2020\u20132022 and Lights Out ladders), the Topps NOW checklist and his recorded auction sales \u2014 every card number and print run here comes from one of those. His first Topps card is the 2020 F2 #60; his F1 rookie card is 2021 #173. Dynasty and Finest runs are from recorded sales. Expand via <b>+ Add</b>. Top Values are his biggest recorded sales on the Index.",
+  topsales:[
+{card:'2025 Chrome Sapphire Helmet Collection Padparadscha #HC-3 \u00b7 1/1',grade:'PSA 9',price:6954,date:'2026-08-07',source:'Goldin',url:'https://goldin.co/item/2025-topps-chrome-sapphire-helmet-collection-padparadscha-hc-3-yuki-tsr2xmo'},
+{card:'2021 Dynasty F1 Auto Suit Name Plate Patch Jumbo #YT RC \u00b7 1/1',grade:'PSA 10',price:3900,date:'2023-08-25',source:'Goldin',url:'https://goldin.co/item/2021-topps-dynasty-f1-autograph-suit-name-plate-patch-jumbo-1-1-yt-yukbbj0w'},
+{card:'2020 Chrome Sapphire Padparadscha #60 \u00b7 1/1',grade:'PSA 7',price:3111,date:'2026-11-20',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-sapphire-edition-padparadscha-60-yuki-tsunoda-roo6ubs9'},
+{card:'2021 Dynasty F1 Auto Racing Glove Relic Jumbo #AGJP-YT RC \u00b7 1/1',grade:'PSA 10',price:2940,date:'2023-09-01',source:'Goldin',url:'https://goldin.co/item/2021-topps-dynasty-f1-autograph-racing-glove-relic-jumbo-1-1-yt-yuki-tinzrn'},
+{card:'2024 Dynasty F1 Autograph Relic Booklet #ARB-YTS \u00b7 1/5',grade:'Raw',price:2227,date:'2026-07-03',source:'Goldin',url:'https://goldin.co/item/2024-topps-dynasty-f1-autograph-relic-arb-yts-yuki-tsunoda-signed-relioke2g'},
+{card:'2022 Chrome Sapphire Padparadscha #61 \u00b7 1/1',grade:'PSA 10',price:1952,date:'2024-01-12',source:'Goldin',url:'https://goldin.co/item/2022-topps-chrome-formula-1-sapphire-edition-padparadscha-1-1-61-yukin9b1b'},
+{card:'2025 Dynasty F1 Single Driver Dual Relic Auto #SDDRA-YTS \u00b7 1/1',grade:'Raw',price:1586,date:'2026-09-25',source:'Goldin',url:'https://goldin.co/item/2025-topps-dynasty-f1-dual-relic-autograph-sddra-yts-yuki-tsunoda-signf96hv'},
+{card:'2025 Dynasty F1 Suit Zipper Jumbo Patch Auto #AFJPV-YTS \u00b7 1/1',grade:'Raw',price:1220,date:'2025-12-12',source:'Goldin',url:'https://goldin.co/item/2025-topps-dynasty-f1-suit-zipper-jumbo-patch-autograph-afjpv-yts-yuki6gdsc'}
+  ],
+  db:[
+{set:"2020 Topps Chrome F1",q:"2020 Topps Chrome F1 Tsunoda",meta:"Apr 2021 \u00b7 inaugural Chrome F1 \u00b7 F2 with Carlin",cards:[
+  C("60","F2 \u00b7 Carlin \u00b7 first Topps card","Base",CHROME20)]},
+{set:"2020 Topps Chrome Sapphire F1",q:"2020 Topps Chrome Sapphire Tsunoda",meta:"Online exclusive \u00b7 Orange /25 and Padparadscha 1/1 confirmed by sales",cards:[
+  C("60","F2 \u00b7 Carlin \u00b7 Sapphire","Base",SAPP20)]},
+{set:"2021 Topps Chrome F1",q:"2021 Topps Chrome F1 Tsunoda",meta:"F1 rookie card year \u00b7 AlphaTauri",cards:[
+  C("173","F1 rookie card \u00b7 AlphaTauri","Base",CHROME21,true),
+  C("CA-YT","Chrome Autograph \u00b7 Hobby","Auto",AUTO21,true)]},
+{set:"2021 Topps Chrome Sapphire F1",q:"2021 Topps Chrome Sapphire Tsunoda",meta:"Sapphire rookie card \u00b7 Chartreuse /199 confirmed by sale",cards:[
+  C("173","F1 rookie card \u00b7 Sapphire","Base",SAPP21,true)]},
+{set:"2021 Topps Dynasty F1",q:"2021 Topps Dynasty F1 Tsunoda",meta:"Rookie-year Dynasty \u00b7 runs from recorded sales",
+ note:"Codes and print runs from recorded sales \u2014 expand via + Add.",cards:[
+  C("DAP-YT I\u2013III","Autograph Patch RC \u00b7 three variations","Auto",[P("Base",10),P("Red",5)],true),
+  C("SDD-TY","Autograph Dual Patch RC","Auto",[P("Red",5)],true),
+  C("AGJP-YT","Autograph Racing Glove Relic Jumbo RC","Auto",[P("1/1",1)],true),
+  C("YT","Autograph Suit Name Plate Patch Jumbo RC","Auto",[P("1/1",1)],true)]},
+{set:"2021 Topps Now F1",q:"Topps Now F1 Tsunoda 2021",meta:"Moment cards \u00b7 print runs from the Topps NOW checklist",cards:[
+  C("3","Picks up points in his F1 debut","Base",[P("Base",0,"print run 17,586")]),
+  C("18","Topps NOW moment card","Base",[P("Base",0,"print run 3,364")]),
+  C("88","Best finish of his rookie season","Base",[P("Base",0,"print run 3,710")])]},
+{set:"2022 Topps Chrome F1",q:"2022 Topps Chrome F1 Tsunoda",meta:"AlphaTauri \u00b7 base #61 (Sapphire confirmed by sale)",cards:[
+  C("61","Base card \u00b7 AlphaTauri","Base",CHROME22),
+  C("CAC-YT","Chrome Autograph \u00b7 Hobby","Auto",AUTO22)]},
+{set:"2022 Topps Chrome Sapphire F1",q:"2022 Topps Chrome Sapphire Tsunoda",meta:"Padparadscha 1/1 confirmed by sale",
+ note:"Colour tiers between base and Padparadscha \u2014 expand via + Add.",cards:[
+  C("61","Base card \u00b7 AlphaTauri \u00b7 Sapphire","Base",[P("Base Sapphire"),P("Padparadscha",1)])]},
+{set:"2022 Topps Dynasty F1",q:"2022 Topps Dynasty F1 Tsunoda",meta:"Runs from recorded sales \u2014 expand via + Add",cards:[
+  C("DAP-YTI","Autograph Patch","Auto",[P("1/1",1)]),
+  C("SDTRA-YTI","Single Driver Triple Relic Autograph","Auto",[P("Gold",1)])]},
+{set:"2022 Topps Now F1",q:"Topps Now F1 Tsunoda 2022",meta:"Moment card",cards:[
+  C("67","First Japanese driver to race on home soil since 2014","Base",[P("Base")])]},
+{set:"2023 career sets \u2014 expand via + Add",q:"Topps F1 Tsunoda 2023",meta:"AlphaTauri \u00b7 sale-confirmed cards seeded",cards:[
+  C("F1-13","National Convention wrapper redemption","Base",[P("SuperFractor",1)]),
+  C("\u2014","Eccellenza \u00b7 La Passione","Insert",[P("Base")]),
+  C("\u2014","2023 Chrome / Sapphire / Dynasty","Base",[P("Base")])]},
+{set:"2024 Topps Chrome F1",q:"2024 Topps Chrome F1 Tsunoda",meta:"RB",cards:[
+  C("17","F1 Drivers \u00b7 RB","Base",CHROME24),
+  C("180","Base card","Base",CHROME24),
+  C("CAC-TSU","Chrome Autograph","Auto",AUTO24),
+  C("CAM-10","Camber","Insert",[P("Base"),P("Green Refractor",99),P("SuperFractor",1)])]},
+{set:"2024 Topps Chrome LogoFractor F1",q:"2024 Topps Chrome LogoFractor Tsunoda",meta:"Same checklist, LogoFractor stock",cards:[
+  C("17","F1 Drivers \u00b7 LogoFractor","Base",LOGO)]},
+{set:"2024 Topps Chrome Sapphire F1",q:"2024 Topps Chrome Sapphire Tsunoda",meta:"Sapphire treatment of the 2024 checklist",cards:[
+  C("17","F1 Drivers \u00b7 Sapphire","Base",SAPP),
+  C("CAC-TSU","Sapphire Autograph","Auto",[P("Base Sapphire Auto"),P("Red",5)]),
+  C("HC-13","Helmet Collection \u00b7 Sapphire","Insert",[P("Base Sapphire"),P("Orange",25)])]},
+{set:"2024 Topps Dynasty F1",q:"2024 Topps Dynasty F1 Tsunoda",meta:"Runs from recorded sales \u2014 expand via + Add",cards:[
+  C("DAP-YTS II\u2013III","Autograph Patch \u00b7 variations","Auto",[P("Base",5),P("Numbered",2)]),
+  C("ARB-YTS","Autograph Relic Booklet","Auto",[P("Base",5),P("Numbered",2)]),
+  C("JRA-YTS","Jumbo Relic Autograph","Auto",[P("Base",5)]),
+  C("SDTRA-YTS","Single Driver Triple Relic Autograph","Auto",[P("Numbered",2)]),
+  C("CDRA-SAT","Constructor Team Dual Relic Auto \u00b7 with Ricciardo","Auto",[P("Base",10)]),
+  C("DARB-TR","Dual Autograph Relic Booklet \u00b7 with Ricciardo","Auto",[P("Black",2)])]},
+{set:"2024 Topps Finest F1",q:"2024 Topps Finest F1 Tsunoda",meta:"Runs from recorded sales \u2014 expand via + Add",cards:[
+  C("117","Die-Cut","Base",[P("Die-Cut Refractor",75)]),
+  C("SS-17","Slipstream","Insert",[P("Base")]),
+  C("F1R-TSU","Relic \u00b7 patch","Relic",[P("Base",99),P("Green Refractor",50)]),
+  C("FF-TSU","Finest Formulas \u00b7 patch","Relic",[P("Blue",75)]),
+  C("TSU","Intimidators Autograph","Auto",[P("Gold Refractor",5)])]},
+{set:"2024 Topps Now F1",q:"Topps Now F1 Tsunoda 2024",meta:"Moment card \u00b7 print run from the Topps NOW checklist",cards:[
+  C("9","Scores a point on home soil for the first time","Base",[P("Base",0,"print run 900")])]},
+{set:"2025 Topps Chrome F1",q:"2025 Topps Chrome F1 Tsunoda",meta:"Jan 2026 \u00b7 75th-anniversary flagship \u00b7 Red Bull",cards:[
+  C("2","F1 Drivers \u00b7 Oracle Red Bull Racing","Base",CHROME25),
+  C("164","F1 Duo \u00b7 with Verstappen","Base",CHROME25),
+  C("184","Base card","Base",CHROME25),
+  C("HC-3","Helmet Collection","Insert",INSERT25),
+  C("75-RBR","1975 Speed Wheels \u00b7 Red Bull Racing","Insert",[P("Base"),P("Black Refractor",10)])]},
+{set:"2025 Topps Chrome LogoFractor F1",q:"2025 Topps Chrome LogoFractor Tsunoda",meta:"Mega box exclusive",cards:[
+  C("2","F1 Drivers \u00b7 LogoFractor","Base",LOGO25),
+  C("HC-3","Helmet Collection \u00b7 LogoFractor","Insert",LOGO25)]},
+{set:"2025 Topps Chrome Sapphire F1",q:"2025 Topps Chrome Sapphire Tsunoda",meta:"Feb 2026 \u00b7 premium Sapphire \u00b7 his record card",
+ note:"Ladder mirrors the verified 2025 Sapphire structure \u2014 verify vs odds sheet.",cards:[
+  C("2","F1 Drivers \u00b7 Sapphire","Base",SAPP25),
+  C("HC-3","Helmet Collection \u00b7 Sapphire","Insert",[P("Base Sapphire"),P("Padparadscha",1)])]},
+{set:"2025 Topps Dynasty F1",q:"2025 Topps Dynasty F1 Tsunoda",meta:"Runs from recorded sales \u2014 expand via + Add",cards:[
+  C("DAP-YTS I\u2013IV","Patch Autograph \u00b7 four variations","Auto",[P("Black",2)]),
+  C("SDDRA-YTS","Single Driver Dual Relic Autograph","Auto",[P("Base",10),P("1/1",1)]),
+  C("SDTRA-YTSI","Single Driver Triple Relic Autograph","Auto",[P("Black",2)]),
+  C("DAF-YTS","Autographed Suit Zipper","Auto",[P("Base",5)]),
+  C("AFJPV-YTS","Suit Zipper Jumbo Patch Autograph","Auto",[P("1/1",1)])]},
+{set:"2025 Topps Lights Out F1",q:"2025 Topps Lights Out Tsunoda",meta:"Base and Drivers Autographs on the checklist",cards:[
+  C("\u2014","Base Set \u2014 Drivers \u00b7 Red Bull","Base",LIGHTS25),
+  C("\u2014","Drivers Autographs","Auto",LIGHTSAUTO25)]},
+{set:"2025 Topps Now F1",q:"Topps Now F1 Tsunoda 2025",meta:"Moment cards \u00b7 print runs from the Topps NOW checklist",cards:[
+  C("29","Topps NOW moment card \u00b7 Oracle Red Bull Racing","Base",[P("Base",0,"print run 1,190"),P("Gold Foil",50),P("Orange Foil",25),P("Black Foil",10),P("Red Foil",5),P("FoilFractor",1)]),
+  C("53","Topps NOW moment card \u00b7 Oracle Red Bull Racing","Base",[P("Base",0,"print run 1,312")])]},
+{set:"Other Topps \u2014 expand via + Add",q:"Topps Tsunoda",meta:"Fanatics Fest \u00b7 Turbo Attax \u00b7 flagship",cards:[
+  C("IFI-11","2025 Fanatics Fest NYC \u00b7 I Love F1","Insert",[P("Numbered",25)]),
+  C("\u2014","Turbo Attax base + LE variants","Base",[P("Base")]),
+  C("\u2014","2025 Topps Formula 1 flagship base + parallels","Base",[P("Base")])]}
   ]
 },
 {
