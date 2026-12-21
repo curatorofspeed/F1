@@ -84,6 +84,34 @@
    "aspect": "Sport:{Basketball}",
    "pages": 3,
    "ttl": 240
+  },
+  "cb1": {
+   "q": "(mcgregor, jon jones, the rock, dana white, rhea ripley, topuria, cody rhodes, alex pereira, cena)",
+   "cat": "261328",
+   "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "cb2": {
+   "q": "(muhammad ali, mike tyson, makhachev, reigns, cm punk, o'malley, pacquiao, jake paul, canelo, hogan)",
+   "cat": "261328",
+   "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "cb3": {
+   "q": "(royce gracie, rousey, georges, andre the giant, undertaker, steve austin, khabib, mayweather)",
+   "cat": "261328",
+   "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
+   "pages": 3,
+   "ttl": 240
+  },
+  "cb4": {
+   "q": "(jack johnson, ric flair, lesnar, joe louis, marciano, anderson silva)",
+   "cat": "261328",
+   "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
+   "pages": 3,
+   "ttl": 240
   }
  },
  "new": {
@@ -133,6 +161,18 @@
     "q": "(auto, autograph, signed) (ohtani, aaron judge, skenes, trout, witt, roman anthony, de la cruz)",
     "cat": "261328",
     "aspect": "Sport:{Baseball}"
+   }
+  ],
+  "combat": [
+   {
+    "q": "(superfractor, 1/1, printing plate) (mcgregor, jon jones, the rock, dana white, rhea ripley)",
+    "cat": "261328",
+    "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}"
+   },
+   {
+    "q": "(auto, autograph, signed) (mcgregor, jon jones, the rock, dana white, rhea ripley, topuria)",
+    "cat": "261328",
+    "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}"
    }
   ]
  },
