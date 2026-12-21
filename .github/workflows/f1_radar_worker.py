@@ -554,11 +554,21 @@ class GoldinAdapter(Adapter):
             "ends_at": lot.get("end_timestamp") or None,
             "sale_type": "buy_now" if lot.get("auction_type") == "Fixed_Price" else "auction",
             "bids": (int(lot["number_of_bids"]) if lot.get("number_of_bids") else None),
-            "image_url": (f"{self.IMG_BASE}/{lid}/{pimg}@1x" if (lid and pimg) else None),
+            "image_url": self._img(lid, pimg),
             # Goldin's overtime state is "Extended_Bidding" — still open, still a live bid
             "live": status in ("live", "open", "active", "") or "extend" in status,
             "premium": lot.get("buyer_premium"),
         }
+
+    def _img(self, lid, pimg):
+        """a lot's photo: <lot path>/<image name>@1x -- or, when PSA hosts the photo, the image name is already its full
+        address ("https://d1htnxwo4o0jhw.cloudfront.net/cert/.../small/x.jpg") and is the photo as it is. Gluing the lot
+        path onto those made 37 broken photos in f1_sales (mended Dec 2026 by tools/fix_goldin_images.py)."""
+        if not pimg:
+            return None
+        if re.match(r"https?://", str(pimg)):
+            return re.sub(r"@1x$", "", str(pimg))
+        return f"{self.IMG_BASE}/{lid}/{pimg}@1x" if lid else None
 
     def _render_fallback(self, driver: dict) -> list[Sale]:
         """Playwright render path — only used if the direct API call fails."""
@@ -1474,8 +1484,13 @@ def selftest():
                    sale_date=it["sale_date"], sale_type=it["sale_type"], bids=it["bids"], ends_at=it["ends_at"])
     l2 = (s and s.driver_id == "antonelli" and s.is_rookie and s.set_name == "Topps Chrome"
           and s.price_usd == 275 and s.ends_at == "2026-07-03T02:00:00Z")
+    # a photo PSA hosts: Goldin's primary_image_name is already the address, used as it is
+    psa_lot = dict(real_lot, primary_image_name="https://d1htnxwo4o0jhw.cloudfront.net/cert/141765764/small/-iig0cg9LkiKve65oCt9ng.jpg")
+    it2 = GoldinAdapter()._lot_to_item(psa_lot)
+    l3 = bool(it2) and it2["image_url"] == "https://d1htnxwo4o0jhw.cloudfront.net/cert/141765764/small/-iig0cg9LkiKve65oCt9ng.jpg"
     for label, cond in [("_lot_to_item maps fields", bool(l1)),
-                        ("build_sale matches driver/RC/set", bool(l2))]:
+                        ("build_sale matches driver/RC/set", bool(l2)),
+                        ("a PSA-hosted photo keeps its own address", l3)]:
         ok &= cond
         print(f"{'PASS' if cond else 'FAIL'}  [goldin] {label}")
     # upsert must never send status: re-seeing an approved lot would un-approve it
