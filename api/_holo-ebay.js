@@ -70,8 +70,8 @@ const HOLO = {
   y3: { q: 'yugioh (red-eyes, exodia, forbidden, kuriboh, jinzo, summoned, gaia, luster, envoy, emperor)', cat: '183454', pages: 2 },
   y4: { q: 'yugioh (slifer, obelisk, ra, ultimate, paladin, relinquished, restrict, buster, skull, chaos)', cat: '183454', pages: 2 },
   y5: { q: 'yugioh (reborn, greed, raigeki, heart, mirror, cylinder, sanctity, virus, sarcophagus, orichalcos)', cat: '183454', pages: 2 },
-  y6: { q: 'yugioh (volstgalph, stein, doomcaliber, librarian, mechanicalchacer, necroface, vice, formula, duster)', cat: '183454' },
-  y7: { q: 'yugioh (stardust, fairy, majestic, rose, archfiend, neos, cyber, chimeratech, eatos)', cat: '183454', pages: 2 },
+  y6: { q: 'yugioh (volstgalph, stein, doomcaliber, librarian, mechanicalchacer, necroface, vice, duster)', cat: '183454' },
+  y7: { q: 'yugioh (stardust, fairy, majestic, rose, archfiend, neos, cyber, chimeratech, eatos, formula)', cat: '183454', pages: 2 },
   y8: { q: 'yugioh (utopia, ash, accesscode, alternative, morphing, injection, yata, tri-horned, wizard)', cat: '183454', pages: 2 }
 };
 const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
