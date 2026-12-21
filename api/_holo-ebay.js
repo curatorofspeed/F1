@@ -52,16 +52,17 @@ const HOLO = {
   o6: { q: 'one piece (mihawk, crocodile, doflamingo, koby, garp, kuzan, sakazuki, borsalino, marco)', cat: '183454' },
   o7: { q: 'one piece (roger, rayleigh, xebec, oden, enel, shirahoshi, rebecca, carrot, perona, vivi)', cat: '183454' },
   o8: { q: 'one piece (smoker, tashigi, lucci, vegapunk, moria, kuma, killer, dragon, koala, reiju)', cat: '183454' },
-  // Magic (holocardindex.com/magic/): eBay's Magic: The Gathering individual cards category; the cards in
-  // HoloIndex/tools/data/magic.json, by their most distinctive words (Holo's matcher keeps only the followed cards)
-  m1: { q: 'black lotus', cat: '38292', pages: 2 },
-  m2: { q: 'mox (pearl, sapphire, jet, ruby, emerald, diamond)', cat: '38292', pages: 3 },
-  m3: { q: '(ancestral, timetwister, alexandria, bazaar, tabernacle, juzam, candelabra, workshop)', cat: '38292', pages: 2 },
-  m4: { q: '(underground, volcanic, tropical, tundra, bayou, badlands, plateau, savannah, scrubland, taiga)', cat: '38292', pages: 2 },
-  m5: { q: '(cradle, monolith, moat, drain, necropotence, imperial, chaos, wheel, walk)', cat: '38292', pages: 2 },
-  m6: { q: '(ring, jace, ragavan, sheoldred, bowmasters, liliana, elesh, atraxa, ugin)', cat: '38292' },
-  m7: { q: '(doubling, smothering, rhystic, crypt, demonic, cyclonic, will, plowshares, counterspell)', cat: '38292', pages: 2 },
-  m8: { q: '(birds, bolt, ritual, wrath, shivan, serra, pit, sengir, llanowar, mahamoti, lion)', cat: '38292', pages: 2 }
+  // Magic (holocardindex.com/magic/): CCG Individual Cards like Pokémon (the Browse API ignores the old MTG category
+  // 38292), "mtg" or "magic" plus the cards in HoloIndex/tools/data/magic.json by their most distinctive words
+  // (Holo's matcher keeps only the followed cards)
+  m1: { q: '(mtg, magic) black lotus', cat: '183454', pages: 2 },
+  m2: { q: '(mtg, magic) mox (pearl, sapphire, jet, ruby, emerald, diamond)', cat: '183454', pages: 3 },
+  m3: { q: '(mtg, magic) (ancestral, timetwister, alexandria, bazaar, tabernacle, juzam, candelabra, workshop)', cat: '183454', pages: 2 },
+  m4: { q: 'mtg (underground, volcanic, tropical, tundra, bayou, badlands, plateau, savannah, scrubland, taiga)', cat: '183454', pages: 2 },
+  m5: { q: '(mtg, magic) (cradle, monolith, moat, drain, necropotence, imperial, chaos, wheel, walk)', cat: '183454', pages: 2 },
+  m6: { q: '(mtg, magic) (ring, jace, ragavan, sheoldred, bowmasters, liliana, elesh, atraxa, ugin)', cat: '183454' },
+  m7: { q: 'mtg (doubling, smothering, rhystic, crypt, demonic, cyclonic, will, plowshares, counterspell)', cat: '183454', pages: 2 },
+  m8: { q: '(mtg, magic) (birds, bolt, ritual, wrath, shivan, serra, pit, sengir, llanowar, mahamoti, lion)', cat: '183454', pages: 2 }
 };
 const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
 
