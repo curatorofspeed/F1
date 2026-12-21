@@ -1,7 +1,7 @@
 // =============================================================================
 //  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/)
+//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/)
 //    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
 //        listed_at, img, url }] }
 //
@@ -16,7 +16,7 @@
 //  the One Piece characters in HoloIndex/tools/data/onepiece.json (Luffy on his own), same category and rules.
 //
 //  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy), plus One Piece's
-//  7 x 4 + 1 x 6 (~270). Calls draw on the
+//  7 x 4 + 1 x 6 (~270), plus Magic's 8 keys at 1-4 pages (~140). Calls draw on the
 //  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
 //  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
 //
@@ -51,7 +51,17 @@ const HOLO = {
   o5: { q: 'one piece (teach, blackbeard, whitebeard, newgate, linlin, katakuri, pudding, kid)', cat: '183454' },
   o6: { q: 'one piece (mihawk, crocodile, doflamingo, koby, garp, kuzan, sakazuki, borsalino, marco)', cat: '183454' },
   o7: { q: 'one piece (roger, rayleigh, xebec, oden, enel, shirahoshi, rebecca, carrot, perona, vivi)', cat: '183454' },
-  o8: { q: 'one piece (smoker, tashigi, lucci, vegapunk, moria, kuma, killer, dragon, koala, reiju)', cat: '183454' }
+  o8: { q: 'one piece (smoker, tashigi, lucci, vegapunk, moria, kuma, killer, dragon, koala, reiju)', cat: '183454' },
+  // Magic (holocardindex.com/magic/): eBay's Magic: The Gathering individual cards category; the cards in
+  // HoloIndex/tools/data/magic.json, by their most distinctive words (Holo's matcher keeps only the followed cards)
+  m1: { q: 'black lotus', cat: '38292', pages: 2 },
+  m2: { q: 'mox (pearl, sapphire, jet, ruby, emerald, diamond)', cat: '38292', pages: 3 },
+  m3: { q: '(ancestral, timetwister, alexandria, bazaar, tabernacle, juzam, candelabra, workshop)', cat: '38292', pages: 2 },
+  m4: { q: '(underground, volcanic, tropical, tundra, bayou, badlands, plateau, savannah, scrubland, taiga)', cat: '38292', pages: 2 },
+  m5: { q: '(cradle, monolith, moat, drain, necropotence, imperial, chaos, wheel, walk)', cat: '38292', pages: 2 },
+  m6: { q: '(ring, jace, ragavan, sheoldred, bowmasters, liliana, elesh, atraxa, ugin)', cat: '38292' },
+  m7: { q: '(doubling, smothering, rhystic, crypt, demonic, cyclonic, will, plowshares, counterspell)', cat: '38292', pages: 2 },
+  m8: { q: '(birds, bolt, ritual, wrath, shivan, serra, pit, sengir, llanowar, mahamoti, lion)', cat: '38292', pages: 2 }
 };
 const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
 
