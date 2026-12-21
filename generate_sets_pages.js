@@ -670,7 +670,7 @@ ${cards}
   const trackIds = Object.keys(pages).filter(id => drivers[id]).slice(0, 10);
   const tracker = `<section class="card pad sx-trk" aria-labelledby="h-trk">
   <div><p class="label">Collection trackers</p><h2 id="h-trk">Track your own run</h2><p>Every Topps parallel for ${Object.keys(pages).length} drivers: tick what you own, see what’s left to chase and climb the collector leaderboard. Saved on your device, no sign-up.</p></div>
-  <div class="sx-trk-l">${trackIds.map(id => `<a class="chip" href="/${esc(pages[id])}">${esc(drivers[id].name)}</a>`).join('')}<a class="more" href="/#checklists">All driver checklists &rarr;</a></div>
+  <div class="sx-trk-l">${trackIds.map(id => `<a class="chip" href="/${esc(pages[id])}">${esc(drivers[id].name)}</a>`).join('')}<a class="more" href="/#drivers">All driver checklists &rarr;</a></div>
 </section>`;
 
   const body = `<div class="view-head">

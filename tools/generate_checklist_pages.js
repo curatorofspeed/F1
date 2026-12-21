@@ -2676,11 +2676,11 @@ for(const d of DRIVERS){
       jsonld:{'@context':'https://schema.org','@graph':[
         {'@type':'WebPage',name:`${d.full} Card Checklist & Collection Tracker`,url:canonical,isPartOf:{'@type':'WebSite',name:'F1 Card Index',url:SITE+'/'}},
         {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'F1 Card Index',item:SITE+'/'},
-          {'@type':'ListItem',position:2,name:'Driver checklists',item:SITE+'/#checklists'},{'@type':'ListItem',position:3,name:d.full,item:canonical}]}]},
-      crumbs:[['Driver checklists','/#checklists'],[d.full,'']],current:'',nav:'checklists',bodyAttrs:`data-driver="${id}"`})+
+          {'@type':'ListItem',position:2,name:'Drivers & checklists',item:SITE+'/#drivers'},{'@type':'ListItem',position:3,name:d.full,item:canonical}]}]},
+      crumbs:[['Drivers & checklists','/#drivers'],[d.full,'']],current:'',nav:'drivers',bodyAttrs:`data-driver="${id}"`})+
     PARTS.ICONS+'\n'+fill(TPL.body)+'\n'+PARTS.VIEWER+'\n'+
     `<script type="application/json" id="ckx">${JSON.stringify({top:curated.slice(0,8),who,photo}).replace(/</g,'\\u003c')}</script>`+
-    SHELL.close({scripts:[fill(TPL.script),'<script src="/nl-signup.js" defer></script>','<script src="/sets/market.js" defer></script>',
+    SHELL.close({tab:'drivers',scripts:[fill(TPL.script),'<script src="/nl-signup.js" defer></script>','<script src="/sets/market.js" defer></script>',
       '<script src="/sets/set-page.js" defer></script>','<script src="/checklist-page.js" defer></script>']});
   const dest=path.join(__dirname,'..',d.slug+'.html');
   fs.writeFileSync(dest,out);

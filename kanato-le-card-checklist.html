@@ -154,7 +154,7 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
   .search kbd{display:none}
   main{padding:20px 16px 32px}
   .foot{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{display:grid;justify-items:center;gap:3px;text-decoration:none;color:var(--muted);font:600 10px var(--sans);border-radius:10px;padding:6px 0;font-size:min(10px,2.55vw);letter-spacing:-.01em;white-space:nowrap}
   .tabbar svg{width:21px;height:21px}
   .tabbar a[aria-current="page"]{color:var(--txt)}
@@ -492,7 +492,7 @@ main:focus,main:focus-visible{outline:none}
   .readout b{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){.setpage .eshop-t:hover{transform:none}#spectrum i,.setbar i,.caret{transition:none}}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Kanato Le Card Checklist & Collection Tracker","url":"https://www.f1cardindex.com/kanato-le-card-checklist","isPartOf":{"@type":"WebSite","name":"F1 Card Index","url":"https://www.f1cardindex.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"F1 Card Index","item":"https://www.f1cardindex.com/"},{"@type":"ListItem","position":2,"name":"Driver checklists","item":"https://www.f1cardindex.com/#checklists"},{"@type":"ListItem","position":3,"name":"Kanato Le","item":"https://www.f1cardindex.com/kanato-le-card-checklist"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Kanato Le Card Checklist & Collection Tracker","url":"https://www.f1cardindex.com/kanato-le-card-checklist","isPartOf":{"@type":"WebSite","name":"F1 Card Index","url":"https://www.f1cardindex.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"F1 Card Index","item":"https://www.f1cardindex.com/"},{"@type":"ListItem","position":2,"name":"Drivers & checklists","item":"https://www.f1cardindex.com/#drivers"},{"@type":"ListItem","position":3,"name":"Kanato Le","item":"https://www.f1cardindex.com/kanato-le-card-checklist"}]}]}</script>
 </head>
 <body class="shell" data-driver="kanatole">
 <a class="skip" href="#main">Skip to content</a>
@@ -501,7 +501,6 @@ main:focus,main:focus-visible{outline:none}
   <symbol id="i-sales" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
   <symbol id="i-auctions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></symbol>
   <symbol id="i-drivers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
-  <symbol id="i-checklists" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
   <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-sell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></symbol>
@@ -528,8 +527,7 @@ main:focus,main:focus-visible{outline:none}
         <a data-nav="auctions" href="/#auctions"><svg><use href="#i-auctions"/></svg>Live auctions</a>
         <a data-nav="ones" href="/#ones"><svg><use href="#i-ones"/></svg>One of ones</a>
         <a data-nav="autos" href="/#autos"><svg><use href="#i-autos"/></svg>Autographs</a>
-        <a data-nav="drivers" href="/#drivers"><svg><use href="#i-drivers"/></svg>Drivers</a>
-        <a data-nav="checklists" href="/#checklists" aria-current="page"><svg><use href="#i-checklists"/></svg>Checklists</a>
+        <a data-nav="drivers" href="/#drivers" aria-current="page"><svg><use href="#i-drivers"/></svg>Drivers &amp; checklists</a>
       </div>
     </nav>
     <nav aria-label="Collect">
@@ -557,7 +555,7 @@ main:focus,main:focus-visible{outline:none}
     <header class="top"><div class="top-in">
       <a class="m-brand" href="/"><svg class="m-helmet" viewBox="0 0 947 850" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M464,6 522,7 576,14 626,26 670,41 718,64 758,90 782,108 802,127 836,164 859,198 869,214 882,240 891,264 894,267 900,267 908,271 914,278 919,294 918,298 914,301 782,305 780,306 622,313 614,315 604,319 593,330 586,344 585,354 586,360 627,468 629,476 637,490 652,505 668,514 762,544 846,567 912,583 934,587 940,592 941,602 939,610 934,618 924,622 916,622 850,606 760,581 698,562 644,544 628,536 616,528 607,518 598,506 587,482 566,422 561,414 554,407 548,403 540,401 330,401 318,394 313,386 312,376 336,272 344,258 358,251 362,250 582,251 584,252 668,254 670,255 706,256 706,257 772,260 772,261 804,262 804,263 853,264 806,249 742,232 696,222 642,213 584,206 540,203 540,202 526,202 526,201 512,201 512,200 388,196 380,190 375,182 375,172 380,148 380,142 377,130 368,117 358,111 350,109 184,109 198,98 246,68 282,50 318,35 356,23 396,14 436,8 464,7ZM46,337 268,337 280,341 287,350 288,366 272,454 272,460 267,472 258,480 250,483 20,483 16,482 8,474 6,470 8,436 15,386 23,352 32,342ZM322,444 524,444 526,445 534,449 540,456 553,492 568,526 574,536 590,551 598,557 610,562 612,562 624,567 628,567 720,598 908,656 912,660 915,666 914,680 879,748 835,826 826,835 816,841 806,844 790,844 744,833 672,813 542,782 418,759 338,748 280,743 272,739 265,732 264,718 275,656 280,646 288,638 292,635 298,633 524,633 534,628 538,624 540,618 541,608 540,600 536,594 528,590 304,590 294,586 286,578 284,572 284,562 299,480 300,468 305,456 312,448ZM26,526 244,526 252,529 256,532 261,540 262,552 253,604 247,652 243,660 234,669 226,672 52,672 44,669 36,662 30,644 21,608 11,550 11,540 13,534 20,528Z"/><path class="lg-r" d="M138,150 318,150 324,153 330,158 332,162 333,174 320,222 308,274 303,284 294,292 284,296 54,296 50,295 46,290 45,286 46,282 73,228 91,200 117,164 128,154Z"/></svg>F1 <span class="red">Card Index</span></a>
       <a class="m-new" href="/sets/2026-topps-composite-f1"><svg class="m-new-ic" aria-hidden="true"><use href="#i-new"/></svg><span class="nav-tag">New</span><span><span class="m-new-yr">2026 </span>Composite</span></a>
-      <div class="crumb"><a href="/">The Index</a> &nbsp;/&nbsp; <a href="/#checklists">Driver checklists</a> &nbsp;/&nbsp; <b>Kanato Le</b></div>
+      <div class="crumb"><a href="/">The Index</a> &nbsp;/&nbsp; <a href="/#drivers">Drivers &amp; checklists</a> &nbsp;/&nbsp; <b>Kanato Le</b></div>
       <div class="search" role="search">
         <svg class="mag" aria-hidden="true"><use href="#i-search"/></svg>
         <label class="vh" for="q">Search drivers</label>
@@ -581,7 +579,7 @@ main:focus,main:focus-visible{outline:none}
 <div class="ck-app">
 <div class="setpage sp ck" style="--lc:#C2464F">
 <header class="sp-head">
-  <a class="back" href="/#checklists">&larr; All driver checklists</a>
+  <a class="back" href="/#drivers">&larr; All driver checklists</a>
   <p class="sp-eyebrow"><i aria-hidden="true"></i>Card checklist · F3 · #KL</p>
   <h1>Kanato Le</h1>
   <ul class="sp-facts"><li><svg aria-hidden="true"><use href="#i-cards"/></svg><b>72</b> variations</li><li><svg aria-hidden="true"><use href="#i-layers"/></svg><b>3</b> sets</li><li><svg aria-hidden="true"><use href="#i-ones"/></svg><b>4</b> one-of-ones</li><li><svg aria-hidden="true"><use href="#i-cal"/></svg>Rookie 2026</li></ul>
@@ -776,8 +774,7 @@ main:focus,main:focus-visible{outline:none}
   <a data-nav="auctions" href="/#auctions"><svg aria-hidden="true"><use href="#i-auctions"/></svg>Auctions</a>
   <a data-nav="ones" href="/#ones"><svg aria-hidden="true"><use href="#i-ones"/></svg>1/1s</a>
   <a data-nav="autos" href="/#autos"><svg aria-hidden="true"><use href="#i-autos"/></svg>Autos</a>
-  <a data-nav="drivers" href="/#drivers"><svg aria-hidden="true"><use href="#i-drivers"/></svg>Drivers</a>
-  <a data-nav="checklists" href="/#checklists" aria-current="page"><svg aria-hidden="true"><use href="#i-checklists"/></svg>Checklists</a>
+  <a data-nav="drivers" href="/#drivers" aria-current="page"><svg aria-hidden="true"><use href="#i-drivers"/></svg>Drivers</a>
 </nav>
 
 <script src="/index-data.js" defer></script>

@@ -202,14 +202,14 @@ ${p.content}
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'F1 Card Index', item: SITE + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Drivers', item: SITE + '/#drivers' },
+      { '@type': 'ListItem', position: 2, name: 'Drivers & checklists', item: SITE + '/#drivers' },
       { '@type': 'ListItem', position: 3, name: name, item: canonical }] }
   ];
   if (p.head.itemList) graph.push(p.head.itemList);
   return SHELL.open({
       title: p.head.title, desc: p.head.desc, canonical, css: PARTS.LAYOUT_CSS + CSS,
       jsonld: { '@context': 'https://schema.org', '@graph': graph },
-      crumbs: [['Drivers', '/#drivers'], [name + ' price guide', '']], current: '', nav: 'drivers', bodyAttrs: `data-driver="${h(id)}"`
+      crumbs: [['Drivers & checklists', '/#drivers'], [name + ' price guide', '']], current: '', nav: 'drivers', bodyAttrs: `data-driver="${h(id)}"`
     }) + PARTS.ICONS + '\n' +
     `<div class="setpage sp pg" style="--lc:${color}">\n${header}\n${rail}\n${body}\n</div>\n` + PARTS.VIEWER + '\n' +
     `<script type="application/json" id="pgsrc">${json({ itemList: p.head.itemList, top: p.top })}</script>\n` +

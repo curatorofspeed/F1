@@ -588,6 +588,26 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
 .center{display:flex;justify-content:center}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
 .sets-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;border-left:4px solid var(--gold)}
+/* Drivers & checklists: the collector leaderboard (folded; the summary shows P1) beside the set checklists link */
+.dx-band{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:0 0 20px}
+.dx-lb>summary,.dx-sets{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;min-height:66px;padding:12px 16px;color:inherit;text-decoration:none;cursor:pointer}
+.dx-lb>summary{list-style:none;border-radius:var(--r)}
+.dx-lb>summary::-webkit-details-marker{display:none}
+.dx-lb>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dx-sets{border-left:4px solid var(--gold)}
+.dx-lb:hover,.dx-sets:hover{border-color:var(--muted)}
+.dx-sets:hover{border-left-color:var(--gold)}
+.dx-band .dx-k{display:block;margin:0;font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-wrap:wrap}
+.dx-v{display:block;margin-top:5px;font-size:14px;font-weight:600;line-height:1.35}
+.dx-v .pts{color:var(--gold);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dx-v .dx-m{color:var(--muted);font-weight:500}
+.dx-go{display:grid;place-items:center;width:18px;font-size:16px;line-height:1;color:var(--gold)}
+.dx-lb .dx-go::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-2) var(--ease)}
+.dx-lb[open]{grid-column:1/-1}
+.dx-lb[open] .dx-go::after{transform:translateY(2px) rotate(-135deg)}
+.dx-body{padding:0 16px 14px}
+@media (max-width:760px){.dx-band{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media (prefers-reduced-motion:reduce){.dx-lb .dx-go::after{transition:none}}
 /* the new-release card: box photo, then the text and its buttons */
 .rel-cta{display:grid;grid-template-columns:164px minmax(0,1fr);align-items:center;gap:8px 24px}
 .rel-box{display:block}
@@ -683,7 +703,7 @@ select,.field{font:inherit;color:var(--txt);background:var(--panel);border:1px s
   .search kbd{display:none}
   main{padding:20px 16px 32px}
   .foot{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{display:grid;justify-items:center;gap:3px;padding:6px 2px;text-decoration:none;color:var(--muted);font:600 10px var(--sans);border-radius:10px}
   .tabbar a{padding:6px 0;font-size:min(10px,2.55vw);letter-spacing:-.01em;white-space:nowrap}   /* seven tabs: "Checklists" fits a 320px phone */
   .tabbar svg{width:21px;height:21px}
@@ -823,7 +843,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <symbol id="i-sales" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
   <symbol id="i-auctions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></symbol>
   <symbol id="i-drivers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
-  <symbol id="i-checklists" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
   <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-sell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></symbol>
@@ -851,8 +870,7 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <a data-nav="auctions" href="#auctions"><svg><use href="#i-auctions"/></svg>Live auctions</a>
         <a data-nav="ones" href="#ones"><svg><use href="#i-ones"/></svg>One of ones</a>
         <a data-nav="autos" href="#autos"><svg><use href="#i-autos"/></svg>Autographs</a>
-        <a data-nav="drivers" href="#drivers"><svg><use href="#i-drivers"/></svg>Drivers</a>
-        <a data-nav="checklists" href="#checklists"><svg><use href="#i-checklists"/></svg>Checklists</a>
+        <a data-nav="drivers" href="#drivers"><svg><use href="#i-drivers"/></svg>Drivers &amp; checklists</a>
       </div>
     </nav>
     <nav aria-label="Collect">
@@ -1101,9 +1119,17 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <div class="view-head">
           <div>
             <p class="eyebrow">From the grid to the next generation</p>
-            <h1 id="h-drivers" tabindex="-1">The driver index</h1>
-            <p class="lede">Every driver’s market board — record sales, top 10 and live listings — plus checklists and price guides.</p>
+            <h1 id="h-drivers" tabindex="-1">Drivers &amp; checklists</h1>
+            <p class="lede">Every driver’s market board and collection checklist: record sales, top 10 and live listings, plus every Topps parallel to tick off. Checklist progress saves on this device.</p>
           </div>
+        </div>
+        <div class="dx-band">
+          <details class="card dx-lb" id="clLbSec">
+            <summary><span><h2 class="dx-k">Collector leaderboard</h2><span class="dx-v" id="clLbLead">Collectors ranked by the rarity of what they own</span></span><span class="dx-go" aria-hidden="true"></span></summary>
+            <div class="dx-body lbx"><div class="holders"><ol id="clLb"></ol></div>
+              <p class="lbx-note">Ranked by rarity across every driver checklist: a 1/1 is 500 points, a /5 100, a /25 20, a base card 1. Open a driver&rsquo;s checklist below, tick what you own and press &#127942; Join to appear here.</p></div>
+          </details>
+          <a class="card dx-sets" href="/sets"><span><span class="dx-k">Set checklists</span><span class="dx-v">Every Topps F1 set since 2020</span></span><span class="dx-go" aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="toolbar">
           <div class="chips" role="group" aria-label="Filter by driver group" id="drvTier"></div>
@@ -1280,34 +1306,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
         <div id="autosNl"></div>
       </section>
 
-      <section data-view="checklists" aria-labelledby="h-checklists" hidden>
-        <div class="view-head">
-          <div>
-            <p class="eyebrow">Track the cards, chase the rainbow</p>
-            <h1 id="h-checklists" tabindex="-1">Checklists</h1>
-            <p class="lede">Driver collection trackers with every Topps parallel — your progress saves on this device.</p>
-          </div>
-        </div>
-        <section class="sec" id="clLbSec" aria-labelledby="h-cllb" style="margin-top:0;margin-bottom:22px">
-          <div class="sec-h"><h2 id="h-cllb">Collector leaderboard</h2><span class="label" id="clLbSub">Overall &middot; self-reported</span></div>
-          <div class="card pad lbx"><div class="holders"><ol id="clLb"></ol></div>
-            <p class="lbx-note">Ranked by rarity across every driver checklist: a 1/1 is 500 points, a /5 100, a /25 20, a base card 1. Open a driver&rsquo;s checklist below, tick what you own and press &#127942; Join to appear here.</p></div>
-        </section>
-        <div class="card pad sets-cta">
-          <div>
-            <h2>Set checklists</h2>
-            <p class="race-meta" style="margin:6px 0 0">Base sets, every parallel with its print run, autographs and inserts for every Topps F1 set since 2020 — now with what each set’s cards actually sell for.</p>
-          </div>
-          <a class="btn" href="/sets">Browse set checklists &rarr;</a>
-        </div>
-        <div class="toolbar">
-          <div class="chips" role="group" aria-label="Filter by driver group" id="clTier"></div>
-        </div>
-        <p class="count" id="clCount" aria-live="polite"></p>
-        <div class="drivers" id="clGrid"></div>
-        <div id="clNl"></div>
-      </section>
-
     </main>
 
     <footer class="foot">
@@ -1330,7 +1328,6 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
   <a data-nav="ones" href="#ones"><svg aria-hidden="true"><use href="#i-ones"/></svg>1/1s</a>
   <a data-nav="autos" href="#autos"><svg aria-hidden="true"><use href="#i-autos"/></svg>Autos</a>
   <a data-nav="drivers" href="#drivers"><svg aria-hidden="true"><use href="#i-drivers"/></svg>Drivers</a>
-  <a data-nav="checklists" href="#checklists"><svg aria-hidden="true"><use href="#i-checklists"/></svg>Checklists</a>
 </nav>
 
 <script src="/index-data.js"></script>
@@ -1596,7 +1593,6 @@ const NL_STRIPS=[
   ['#onesNl','ones','New one-of-ones, every Friday'],
   ['#autosNl','autos','New autographs, every Friday'],
   ['#drvNl','drivers','The whole grid\u2019s market, every Friday'],
-  ['#clNl','checklists','New checklists and the week\u2019s sales, every Friday'],
 ];
 const nlSubscribed=()=>{try{return !!localStorage.getItem('f1ci_subscribed');}catch(e){return false;}};
 function nlStrip(el,source,title){
@@ -2298,9 +2294,10 @@ function renderOverallLb(){
   clLbDone=Date.now();
   sbGet('/rest/v1/f1_leaderboard_overall?select=handle,points,owned,ones,drivers,verified&order=points.desc,updated_at.asc&limit=10').then(rows=>{
     rows=Array.isArray(rows)?rows:[];
-    $('#clLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,'#checklists',x.drivers+' driver'+(x.drivers===1?'':'s')+' \u00b7 '+x.owned+' cards \u00b7 '+x.ones+' 1/1'+(x.ones===1?'':'s')+(x.verified?' \u00b7 <span class="vfc">\u2713 '+x.verified+' verified</span>':''))).join(''):
+    $('#clLb').innerHTML=rows.length?rows.map((x,i)=>lbRow(x,i,'#drivers',x.drivers+' driver'+(x.drivers===1?'':'s')+' \u00b7 '+x.owned+' cards \u00b7 '+x.ones+' 1/1'+(x.ones===1?'':'s')+(x.verified?' \u00b7 <span class="vfc">\u2713 '+x.verified+' verified</span>':''))).join(''):
       '<li class="lbx-empty">No collectors yet &mdash; be the first.</li>';
-    $('#clLbSub').textContent=rows.length?'Top '+rows.length+' overall · self-reported':'Overall · self-reported';
+    $('#clLbLead').innerHTML=rows.length?'P1 <b>@'+esc(rows[0].handle)+'</b> &middot; <span class="pts">'+Number(rows[0].points).toLocaleString('en-US')+' pts</span>'+
+      ' <span class="dx-m">&middot; self-reported</span>':'No collectors yet &mdash; be the first';
   });
 }
 
@@ -2668,12 +2665,9 @@ function driverCard(d,mode){
   const meta=top?'Top sale <b>'+money(top.price)+'</b>':d.record?'Record <b>'+esc(d.record.price)+'</b>':(d.rookieYear?'Rookie '+d.rookieYear:TIER_LABEL[tierOf(d)]);
   const cl=D.checklistPages[d.id];
   const guide=(D.driverPages||[]).includes(d.id);
-  const primary=mode==='checklist'&&cl?'/'+cl:boardHref(d.id);
+  const primary=boardHref(d.id);
   const links=[];
-  if(mode==='checklist'){
-    links.push('<a href="'+boardHref(d.id)+'">Market board</a>');
-    if(guide)links.push('<a href="/drivers/'+esc(d.id)+'">Price guide</a>');
-  }else if(mode!=='compact'){
+  if(mode!=='compact'){
     if(cl)links.push('<a href="/'+esc(cl)+'">Checklist</a>');
     if(guide)links.push('<a href="/drivers/'+esc(d.id)+'">Price guide</a>');
     links.push('<a href="'+esc(ebayShortcuts(d,{tag:'grid'})[0][2])+'" target="_blank" rel="noopener sponsored">eBay &nearr;</a>');   /* "Ending soon", same wording as the board panel */
@@ -3215,20 +3209,12 @@ function renderDrivers(){
   chips($('#drvTier'),TIERS,DV.tier);
   const q=DV.q.toLowerCase();
   const list=drivers.filter(d=>(DV.tier==='all'||tierOf(d)===DV.tier)&&(!q||(d.name+' '+d.team+' '+d.abbr).toLowerCase().includes(q))).sort(byTopSale);
-  $('#drvCount').textContent=list.length+' driver'+(list.length===1?'':'s');
+  const nCl=list.filter(d=>D.checklistPages[d.id]).length;
+  $('#drvCount').textContent=list.length+' driver'+(list.length===1?'':'s')+(nCl?' \u00b7 '+nCl+' checklist'+(nCl===1?'':'s'):'');
   $('#drvGrid').innerHTML=list.length?list.map(d=>driverCard(d,'full')).join(''):'<div class="card empty" style="grid-column:1/-1">No driver on the grid by that name.<br><button type="button" class="btn ghost" data-reset="drivers">Clear filters</button></div>';
   refade($('#drvGrid'));
 }
 
-const CV={tier:'all'};
-function renderChecklists(){
-  renderOverallLb();
-  chips($('#clTier'),TIERS,CV.tier);
-  const list=drivers.filter(d=>D.checklistPages[d.id]&&(CV.tier==='all'||tierOf(d)===CV.tier)).sort(byTopSale);
-  $('#clCount').textContent=list.length+' collection tracker'+(list.length===1?'':'s');
-  $('#clGrid').innerHTML=list.map(d=>driverCard(d,'checklist')).join('');
-  refade($('#clGrid'));
-}
 
 function wireControls(){
   document.addEventListener('click',e=>{
@@ -3287,7 +3273,6 @@ function wireControls(){
     if(pl&&pl.getAttribute('href')==='#sales'&&SV.driver!=='all'){SV.driver='all';renderSales();}
   });
   $('#drvQ').addEventListener('input',e=>{DV.q=e.target.value.trim();renderDrivers();});
-  onChip($('#clTier'),v=>{CV.tier=v;renderChecklists();});
 }
 
 /* ---------- search ---------- */
@@ -3361,10 +3346,12 @@ function initSignup(){
 }
 
 /* ---------- router ---------- */
-const VIEWS={overview:'Market overview',sales:'Sales archive',auctions:'Live auctions',ones:'One of ones',autos:'Autographs',drivers:'Drivers',checklists:'Checklists'};
+const VIEWS={overview:'Market overview',sales:'Sales archive',auctions:'Live auctions',ones:'One of ones',autos:'Autographs',drivers:'Drivers & checklists'};
 let current=null,currentDriver=null,pendingMorph=null;
 function resolveRoute(){
-  const h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase();
+  let h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase();
+  /* the Checklists view became part of Drivers & checklists (Dec 21 2026): old #checklists links land there */
+  if(h==='checklists'){h='drivers';try{history.replaceState(null,'','#drivers');}catch(e){}}
   if(h.startsWith('sale/')&&h.length>5)return {v:'sale',drv:null,sid:h.slice(5)};
   if(h.startsWith('lot/')&&h.length>4)return {v:'lot',drv:null,sid:h.slice(4)};
   const drv=byId[h]?h:null;
@@ -3422,6 +3409,7 @@ function applyRoute(v,drv,first,sid){
   if(v==='sale')renderSaleDetail(sid);
   if(v==='lot')renderLotDetail(sid);
   $$('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==v;});
+  if(v==='drivers')renderOverallLb();        /* the leaderboard's leader, read when the view opens (at most once a minute) */
   $$('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(DETAIL[v]){
     $$('[data-nav]').filter(a=>a.dataset.nav===(v==='lot'?'auctions':'sales')).forEach(a=>a.setAttribute('aria-current','page'));
@@ -3483,13 +3471,13 @@ function initMorph(){
 /* ---------- boot ---------- */
 function renderAll(){
   renderStatus();renderKPIs();renderSpot();renderHolders();renderOvAuctions();renderLandmarks();
-  renderRace();renderShop();renderFind();renderGear();renderRecords();renderCalendar();renderSales();renderAuctions();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
+  renderRace();renderShop();renderFind();renderGear();renderRecords();renderCalendar();renderSales();renderAuctions();renderDrivers();renderOnesView();renderAutosView();
 }
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
 initSearch();initTheme();initSignup();initNlStrips();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust(true);loadBlogStrip();
-renderRace();renderCalendar();renderDrivers();renderChecklists();renderOnesView();renderAutosView();
+renderRace();renderCalendar();renderDrivers();renderOnesView();renderAutosView();
 
 (async()=>{
   const [all,live,shop,gear,records]=await Promise.all([

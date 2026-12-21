@@ -161,7 +161,7 @@ h2{font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.5px;m
   .search kbd{display:none}
   main{padding:20px 16px 32px}
   .foot{padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{display:grid;justify-items:center;gap:3px;text-decoration:none;color:var(--muted);font:600 10px var(--sans);border-radius:10px;padding:6px 0;font-size:min(10px,2.55vw);letter-spacing:-.01em;white-space:nowrap}
   .tabbar svg{width:21px;height:21px}
   .tabbar a[aria-current="page"]{color:var(--txt)}
@@ -275,7 +275,7 @@ ${SPRITE}
 }
 
 /* closes <main>, adds the homepage footer and phone tab bar, then the page's scripts */
-function close({ scripts = [], tab = 'checklists' } = {}) {
+function close({ scripts = [], tab = 'none' } = {}) {
   const tabbar = TABBAR.replace(`data-nav="${tab}" href="/#${tab}"`, `data-nav="${tab}" href="/#${tab}" aria-current="page"`);
   return `
     </main>
