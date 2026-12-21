@@ -1,7 +1,7 @@
 // =============================================================================
 //  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-holo?key=h1..h18
+//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/)
 //    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
 //        listed_at, img, url }] }
 //
@@ -12,9 +12,11 @@
 //  query to 100 characters; groups sized by how much each one trades, Pikachu and Charizard on their own) in CCG
 //  Individual Cards (183454), auctions at $50+, closing soonest first. Only the first MAX_PAGES pages are read (10 for
 //  Pikachu and Charizard, ~3,500 and ~2,300 such auctions at a time) and only listings with bids are kept.
-//  The groups mirror HoloIndex/tools/data/pokemon.json: change both together.
+//  The groups mirror HoloIndex/tools/data/pokemon.json: change both together. The o keys are "one piece" plus groups of
+//  the One Piece characters in HoloIndex/tools/data/onepiece.json (Luffy on his own), same category and rules.
 //
-//  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy). Calls draw on the
+//  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy), plus One Piece's
+//  7 x 4 + 1 x 6 (~270). Calls draw on the
 //  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
 //  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
 //
@@ -41,7 +43,15 @@ const HOLO = {
   h15: { q: 'pokemon (marnie, dialga, marshadow, hydreigon, palkia, swampert, solgaleo, latios, infernape, erika)', cat: '183454' },
   h16: { q: 'pokemon (darkrai, xerneas, genesect, cynthia, calyrex, zekrom, zoroark, dragapult, deoxys, miraidon)', cat: '183454' },
   h17: { q: 'pokemon (terapagos, zamazenta, serena, koraidon, lusamine, lycanroc, necrozma, meowscarada, lunala)', cat: '183454' },
-  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona)', cat: '183454' }
+  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona)', cat: '183454' },
+  o1: { q: 'one piece luffy', cat: '183454', pages: 6 },
+  o2: { q: 'one piece (shanks, zoro, nami, robin)', cat: '183454' },
+  o3: { q: 'one piece (ace, sabo, law, hancock, yamato, uta, sanji)', cat: '183454' },
+  o4: { q: 'one piece (chopper, usopp, franky, brook, jinbe, buggy, kaido, bonney)', cat: '183454' },
+  o5: { q: 'one piece (teach, blackbeard, whitebeard, newgate, linlin, katakuri, pudding, kid)', cat: '183454' },
+  o6: { q: 'one piece (mihawk, crocodile, doflamingo, koby, garp, kuzan, sakazuki, borsalino, marco)', cat: '183454' },
+  o7: { q: 'one piece (roger, rayleigh, xebec, oden, enel, shirahoshi, rebecca, carrot, perona, vivi)', cat: '183454' },
+  o8: { q: 'one piece (smoker, tashigi, lucci, vegapunk, moria, kuma, killer, dragon, koala, reiju)', cat: '183454' }
 };
 const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
 
