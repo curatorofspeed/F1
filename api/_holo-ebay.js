@@ -1,7 +1,7 @@
 // =============================================================================
 //  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/)
+//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/) | y1..y8 (Yu-Gi-Oh!, /yugioh/)
 //    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
 //        listed_at, img, url }] }
 //
@@ -16,7 +16,7 @@
 //  the One Piece characters in HoloIndex/tools/data/onepiece.json (Luffy on his own), same category and rules.
 //
 //  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy), plus One Piece's
-//  7 x 4 + 1 x 6 (~270), plus Magic's 8 keys at 1-4 pages (~140). Calls draw on the
+//  7 x 4 + 1 x 6 (~270), plus Magic's and Yu-Gi-Oh!'s 8 keys each at 1-3 pages (~280). Calls draw on the
 //  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
 //  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
 //
@@ -62,7 +62,17 @@ const HOLO = {
   m5: { q: '(mtg, magic) (cradle, monolith, moat, drain, necropotence, imperial, chaos, wheel, walk)', cat: '183454', pages: 2 },
   m6: { q: '(mtg, magic) (ring, jace, ragavan, sheoldred, bowmasters, liliana, elesh, atraxa, ugin)', cat: '183454' },
   m7: { q: 'mtg (doubling, smothering, rhystic, crypt, demonic, cyclonic, will, plowshares, counterspell)', cat: '183454', pages: 2 },
-  m8: { q: '(mtg, magic) (birds, bolt, ritual, wrath, shivan, serra, pit, sengir, llanowar, mahamoti, lion)', cat: '183454', pages: 2 }
+  m8: { q: '(mtg, magic) (birds, bolt, ritual, wrath, shivan, serra, pit, sengir, llanowar, mahamoti, lion)', cat: '183454', pages: 2 },
+  // Yu-Gi-Oh! (holocardindex.com/yugioh/): "yugioh" plus the cards in HoloIndex/tools/data/yugioh.json by their most
+  // distinctive words, CCG Individual Cards like the rest (Holo's matcher keeps only the followed cards)
+  y1: { q: 'yugioh blue eyes white dragon', cat: '183454', pages: 3 },
+  y2: { q: 'yugioh dark magician', cat: '183454', pages: 3 },
+  y3: { q: 'yugioh (red-eyes, exodia, forbidden, kuriboh, jinzo, summoned, gaia, luster, envoy, emperor)', cat: '183454', pages: 2 },
+  y4: { q: 'yugioh (slifer, obelisk, ra, ultimate, paladin, relinquished, restrict, buster, skull, chaos)', cat: '183454', pages: 2 },
+  y5: { q: 'yugioh (reborn, greed, raigeki, heart, mirror, cylinder, sanctity, virus, sarcophagus, orichalcos)', cat: '183454', pages: 2 },
+  y6: { q: 'yugioh (volstgalph, stein, doomcaliber, librarian, mechanicalchacer, necroface, vice, formula, duster)', cat: '183454' },
+  y7: { q: 'yugioh (stardust, fairy, majestic, rose, archfiend, neos, cyber, chimeratech, eatos)', cat: '183454', pages: 2 },
+  y8: { q: 'yugioh (utopia, ash, accesscode, alternative, morphing, injection, yata, tri-horned, wizard)', cat: '183454', pages: 2 }
 };
 const TTL_MIN = 180, HOLO_BUDGET = 2800, LIMIT = 200, MAX_PAGES = 4, PARALLEL = 4;
 
