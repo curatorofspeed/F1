@@ -28,6 +28,12 @@ const P = require('./_pop');
 const AUTOSEND = false;
 const GOLDIN_API = 'https://d1wu47wucybvr3.cloudfront.net/api/lots_v2';
 const GOLDIN_IMG = 'https://d2tt46f3mh26nl.cloudfront.net/public/Lots';
+/* a lot's photo: <lot path>/<image name>@1x, or the image name itself when it is already a full address (PSA hosts
+   some Goldin photos: "https://d1htnxwo4o0jhw.cloudfront.net/cert/.../small/x.jpg"). Gluing the lot path onto those
+   made 28 broken photos in pop_sales (mended Dec 2026 by Pop's tools/fix_goldin_images.py). */
+const goldinImg = (lot, name) => !name ? null : /^https?:\/\//.test(name) ? String(name).replace(/@1x$/, '') : lot ? `${GOLDIN_IMG}/${lot}/${name}@1x` : null;
+/* a watched lot's photo from Pop's live feed before that was fixed: the address after the glued-on lot path */
+const unglue = u => { const m = /^https?:\/\/.+?\/(https?:\/\/.+)$/.exec(u || ''); return m ? m[1].replace(/@1x$/, '') : u; };
 const WATCH_KEY = 'pop:goldin-watch';
 const MAX_LOOKUPS = 20, MAX_SIGNUPS = 10, GIVE_UP_DAYS = 7;
 
@@ -121,7 +127,7 @@ module.exports = async (req, res) => {
         const bid = Number(hit.current_price), bp = Number(hit.buyer_premium) > 0 ? Number(hit.buyer_premium) : premiumOn(date);
         sales.push({ driver_id: lot.driver_id, title, grade: gradeOf(title), price_usd: paidPrice(bid, bp, hit.end_timestamp || lot.ends_at, hit.auction_type === 'Fixed_Price'), price_original: bid, buyer_premium: bp,
                      sale_date: date, source: 'goldin', url: lot.url,
-                     image_url: lot.image_url || (hit.lot_id && hit.primary_image_name ? `${GOLDIN_IMG}/${hit.lot_id}/${hit.primary_image_name}@1x` : null),
+                     image_url: unglue(lot.image_url) || goldinImg(hit.lot_id, hit.primary_image_name),
                      status: 'approved' });
         tally.sold++; delete watch.lots[slug];
       } else if (hit && st.startsWith('Completed')) {
