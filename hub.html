@@ -5827,7 +5827,7 @@ async function loadSupabaseSales(){
   async function get(path){try{const r=await fetch(base+path,{headers:hdr});return r.ok?await r.json():null;}catch(e){return null;}}
   const top=await get('/rest/v1/driver_top10?select=*');
   const recent=await get('/rest/v1/driver_recent?select=*');
-  const live=await get('/rest/v1/live_auctions?select=*');
+  const live=await get('/rest/v1/live_auctions?select=*&or=(ends_at.is.null,ends_at.gt.%22'+new Date().toISOString()+'%22)&order=ends_at.asc.nullslast');   /* running lots only: the view keeps finished ones for hours, and a read stops at 1,000 rows */
   if(!Array.isArray(top)&&!Array.isArray(recent)&&!Array.isArray(live))return;   // Supabase unreachable → keep curated data
   state.liveAuctions=Array.isArray(live)?live:[];          // live auctions feed (replaced wholesale each load)
   sbStrip();                                               // idempotent: drop any prior Supabase rows

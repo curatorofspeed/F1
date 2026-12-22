@@ -431,7 +431,24 @@ time.tick.urgent{color:var(--down)}
 .ld-close time.tick{font-weight:700;color:var(--down)}
 
 /* ---------- on the block: the ending-soon hero ---------- */
-.blk{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.25fr) minmax(250px,1fr);gap:24px;padding:20px;align-items:stretch;overflow:hidden;position:relative}
+.ova-r{display:inline-flex;align-items:center;gap:14px}
+.blk-nav{display:inline-flex;align-items:center;gap:2px;margin-block:-6px}
+.blk-nav[hidden]{display:none}
+.blk-ar{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--txt);cursor:pointer;transition:border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+.blk-ar:hover{border-color:var(--muted);color:var(--gold)}
+.blk-ar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.blk-dots{display:inline-flex}
+.blk-dots button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.blk-dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--muted);transition:width var(--dur-2) var(--ease),background-color var(--dur-2) var(--ease)}
+.blk-dots button:hover::before{background:var(--txt)}
+.blk-dots button[aria-current]::before{width:18px;background:var(--gold)}
+.blk-nav-m{display:none}
+.blk-main{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:24px;min-width:0;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:4px;scrollbar-width:none;margin:-4px;padding:4px}
+.blk-main::-webkit-scrollbar{display:none}
+.blk-slide{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.25fr);gap:24px;align-items:stretch;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+@media (forced-colors:active){.blk-dots button::before{background:ButtonText}.blk-dots button[aria-current]::before{background:Highlight}}
+@media (prefers-reduced-motion:reduce){.blk-dots button::before{transition:none}}
+.blk{display:grid;grid-template-columns:minmax(0,2.03fr) minmax(250px,1fr);gap:24px;padding:20px;align-items:stretch;overflow:hidden;position:relative}
 .blk::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 12% 40%,color-mix(in srgb,var(--tc,var(--down)) 14%,transparent),transparent 70%)}
 .blk>*{position:relative}
 .blk-art{border-radius:12px;border:1px solid var(--line);aspect-ratio:4/5;align-self:start}
@@ -465,8 +482,9 @@ time.tick.urgent{color:var(--down)}
 .blk-rb b{font:700 13px var(--mono);font-variant-numeric:tabular-nums}
 .blk-rb span{font:600 10px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .blk-rb .today{color:var(--down)}
-@media (max-width:1120px){.blk{grid-template-columns:minmax(190px,.8fr) minmax(0,1.3fr)}.blk-rail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.blk-rail ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.blk-rail li:nth-child(2) .blk-row{border-top:0}}
-@media (max-width:700px){#ovaSub{display:none}.blk{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}.blk-art{aspect-ratio:auto;height:clamp(190px,30vh,260px)}.blk-name{font-size:24px}.blk-rail ol{grid-template-columns:minmax(0,1fr)}.blk-rail li:nth-child(2) .blk-row{border-top:1px solid var(--line)}.blk-p{font-size:34px}}
+@media (max-width:1280px){.ova-bids{display:none}}
+@media (max-width:1120px){.blk{grid-template-columns:minmax(0,1fr)}.blk-slide{grid-template-columns:minmax(190px,.8fr) minmax(0,1.3fr)}.blk-rail{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.blk-rail ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.blk-rail li:nth-child(2) .blk-row{border-top:0}}
+@media (max-width:700px){#ovaSub,.blk-nav{display:none}.blk{gap:10px;padding:14px}.blk-slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px}.blk-nav-m{display:grid;justify-content:center}.blk-art{aspect-ratio:auto;height:clamp(170px,26vh,230px)}.blk-name{font-size:24px}.blk-rail ol{grid-template-columns:minmax(0,1fr)}.blk-rail li:nth-child(2) .blk-row{border-top:1px solid var(--line)}.blk-p{font-size:34px}}
 
 /* ---------- sale detail ---------- */
 .sd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
@@ -940,9 +958,10 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
           <div class="card kpi"><div class="label">Highest recorded sale</div><div class="kpi-v"><span class="sk">$000,000</span></div><div class="kpi-s"><span class="sk">driver · date</span></div></div>
         </div>
 
-        <!-- ===== ON THE BLOCK: the lot closing soonest, the next five, and what this card last sold for ===== -->
+        <!-- ===== ON THE BLOCK: a carousel of the biggest bids closing soon, the next five to close, and what each card last sold for ===== -->
         <section class="sec" id="ovAuctionsSec" aria-labelledby="h-ova" hidden>
-          <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><a class="more" href="#auctions">All live auctions &rarr;</a></div>
+          <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><span class="ova-r"><span class="blk-nav" id="blkNav" hidden><button type="button" class="blk-ar" data-blk="-1" aria-label="Previous lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="blk-dots"></span><button type="button" class="blk-ar" data-blk="1" aria-label="Next lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><a class="more" href="#auctions">All live auctions &rarr;</a></span></div>
+          <p class="vh" id="blkSay" aria-live="polite"></p>
           <div class="card blk" id="ovAuctions"></div>
         </section>
         <section class="sec jl" id="ovJustSec" hidden aria-labelledby="h-ovjust">
@@ -1726,6 +1745,9 @@ const DATA={sales:[],auctions:[],shop:[],gear:[],records:[],live:'loading',topBy
    title is kept for the "Listing title" line on sale/lot pages. */
 const NAME_FIX=[[/\bAndrea\s+Kimi\s+Antonelli\b/gi,'Kimi Antonelli']];
 const fixNames=t=>NAME_FIX.reduce((s,[re,to])=>s.replace(re,to),String(t||''));
+/* live lots only: eBay sellers open titles with an emoji and their initials ("🐠YU 2026 Topps ...") */
+const tidyListing=t=>String(t||'').replace(/^\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D]*\s*)+(?:[A-Z]{1,3}\s+(?=(?:19|20)\d\d\b))?/u,'')
+  .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+/gu,' ').replace(/\s{2,}/g,' ').trim()||String(t||'');
 function rawTitle(r){
   return String(r.title||[r.year,r.set_name,r.parallel,r.serial].filter(Boolean).join(' ')||'Sale').replace(/\s+/g,' ').trim();
 }
@@ -1767,12 +1789,12 @@ const SB=String(D.supabaseUrl||'').replace(/\/+$/,'');
 const SBH={apikey:D.supabaseAnonKey,Authorization:'Bearer '+D.supabaseAnonKey};
 const timeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const sbGet=p=>timeout(fetch(SB+p,{headers:SBH}).then(r=>r.ok?r.json():null).catch(()=>null),8000);
-/* every page of a filtered read; null if the first page fails, partial if a later one does */
-async function sbAll(path,page=1000,max=10000){
+/* every page of a filtered read; null if the first page fails, partial if a later one does (null too when `whole`) */
+async function sbAll(path,page=1000,max=10000,whole=false){
   let out=[];
   for(let off=0;off<max;off+=page){
     const rows=await sbGet(path+'&limit='+page+'&offset='+off);
-    if(!Array.isArray(rows))return off?out:null;
+    if(!Array.isArray(rows))return off&&!whole?out:null;
     out=out.concat(rows);
     if(rows.length<page)break;
   }
@@ -2314,8 +2336,15 @@ let pollT=null;
 let EBAY_LIVE=true;
 const liveRefreshed=a=>{const s=normSource(a&&a.source);return s==='Goldin'||(s==='eBay'&&EBAY_LIVE);};
 const inPollWindow=a=>{if(!liveRefreshed(a))return false;const t=endMs(a);if(t===null)return false;const d=t-Date.now();return d<POLL_BEFORE&&d>-POLL_AFTER;};
-const keepLive=live=>live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(endMs(a)===null||endMs(a)>Date.now()-36e5))
-  .map(a=>{a.raw_title=a.title;a.title=fixNames(a.title);return a;});
+/* Which lots are live. The live_auctions view also holds lots that have finished but that the radar (every six hours)
+   hasn't cleared yet, and Supabase answers with at most 1,000 rows: so ask only for lots still running, soonest close
+   first, and read every page. eBay closes on the second. A Goldin lot stays five minutes past its close, because
+   extended bidding moves the end time and the database hears about that up to a minute later. */
+const GOLDIN_GRACE=5*60e3;
+const isRunning=a=>{const t=endMs(a);return t===null||t>Date.now();};
+const readLots=whole=>sbAll('/rest/v1/live_auctions?select=*&or=(ends_at.is.null,ends_at.gt.%22'+new Date(Date.now()-GOLDIN_GRACE).toISOString()+'%22)&order=ends_at.asc.nullslast,url.asc',1000,10000,whole);
+const keepLive=live=>live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(isRunning(a)||(normSource(a.source)==='Goldin'&&endMs(a)>Date.now()-GOLDIN_GRACE)))
+  .map(a=>{a.raw_title=a.title;a.title=fixNames(tidyListing(a.title));return a;});
 function schedulePoll(){
   clearTimeout(pollT);pollT=null;
   if(DATA.auctions.some(inPollWindow)){pollT=setTimeout(pollBids,POLL_MS);return;}
@@ -2329,7 +2358,7 @@ async function pollBids(){
     const r=await timeout(fetch('/api/ebay-live').catch(()=>null),9000);   /* refreshes eBay rows in the database */
     if(r&&r.status===503)EBAY_LIVE=false;
   }
-  const live=await sbGet('/rest/v1/live_auctions?select=*');
+  const live=await readLots(true);
   if(Array.isArray(live)){
     const before=new Map(DATA.auctions.map(a=>[lotId(a),a]));
     const next=keepLive(live);
@@ -2367,6 +2396,7 @@ function startTicker(){
       if(el.textContent!==txt)el.textContent=txt;
       el.classList.toggle('urgent',left<36e5);el.classList.toggle('done',left<=0);
     });
+    if(blkDue&&now>=blkDue)renderOvAuctions();   /* a lot on the block has closed: the next one takes its place */
   },1000);
 }
 
@@ -2487,23 +2517,27 @@ function lotLastSale(a){
   return allDriverSales(d).filter(x=>(x._ck===undefined?(x._ck=compKey(x.d,x.card)):x._ck)===key).sort((x,y)=>dateKey(y.date).localeCompare(dateKey(x.date)))[0]||null;
 }
 const endsShort=iso=>{const n=daysUntil(iso);return n<=0?'Ends today':n===1?'Ends tomorrow':'Ends '+fmtDate(iso).replace(/,\s*\d{4}$/,'');};
-/* On the block: feature the biggest bid among the lots closing soonest, then the next five */
-function renderOvAuctions(){
-  const all=DATA.auctions.slice().sort(byEnd);
-  $('#ovAuctionsSec').hidden=!all.length;
-  if(!all.length)return;
-  /* the feature: the biggest bid among lots closing within a day of the first one */
-  const t0=endKey(all[0]);
-  const f=all.filter(a=>endKey(a)<=t0+864e5).sort((a,b)=>b.current_bid-a.current_bid)[0];
-  const rail=all.filter(a=>a!==f).slice(0,5);
+/* ---------- on the block ----------
+   A carousel of the biggest bids closing within three days, beside the next five lots to close. It opens on the
+   biggest bid among lots closing within a day of the first one. Visitors move it (arrows, dots, swipe) and it never
+   moves by itself; a live-bid refresh changes the numbers in place, so nobody loses the lot they're looking at. */
+const BLK_MAX=6,BLK_WINDOW=3*864e5,BLK_PER_DRIVER=2;
+let blkAt=null,blkSig='',blkOrder=[],blkDue=0,blkTarget=null,blkIdle=0,blkRaf=0;   /* blkAt: the lot on show · blkDue: when the next lot shown here closes */
+const blkSlides=()=>$$('#blkMain .blk-slide');
+function blkPick(all){
+  const t0=endKey(all[0]), byBid=(a,b)=>(Number(b.current_bid)||0)-(Number(a.current_bid)||0);
+  const first=all.filter(a=>endKey(a)<=t0+864e5).sort(byBid)[0], out=[first], n={[first.driver_id]:1};
+  all.filter(a=>a!==first&&a.image_url&&endKey(a)<=Date.now()+BLK_WINDOW).sort(byBid).forEach(a=>{
+    if(out.length>=BLK_MAX||(n[a.driver_id]||0)>=BLK_PER_DRIVER)return;
+    n[a.driver_id]=(n[a.driver_id]||0)+1;out.push(a);
+  });
+  return out;
+}
+function blkInner(f){
   const d=byId[f.driver_id], c=cardSpec({card:f.title}), grade=gradeOf(f.title,f.grade), href=f.url?wrapEbay(f.url):'';
   const n=daysUntil(f.ends_on), bids=Number(f.bids)||0, last=lotLastSale(f);
   const pct=last&&last.price>0?Math.round((Number(f.current_bid)||0)/last.price*100):null;
-  $('#ovaSub').textContent=DATA.auctions.length+' live lots \u00b7 '+moneyShort(DATA.auctions.reduce((t,a)=>t+(Number(a.current_bid)||0),0))+' in current bids';
-  const box=$('#ovAuctions');
-  box.style.setProperty('--tc',tc(d.color));box.style.setProperty('--tct',tct(d.color));
-  box.innerHTML=
-    '<a class="media blk-art" href="'+lotHref(f)+'" aria-label="'+esc(d.name+': '+String(f.title||'').trim()+' \u2014 live, current bid '+money(f.current_bid))+'">'+
+  return '<a class="media blk-art" href="'+lotHref(f)+'" aria-label="'+esc(d.name+': '+String(f.title||'').trim()+' \u2014 live, current bid '+money(f.current_bid))+'">'+
       tileHtml(d,!!f.image_url)+imgHtml(f.image_url)+(grade?'<span class="badge">'+esc(grade)+'</span>':'')+'<span class="badge r hot">Live</span></a>'+
     '<div class="blk-info">'+
       (endMs(f)!==null
@@ -2516,14 +2550,108 @@ function renderOvAuctions(){
         (pct!=null?'<div class="meter" role="img" aria-label="Current bid is '+pct+'% of the last sale"><i style="width:'+Math.min(100,Math.max(2,pct))+'%"></i></div><p class="label" style="margin:0">'+(pct<100?'Bid at '+pct+'% of the last sale':pct===100?'Bid matches the last sale':(pct-100)+'% above the last sale')+'</p>':'')+'</div>':'')+
       '<div class="btn-row"><a class="btn" href="'+lotHref(f)+'">View lot &rarr;</a>'+
         (href?'<a class="btn ghost" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on '+esc(normSource(f.source)||'Goldin')+' &nearr;</a>':'')+'</div>'+
-    '</div>'+
-    (rail.length?'<div class="blk-rail"><p class="label" style="margin:0">Closing next</p><ol>'+rail.map(a=>{
-      const rd=byId[a.driver_id], rn=daysUntil(a.ends_on), rt=endMs(a);
-      return '<li><a class="blk-row" href="'+lotHref(a)+'" style="--tc:'+tc(rd.color)+';--tct:'+tct(rd.color)+'">'+
-        '<span class="blk-th">'+tileHtml(rd,!!a.image_url)+imgHtml(a.image_url)+'</span>'+
-        '<span class="blk-rw"><b>'+esc(lastName(rd.name))+'</b><span>'+esc(headline(rd,cardSpec({card:a.title}).head))+'</span></span>'+
-        '<span class="blk-rb"><b>'+money(a.current_bid)+'</b><span'+((rt!==null?rt-Date.now()<864e5:rn<=0)?' class="today"':'')+'>'+(rt!==null?(rt-Date.now()<=0?'':'Ends in ')+clockHtml(a,true):esc(endsShort(a.ends_on)))+'</span></span></a></li>';
-    }).join('')+'</ol></div>':'');
+    '</div>';
+}
+const blkRow=a=>{
+  const rd=byId[a.driver_id], rn=daysUntil(a.ends_on), rt=endMs(a);
+  return '<li><a class="blk-row" href="'+lotHref(a)+'" style="--tc:'+tc(rd.color)+';--tct:'+tct(rd.color)+'">'+
+    '<span class="blk-th">'+tileHtml(rd,!!a.image_url)+imgHtml(a.image_url)+'</span>'+
+    '<span class="blk-rw"><b>'+esc(lastName(rd.name))+'</b><span>'+esc(headline(rd,cardSpec({card:a.title}).head))+'</span></span>'+
+    '<span class="blk-rb"><b>'+money(a.current_bid)+'</b><span'+((rt!==null?rt-Date.now()<864e5:rn<=0)?' class="today"':'')+'>'+(rt!==null?(rt-Date.now()<=0?'':'Ends in ')+clockHtml(a,true):esc(endsShort(a.ends_on)))+'</span></span></a></li>';
+};
+const blkSay=(a,i,n)=>'Lot '+(i+1)+' of '+n+': '+byId[a.driver_id].name+', current bid '+money(a.current_bid);
+/* new contents for a box, keeping keyboard focus on the same link */
+function swapHtml(el,html){
+  const k=el.contains(document.activeElement)?[...el.querySelectorAll('a,button')].indexOf(document.activeElement):-1;
+  el.innerHTML=html;
+  if(k>=0){const t=el.querySelectorAll('a,button')[k];if(t)t.focus({preventScroll:true});}
+}
+function renderOvAuctions(){
+  const all=DATA.auctions.filter(isRunning).sort(byEnd), box=$('#ovAuctions');
+  $('#ovAuctionsSec').hidden=!all.length;
+  blkDue=0;
+  if(!all.length)return;
+  const picks=blkPick(all), rail=all.filter(a=>!picks.includes(a)).slice(0,5), n=picks.length;
+  /* lots keep their places for the visit, whatever new bids do to the ranking; newcomers join at the end */
+  const place=a=>{const i=blkOrder.indexOf(lotId(a));return i<0?BLK_MAX:i;};
+  picks.sort((a,b)=>place(a)-place(b));
+  blkOrder=picks.map(lotId);
+  const ends=picks.concat(rail).map(endMs).filter(t=>t!==null);
+  if(ends.length)blkDue=Math.min(...ends);
+  $('#ovaSub').innerHTML=all.length.toLocaleString('en-US')+' live lots<span class="ova-bids"> \u00b7 '+moneyShort(all.reduce((t,a)=>t+(Number(a.current_bid)||0),0))+' in current bids</span>';
+  const key=a=>[a.current_bid,a.bids,a.ends_at].join('|'), rows=rail.map(blkRow).join(''), railKey=rail.map(a=>lotId(a)+key(a)).join(' ');
+  const sig=blkOrder.join(' ');
+  if(sig===blkSig&&blkSlides().length===n){
+    /* the same lots: only their numbers can have moved */
+    blkSlides().forEach((el,i)=>{if(el.dataset.k!==key(picks[i])){swapHtml(el,blkInner(picks[i]));el.dataset.k=key(picks[i]);}});
+    const ol=$('#blkRail');
+    if(ol&&rail.length&&ol.dataset.k!==railKey){swapHtml(ol,rows);ol.dataset.k=railKey;}
+    else if(!!ol!==!!rail.length)blkSig='';
+  }
+  if(sig!==blkSig){
+    const was=blkAt, wasI=Math.max(0,blkSlides().findIndex(el=>el.dataset.lot===was));
+    const f=document.activeElement, fs=box.contains(f)?f.closest('.blk-slide'):null, fk=fs?[...fs.querySelectorAll('a')].indexOf(f):-1;
+    box.innerHTML='<div class="blk-main" id="blkMain"'+(n>1?' role="group" aria-roledescription="carousel" aria-label="The biggest bids closing soon"':'')+'>'+
+      picks.map((a,i)=>{const d=byId[a.driver_id];return '<div class="blk-slide" data-lot="'+esc(lotId(a))+'" data-k="'+esc(key(a))+'"'+(n>1?' role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+'"':'')+
+        ' style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+blkInner(a)+'</div>';}).join('')+'</div>'+
+      (n>1?'<div class="blk-nav-m"><span class="blk-dots"></span></div>':'')+
+      (rail.length?'<div class="blk-rail"><p class="label" style="margin:0">Closing next</p><ol id="blkRail">'+rows+'</ol></div>':'');
+    if(rail.length)$('#blkRail').dataset.k=railKey;
+    blkSig=sig;
+    $('#blkNav').hidden=n<2;
+    $$('#ovAuctionsSec .blk-dots').forEach(el=>{swapHtml(el,n>1?picks.map((a,i)=>'<button type="button" data-go="'+i+'"></button>').join(''):'');});
+    /* a redraw stays on the lot that was showing; if that one has closed, on its place in the row */
+    const at=picks.findIndex(a=>lotId(a)===was);
+    blkAt=null;
+    blkGo(at>=0?at:was?Math.min(wasI,n-1):0,true);
+    blkMark();
+    if(fk>=0){const el=blkSlides()[blkNow()].querySelectorAll('a');(el[fk]||el[0]).focus({preventScroll:true});}
+  }
+  $$('#ovAuctionsSec .blk-dots').forEach(el=>[...el.children].forEach((b,i)=>b.setAttribute('aria-label',blkSay(picks[i],i,n))));
+}
+/* scroll to a slide (wraps round at the ends) */
+function blkGo(i,jump){
+  const m=$('#blkMain'), s=blkSlides();
+  if(!m||!s.length)return;
+  i=(i+s.length)%s.length;
+  /* remember where a click is headed, so quick clicks add up; dropped once the scrolling settles */
+  clearTimeout(blkIdle);
+  blkTarget=jump?null:i;
+  if(!jump)blkIdle=setTimeout(()=>{blkTarget=null;},900);
+  m.scrollTo({left:s[i].offsetLeft-s[0].offsetLeft,behavior:jump||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  return i;
+}
+const blkNow=()=>{const s=blkSlides();return Math.max(0,s.findIndex(el=>el.dataset.lot===blkAt));};
+/* the slide in view sets the tint and the dots; the others can't be tabbed into */
+function blkMark(){
+  blkRaf=0;
+  const m=$('#blkMain'), s=blkSlides();
+  if(!m||!s.length||!m.clientWidth)return;            /* another view is open: nothing to measure */
+  let i=0,best=Infinity;
+  s.forEach((el,k)=>{const off=Math.abs(el.offsetLeft-s[0].offsetLeft-m.scrollLeft);if(off<best){best=off;i=k;}});
+  if(s[i].dataset.lot===blkAt)return;
+  blkAt=s[i].dataset.lot;
+  const f=document.activeElement, from=m.contains(f)?f.closest('.blk-slide'):null, k=from&&from!==s[i]?[...from.querySelectorAll('a')].indexOf(f):-1;
+  s.forEach((el,x)=>{el.inert=x!==i;});
+  if(k>=0){const t=s[i].querySelectorAll('a');(t[k]||t[0]).focus({preventScroll:true});}
+  const box=$('#ovAuctions');
+  ['--tc','--tct'].forEach(v=>box.style.setProperty(v,s[i].style.getPropertyValue(v)));
+  $$('#ovAuctionsSec .blk-dots').forEach(el=>[...el.children].forEach((b,x)=>{if(x===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');}));
+}
+function initBlk(){
+  const sec=$('#ovAuctionsSec');
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('[data-blk],[data-go]');
+    if(!b)return;
+    const i=blkGo(b.dataset.go!==undefined?+b.dataset.go:(blkTarget!==null?blkTarget:blkNow())+(+b.dataset.blk));
+    const dot=sec.querySelectorAll('.blk-dots button')[i];
+    if(dot)$('#blkSay').textContent=dot.getAttribute('aria-label');
+  });
+  sec.addEventListener('scroll',e=>{
+    if(e.target.id!=='blkMain')return;
+    if(!blkRaf)blkRaf=requestAnimationFrame(blkMark);
+    clearTimeout(blkIdle);blkIdle=setTimeout(()=>{blkTarget=null;blkMark();},160);
+  },{capture:true,passive:true});
 }
 function renderLandmarks(){
   $('#landmarks').innerHTML=DATA.sales.filter(s=>s.img).slice(0,8).map(saleCard).join('');
@@ -3411,6 +3539,7 @@ function applyRoute(v,drv,first,sid){
   if(v==='sale')renderSaleDetail(sid);
   if(v==='lot')renderLotDetail(sid);
   $$('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==v;});
+  if(v==='overview'&&blkAt){blkGo(blkNow(),true);blkMark();}
   if(v==='drivers')renderOverallLb();        /* the leaderboard's leader, read when the view opens (at most once a minute) */
   $$('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(DETAIL[v]){
@@ -3478,13 +3607,13 @@ function renderAll(){
 $('#yr').textContent=new Date().getFullYear();
 route();
 window.addEventListener('hashchange',route);
-initSearch();initTheme();initSignup();initNlStrips();wireControls();initFoil();initMorph();initSalesChart();initPrint();loadJust(true);loadBlogStrip();
+initSearch();initTheme();initSignup();initNlStrips();wireControls();initFoil();initMorph();initBlk();initSalesChart();initPrint();loadJust(true);loadBlogStrip();
 renderRace();renderCalendar();renderDrivers();renderOnesView();renderAutosView();
 
 (async()=>{
   const [all,live,shop,gear,records]=await Promise.all([
     sbAll('/rest/v1/f1_sales?status=eq.approved&driver_id=not.is.null&price_usd=not.is.null&select=driver_id,title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url&order=price_usd.desc'),
-    sbGet('/rest/v1/live_auctions?select=*'),
+    readLots(),
     MARKET_ON?sbRpc('shop_public_listings',{p_driver:null}):null,
     AMAZON_ON?sbRpc('amazon_gear',{}):null,
     RECENT_ON?sbRpc('recent_records',{}):null
@@ -3495,9 +3624,7 @@ renderRace();renderCalendar();renderDrivers();renderOnesView();renderAutosView()
   ARCHIVE_FULL=Array.isArray(all);
   const top=ARCHIVE_FULL?all:await sbGet('/rest/v1/driver_top10?select=*');
   mergeTop10(top);
-  /* an hour's grace past the close, then it's not "live" any more, whatever the 6-hourly radar last saw */
-  DATA.auctions=Array.isArray(live)?live.filter(a=>byId[a.driver_id]&&a.url&&(!a.ends_on||a.ends_on>=TODAY)&&(endMs(a)===null||endMs(a)>Date.now()-36e5)):[];
-  DATA.auctions.forEach(a=>{a.raw_title=a.title;a.title=fixNames(a.title);});
+  DATA.auctions=Array.isArray(live)?keepLive(live):[];
   DATA.shop=Array.isArray(shop)?shop.filter(r=>r.status==='available'):[];
   DATA.live=(top||live||shop)?'live':'curated';
   buildSales();

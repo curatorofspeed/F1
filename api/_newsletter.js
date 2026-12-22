@@ -120,6 +120,19 @@ const isAuto = t => /autograph|\bsigned\b|\bauto\b/i.test(t);
 const normSource = s => ({ goldin: 'Goldin', ebay: 'eBay', fanatics: 'Fanatics', pwcc: 'PWCC', heritage: 'Heritage' }[String(s || '').toLowerCase()] || String(s || ''));
 
 // ---------- data ----------------------------------------------------------------
+// Every lot still running at t0, biggest bid first. The view also holds finished lots the radar hasn't cleared yet,
+// and Supabase answers with at most 1,000 rows however high the limit, so filter and read page by page.
+async function liveLots(t0) {
+  const q = 'live_auctions?select=driver_id,title,current_bid,bids,ends_on,ends_at,url,image_url,source,grade' +
+    `&or=(ends_at.is.null,ends_at.gt.%22${new Date(t0).toISOString()}%22)&order=current_bid.desc.nullslast,url.asc&limit=1000`;
+  let out = [];
+  for (let off = 0; off < 10000; off += 1000) {
+    const rows = (await sb(`${q}&offset=${off}`)) || [];
+    out = out.concat(rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
 async function sb(path, opts = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts,
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
@@ -147,7 +160,7 @@ async function buildIssue(opts = {}) {
   const [weekRows, liveRows, feedRows, supplyRows, blogRows] = await Promise.all([
     sb(`f1_sales?status=eq.approved&driver_id=not.is.null&price_usd=gt.0&sale_date=gte.${since}&order=price_usd.desc&limit=400` +
        `&select=driver_id,title,year,set_name,parallel,serial,grade,price_usd,sale_date,source,url,image_url`),
-    sb('live_auctions?select=driver_id,title,current_bid,bids,ends_on,ends_at,url,image_url,source,grade&limit=3000').catch(() => []),
+    liveLots(t0).catch(() => []),
     sb(`f1_ebay_cache?key=eq.${encodeURIComponent('new:feed')}&select=fetched_at,data`).catch(() => []),
     sb('f1_ebay_supply?select=day,driver_id,total,auctions&order=day.desc&limit=3000').catch(() => []),
     // the blog's posts from the 7 days before this issue (/blog), newest first
