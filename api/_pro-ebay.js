@@ -56,8 +56,10 @@ const take = async n => {
 };
 
 async function sweep(key) {
-  const base = { q: KEYS[key].q, category_ids: KEYS[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
-                 filter: 'buyingOptions:{AUCTION},price:[20..],priceCurrency:USD' };
+  /* "all-<sport>" keys have no names: every auction of the sport with real bidding (their own filter), so Pro Card Index
+     can match any player it tracks, not only the ones that fit a 100-character query */
+  const base = { ...(KEYS[key].q ? { q: KEYS[key].q } : {}), category_ids: KEYS[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
+                 filter: KEYS[key].filter || 'buyingOptions:{AUCTION},price:[20..],priceCurrency:USD' };
   /* the other sports' searches keep to their own sport (eBay's Sport aspect), so a hockey "matthews" never brings Clay Matthews */
   if (KEYS[key].aspect) base.aspect_filter = `categoryId:${KEYS[key].cat},${KEYS[key].aspect}`;
   const first = await E.search({ ...base, offset: '0' });

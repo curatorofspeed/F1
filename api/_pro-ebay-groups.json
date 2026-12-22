@@ -112,6 +112,48 @@
    "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
    "pages": 3,
    "ttl": 240
+  },
+  "all-soccer": {
+   "cat": "261328",
+   "aspect": "Sport:{Soccer}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
+  },
+  "all-basketball": {
+   "cat": "261328",
+   "aspect": "Sport:{Basketball}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
+  },
+  "all-baseball": {
+   "cat": "261328",
+   "aspect": "Sport:{Baseball}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
+  },
+  "all-football": {
+   "cat": "261328",
+   "aspect": "Sport:{Football}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
+  },
+  "all-hockey": {
+   "cat": "261328",
+   "aspect": "Sport:{Ice Hockey}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
+  },
+  "all-combat": {
+   "cat": "261328",
+   "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}",
+   "filter": "buyingOptions:{AUCTION},price:[50..],priceCurrency:USD,bidCount:[3..]",
+   "pages": 4,
+   "ttl": 240
   }
  },
  "new": {
