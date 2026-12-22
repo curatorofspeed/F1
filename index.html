@@ -1716,6 +1716,9 @@ const AMAZON_ON=false;
 /* Marketplace (shop, sell a card, seller dashboard) is paused. tools/marketplace.py
    flips this together with the nav links and redirects: run `python3 tools/marketplace.py on`. */
 const MARKET_ON=false;
+/* "Recently logged" chips under Landmark sales: hidden (Dec 2026). They show when a sale was
+   added to the Index, next to the date the card sold, which read as old news. */
+const RECENT_ON=false;
 const DATA={sales:[],auctions:[],shop:[],gear:[],records:[],live:'loading',topByDriver:{}};
 
 /* Display names in card titles: listings often carry a driver's full legal name
@@ -3484,7 +3487,7 @@ renderRace();renderCalendar();renderDrivers();renderOnesView();renderAutosView()
     sbGet('/rest/v1/live_auctions?select=*'),
     MARKET_ON?sbRpc('shop_public_listings',{p_driver:null}):null,
     AMAZON_ON?sbRpc('amazon_gear',{}):null,
-    sbRpc('recent_records',{})
+    RECENT_ON?sbRpc('recent_records',{}):null
   ]);
   DATA.gear=Array.isArray(gear)?gear:[];
   DATA.records=Array.isArray(records)?records.filter(r=>r&&r.price_usd):[];
