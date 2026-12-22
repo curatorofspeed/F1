@@ -159,60 +159,60 @@
  "new": {
   "football": [
    {
-    "q": "(superfractor, 1/1, printing plate) (mahomes, josh allen, caleb williams, burrow, jayden daniels)",
+    "q": "(superfractor, 1/1, printing plate)",
     "cat": "261328",
     "aspect": "Sport:{Football}"
    },
    {
-    "q": "(auto, autograph, signed) (mahomes, josh allen, caleb williams, burrow, jayden daniels, maye)",
+    "q": "(auto, autograph, signed)",
     "cat": "261328",
     "aspect": "Sport:{Football}"
    }
   ],
   "hockey": [
    {
-    "q": "(superfractor, 1/1, printing plate) (mcdavid, celebrini, ovechkin, crosby, bedard, jack hughes)",
+    "q": "(superfractor, 1/1, printing plate)",
     "cat": "261328",
     "aspect": "Sport:{Ice Hockey}"
    },
    {
-    "q": "(auto, autograph, signed) (mcdavid, celebrini, ovechkin, crosby, bedard, jack hughes, matthews)",
+    "q": "(auto, autograph, signed)",
     "cat": "261328",
     "aspect": "Sport:{Ice Hockey}"
    }
   ],
   "basketball": [
    {
-    "q": "(superfractor, 1/1, printing plate) (lebron, wembanyama, flagg, stephen curry, gilgeous-alexander)",
+    "q": "(superfractor, 1/1, printing plate)",
     "cat": "261328",
     "aspect": "Sport:{Basketball}"
    },
    {
-    "q": "(auto, autograph, signed) (lebron, wembanyama, flagg, stephen curry, gilgeous-alexander, doncic)",
+    "q": "(auto, autograph, signed)",
     "cat": "261328",
     "aspect": "Sport:{Basketball}"
    }
   ],
   "baseball": [
    {
-    "q": "(superfractor, 1/1, printing plate) (ohtani, aaron judge, skenes, trout, witt, roman anthony)",
+    "q": "(superfractor, 1/1, printing plate)",
     "cat": "261328",
     "aspect": "Sport:{Baseball}"
    },
    {
-    "q": "(auto, autograph, signed) (ohtani, aaron judge, skenes, trout, witt, roman anthony, de la cruz)",
+    "q": "(auto, autograph, signed)",
     "cat": "261328",
     "aspect": "Sport:{Baseball}"
    }
   ],
   "combat": [
    {
-    "q": "(superfractor, 1/1, printing plate) (mcgregor, jon jones, the rock, dana white, rhea ripley)",
+    "q": "(superfractor, 1/1, printing plate)",
     "cat": "261328",
     "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}"
    },
    {
-    "q": "(auto, autograph, signed) (mcgregor, jon jones, the rock, dana white, rhea ripley, topuria)",
+    "q": "(auto, autograph, signed)",
     "cat": "261328",
     "aspect": "Sport:{Boxing|Mixed Martial Arts (MMA)|Wrestling}"
    }

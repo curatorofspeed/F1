@@ -6,8 +6,9 @@
 //        bids, ends_at, listed_at, img, url }] }
 //  GET /api/ebay-pro?key=new
 //    → { key, partial, fetched_at, items: [...same fields, newest listed first] }
-//  GET /api/ebay-pro?key=b1 | new-basketball ...  the other sports (api/_pro-ebay-groups.json): two player
-//    groups each (b basketball, m baseball, f football, h hockey) and a "just listed" search per sport
+//  GET /api/ebay-pro?key=bb1 | all-football | new-basketball ...  the other searches (api/_pro-ebay-groups.json):
+//    three or four player groups a sport (bb basketball, mb baseball, fb football, hk hockey, cb combat sports),
+//    "all-<sport>" (every auction of the sport at $50+ with 3+ bids) and a "just listed" search a sport
 //
 //  Same design as api/_pop-ebay.js (Pop Card Index): this project holds the eBay keys, the token cache and
 //  the shared daily call budget, so Pro Card Index's api/live.js reads eBay through here.
@@ -40,11 +41,11 @@ const TTL_MIN = 120, POP_BUDGET = 2600, LIMIT = 200, MAX_PAGES = 10, PARALLEL = 
 const GROUPS = require('./_pro-ebay-groups.json');
 const KEYS = { ...POP, ...(GROUPS.keys || {}) };
 
-// "just listed": eBay keeps a search query to 100 characters and one category, so the franchises are
-// split this way (one-of-ones barely exist outside the big three; Lorcana cards sit in their own category)
+// "just listed": the sport's 200 newest one-of-ones and 200 newest autographs at $100+, whoever is on the card.
+// Pro Card Index keeps the ones of players it tracks (about 550: far more than fit eBay's 100-character queries)
 const NEW = [
-  { q: '(superfractor, 1/1, printing plate) (messi, yamal, mbappe, haaland, bellingham, ronaldo)', cat: '261328' },
-  { q: '(auto, autograph, signed) (yamal, messi, mbappe, haaland, bellingham, endrick, estevao)', cat: '261328' },
+  { q: '(superfractor, 1/1, printing plate)', cat: '261328', aspect: 'Sport:{Soccer}' },
+  { q: '(auto, autograph, signed)', cat: '261328', aspect: 'Sport:{Soccer}' },
 ];
 const NEW_TTL_MIN = 15;
 const NEW_BY_KEY = { new: NEW, ...Object.fromEntries(Object.entries(GROUPS.new || {}).map(([sport, list]) => ['new-' + sport, list])) };
