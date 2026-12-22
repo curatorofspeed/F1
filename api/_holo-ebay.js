@@ -43,7 +43,7 @@ const HOLO = {
   h15: { q: 'pokemon (marnie, dialga, marshadow, hydreigon, palkia, swampert, solgaleo, latios, infernape, erika)', cat: '183454' },
   h16: { q: 'pokemon (darkrai, xerneas, genesect, cynthia, calyrex, zekrom, zoroark, dragapult, deoxys, miraidon)', cat: '183454' },
   h17: { q: 'pokemon (terapagos, zamazenta, serena, koraidon, lusamine, lycanroc, necrozma, meowscarada, lunala)', cat: '183454' },
-  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona)', cat: '183454' },
+  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona, mudkip)', cat: '183454' },
   o1: { q: 'one piece luffy', cat: '183454', pages: 6 },
   o2: { q: 'one piece (shanks, zoro, nami, robin)', cat: '183454' },
   o3: { q: 'one piece (ace, sabo, law, hancock, yamato, uta, sanji)', cat: '183454' },
