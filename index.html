@@ -431,8 +431,8 @@ time.tick.urgent{color:var(--down)}
 .ld-close time.tick{font-weight:700;color:var(--down)}
 
 /* ---------- on the block: the ending-soon hero ---------- */
-.ova-r{display:inline-flex;align-items:center;gap:14px}
-.blk-nav{display:inline-flex;align-items:center;gap:2px;margin-block:-6px}
+.blk-stage{position:relative;min-width:0;container:blk / inline-size}
+.blk-nav{position:absolute;right:0;z-index:2;display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:var(--panel)}
 .blk-nav[hidden]{display:none}
 .blk-ar{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--txt);cursor:pointer;transition:border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
 .blk-ar:hover{border-color:var(--muted);color:var(--gold)}
@@ -442,7 +442,11 @@ time.tick.urgent{color:var(--down)}
 .blk-dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--muted);transition:width var(--dur-2) var(--ease),background-color var(--dur-2) var(--ease)}
 .blk-dots button:hover::before{background:var(--txt)}
 .blk-dots button[aria-current]::before{width:18px;background:var(--gold)}
-.blk-nav-m{display:none}
+.blk-of{display:none;padding:0 6px;font:600 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.blk-rail[hidden]{display:none}
+/* no room for the dots beside "Current bid": "2 / 6" instead */
+@media (min-width:701px){@container blk (max-width:525px){.blk-dots{display:none}.blk-of{display:inline}}}
+@container blk (max-width:304px){.blk-dots{display:none}.blk-of{display:inline}}
 .blk-main{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:24px;min-width:0;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:4px;scrollbar-width:none;margin:-4px;padding:4px}
 .blk-main::-webkit-scrollbar{display:none}
 .blk-slide{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.25fr);gap:24px;align-items:stretch;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
@@ -457,7 +461,7 @@ time.tick.urgent{color:var(--down)}
 .blk-name{font:800 30px/.98 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 0;text-wrap:balance}
 .blk-name a{text-decoration:none}
 .blk-name a:hover{color:var(--gold)}
-.blk-bid{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px}
+.blk-bid{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .blk-p{font:700 40px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .blk-n{font:600 12px var(--mono);color:var(--muted)}
 .blk-comp{border-top:1px solid var(--line);padding-top:12px;margin-top:2px;display:grid;gap:8px;font-size:13px}
@@ -465,7 +469,7 @@ time.tick.urgent{color:var(--down)}
 .blk-comp b{font-family:var(--mono)}
 .meter{height:8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
 .meter i{display:block;height:100%;border-radius:inherit;background:var(--gold)}
-.blk-info .btn-row{margin-top:auto;padding-top:6px}
+.blk-info .btn-row{padding-top:6px}
 .blk-rail{border-left:1px solid var(--line);padding-left:20px;min-width:0;display:flex;flex-direction:column}
 .blk-rail ol{list-style:none;margin:8px 0 0;padding:0;display:grid}
 .blk-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);text-decoration:none;border-radius:8px}
@@ -482,9 +486,8 @@ time.tick.urgent{color:var(--down)}
 .blk-rb b{font:700 13px var(--mono);font-variant-numeric:tabular-nums}
 .blk-rb span{font:600 10px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .blk-rb .today{color:var(--down)}
-@media (max-width:1280px){.ova-bids{display:none}}
 @media (max-width:1120px){.blk{grid-template-columns:minmax(0,1fr)}.blk-slide{grid-template-columns:minmax(190px,.8fr) minmax(0,1.3fr)}.blk-rail{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.blk-rail ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.blk-rail li:nth-child(2) .blk-row{border-top:0}}
-@media (max-width:700px){#ovaSub,.blk-nav{display:none}.blk{gap:10px;padding:14px}.blk-slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px}.blk-nav-m{display:grid;justify-content:center}.blk-art{aspect-ratio:auto;height:clamp(170px,26vh,230px)}.blk-name{font-size:24px}.blk-rail ol{grid-template-columns:minmax(0,1fr)}.blk-rail li:nth-child(2) .blk-row{border-top:1px solid var(--line)}.blk-p{font-size:34px}}
+@media (max-width:700px){#ovaSub{display:none}.blk{gap:14px;padding:14px}.blk-slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px}.blk-art{aspect-ratio:auto;height:clamp(190px,30vh,260px)}.blk-name{font-size:24px}.blk-rail ol{grid-template-columns:minmax(0,1fr)}.blk-rail li:nth-child(2) .blk-row{border-top:1px solid var(--line)}.blk-p{font-size:34px}}
 
 /* ---------- sale detail ---------- */
 .sd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
@@ -960,9 +963,12 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main:focus,main:focus-vi
 
         <!-- ===== ON THE BLOCK: a carousel of the biggest bids closing soon, the next five to close, and what each card last sold for ===== -->
         <section class="sec" id="ovAuctionsSec" aria-labelledby="h-ova" hidden>
-          <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><span class="ova-r"><span class="blk-nav" id="blkNav" hidden><button type="button" class="blk-ar" data-blk="-1" aria-label="Previous lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="blk-dots"></span><button type="button" class="blk-ar" data-blk="1" aria-label="Next lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><a class="more" href="#auctions">All live auctions &rarr;</a></span></div>
+          <div class="sec-h"><h2 id="h-ova">On the block</h2><span class="label" id="ovaSub"></span><a class="more" href="#auctions">All live auctions &rarr;</a></div>
           <p class="vh" id="blkSay" aria-live="polite"></p>
-          <div class="card blk" id="ovAuctions"></div>
+          <div class="card blk" id="ovAuctions">
+            <div class="blk-stage" id="blkStage"><div class="blk-main" id="blkMain"></div><span class="blk-nav" id="blkNav" hidden><button type="button" class="blk-ar" data-blk="-1" aria-label="Previous lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="blk-dots"></span><span class="blk-of" aria-hidden="true"></span><button type="button" class="blk-ar" data-blk="1" aria-label="Next lot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+            <div class="blk-rail" id="blkRailBox" hidden><p class="label" style="margin:0">Closing next</p><ol id="blkRail"></ol></div>
+          </div>
         </section>
         <section class="sec jl" id="ovJustSec" hidden aria-labelledby="h-ovjust">
           <div class="sec-h"><h2 id="h-ovjust"><span class="jl-live" aria-hidden="true"></span>1/1s &amp; Autos just listed</h2><span class="sec-h-r"><span class="jl-pill" id="ovJustNew" hidden></span><span class="label" id="ovJustSub"></span></span></div>
@@ -2545,9 +2551,9 @@ function blkInner(f){
         :'<p class="blk-when">'+(n<=1?'<span class="ld-live">'+esc(endsShort(f.ends_on))+'</span>':esc(endsShort(f.ends_on)))+'<span>'+esc(fmtDate(f.ends_on))+'</span></p>')+
       '<a class="team-pill" href="'+boardHref(d.id)+'" style="align-self:flex-start"><span class="dot"></span>'+esc(d.name)+' \u00b7 '+esc(d.team)+'</a>'+
       '<h3 class="blk-name"><a href="'+lotHref(f)+'">'+esc(headline(d,c.head))+'</a></h3>'+
-      '<div class="blk-bid"><span class="label" style="width:100%">Current bid</span><span class="blk-p">'+money(f.current_bid)+'</span><span class="blk-n">'+bids+' bid'+(bids===1?'':'s')+'</span></div>'+
       (last?'<div class="blk-comp"><p>Last copy sold for <b>'+money(last.price)+'</b>'+([last.grade,fmtDate(last.date)].filter(Boolean).length?' <span style="color:var(--muted)">('+esc([last.grade,fmtDate(last.date)].filter(Boolean).join(' \u00b7 '))+')</span>':'')+'</p>'+
         (pct!=null?'<div class="meter" role="img" aria-label="Current bid is '+pct+'% of the last sale"><i style="width:'+Math.min(100,Math.max(2,pct))+'%"></i></div><p class="label" style="margin:0">'+(pct<100?'Bid at '+pct+'% of the last sale':pct===100?'Bid matches the last sale':(pct-100)+'% above the last sale')+'</p>':'')+'</div>':'')+
+      '<div class="blk-bid"><span class="label" style="width:100%">Current bid</span><span class="blk-p">'+money(f.current_bid)+'</span><span class="blk-n">'+bids+' bid'+(bids===1?'':'s')+'</span></div>'+
       '<div class="btn-row"><a class="btn" href="'+lotHref(f)+'">View lot &rarr;</a>'+
         (href?'<a class="btn ghost" href="'+esc(href)+'" target="_blank" rel="noopener'+(isEbay(href)?' sponsored':'')+'">Bid on '+esc(normSource(f.source)||'Goldin')+' &nearr;</a>':'')+'</div>'+
     '</div>';
@@ -2578,28 +2584,23 @@ function renderOvAuctions(){
   blkOrder=picks.map(lotId);
   const ends=picks.concat(rail).map(endMs).filter(t=>t!==null);
   if(ends.length)blkDue=Math.min(...ends);
-  $('#ovaSub').innerHTML=all.length.toLocaleString('en-US')+' live lots<span class="ova-bids"> \u00b7 '+moneyShort(all.reduce((t,a)=>t+(Number(a.current_bid)||0),0))+' in current bids</span>';
+  $('#ovaSub').innerHTML=all.length.toLocaleString('en-US')+' live lots \u00b7 '+moneyShort(all.reduce((t,a)=>t+(Number(a.current_bid)||0),0))+' in current bids';
   const key=a=>[a.current_bid,a.bids,a.ends_at].join('|'), rows=rail.map(blkRow).join(''), railKey=rail.map(a=>lotId(a)+key(a)).join(' ');
   const sig=blkOrder.join(' ');
   if(sig===blkSig&&blkSlides().length===n){
     /* the same lots: only their numbers can have moved */
     blkSlides().forEach((el,i)=>{if(el.dataset.k!==key(picks[i])){swapHtml(el,blkInner(picks[i]));el.dataset.k=key(picks[i]);}});
-    const ol=$('#blkRail');
-    if(ol&&rail.length&&ol.dataset.k!==railKey){swapHtml(ol,rows);ol.dataset.k=railKey;}
-    else if(!!ol!==!!rail.length)blkSig='';
   }
   if(sig!==blkSig){
     const was=blkAt, wasI=Math.max(0,blkSlides().findIndex(el=>el.dataset.lot===was));
     const f=document.activeElement, fs=box.contains(f)?f.closest('.blk-slide'):null, fk=fs?[...fs.querySelectorAll('a')].indexOf(f):-1;
-    box.innerHTML='<div class="blk-main" id="blkMain"'+(n>1?' role="group" aria-roledescription="carousel" aria-label="The biggest bids closing soon"':'')+'>'+
-      picks.map((a,i)=>{const d=byId[a.driver_id];return '<div class="blk-slide" data-lot="'+esc(lotId(a))+'" data-k="'+esc(key(a))+'"'+(n>1?' role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+'"':'')+
-        ' style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+blkInner(a)+'</div>';}).join('')+'</div>'+
-      (n>1?'<div class="blk-nav-m"><span class="blk-dots"></span></div>':'')+
-      (rail.length?'<div class="blk-rail"><p class="label" style="margin:0">Closing next</p><ol id="blkRail">'+rows+'</ol></div>':'');
-    if(rail.length)$('#blkRail').dataset.k=railKey;
+    const m=$('#blkMain');
+    m.innerHTML=picks.map((a,i)=>{const d=byId[a.driver_id];return '<div class="blk-slide" data-lot="'+esc(lotId(a))+'" data-k="'+esc(key(a))+'"'+(n>1?' role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+n+'"':'')+
+      ' style="--tc:'+tc(d.color)+';--tct:'+tct(d.color)+'">'+blkInner(a)+'</div>';}).join('');
+    [['role','group'],['aria-roledescription','carousel'],['aria-label','The biggest bids closing soon']].forEach(([k,v])=>{if(n>1)m.setAttribute(k,v);else m.removeAttribute(k);});
     blkSig=sig;
     $('#blkNav').hidden=n<2;
-    $$('#ovAuctionsSec .blk-dots').forEach(el=>{swapHtml(el,n>1?picks.map((a,i)=>'<button type="button" data-go="'+i+'"></button>').join(''):'');});
+    swapHtml($('#blkNav .blk-dots'),n>1?picks.map((a,i)=>'<button type="button" data-go="'+i+'"></button>').join(''):'');
     /* a redraw stays on the lot that was showing; if that one has closed, on its place in the row */
     const at=picks.findIndex(a=>lotId(a)===was);
     blkAt=null;
@@ -2607,7 +2608,18 @@ function renderOvAuctions(){
     blkMark();
     if(fk>=0){const el=blkSlides()[blkNow()].querySelectorAll('a');(el[fk]||el[0]).focus({preventScroll:true});}
   }
-  $$('#ovAuctionsSec .blk-dots').forEach(el=>[...el.children].forEach((b,i)=>b.setAttribute('aria-label',blkSay(picks[i],i,n))));
+  $$('#blkNav .blk-dots button').forEach((b,i)=>b.setAttribute('aria-label',blkSay(picks[i],i,n)));
+  $('#blkRailBox').hidden=!rail.length;
+  const ol=$('#blkRail');
+  if(ol.dataset.k!==railKey){swapHtml(ol,rows);ol.dataset.k=railKey;}
+  blkPlace();
+}
+/* the arrows sit on the "Current bid" line of the lot on show */
+function blkPlace(){
+  const st=$('#blkStage'), nav=$('#blkNav'), lab=blkSlides().length?blkSlides()[blkNow()].querySelector('.blk-bid .label'):null;
+  if(!lab||nav.hidden||!st.clientWidth)return;
+  const l=lab.getBoundingClientRect();
+  nav.style.top=Math.round(l.top-st.getBoundingClientRect().top+l.height/2-nav.offsetHeight/2)+'px';
 }
 /* scroll to a slide (wraps round at the ends) */
 function blkGo(i,jump){
@@ -2636,7 +2648,9 @@ function blkMark(){
   if(k>=0){const t=s[i].querySelectorAll('a');(t[k]||t[0]).focus({preventScroll:true});}
   const box=$('#ovAuctions');
   ['--tc','--tct'].forEach(v=>box.style.setProperty(v,s[i].style.getPropertyValue(v)));
-  $$('#ovAuctionsSec .blk-dots').forEach(el=>[...el.children].forEach((b,x)=>{if(x===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');}));
+  $$('#blkNav .blk-dots button').forEach((b,x)=>{if(x===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  $('#blkNav .blk-of').textContent=(i+1)+' / '+s.length;
+  blkPlace();
 }
 function initBlk(){
   const sec=$('#ovAuctionsSec');
@@ -2652,6 +2666,8 @@ function initBlk(){
     if(!blkRaf)blkRaf=requestAnimationFrame(blkMark);
     clearTimeout(blkIdle);blkIdle=setTimeout(()=>{blkTarget=null;blkMark();},160);
   },{capture:true,passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(blkPlace).observe($('#blkStage'));
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(blkPlace);
 }
 function renderLandmarks(){
   $('#landmarks').innerHTML=DATA.sales.filter(s=>s.img).slice(0,8).map(saleCard).join('');
