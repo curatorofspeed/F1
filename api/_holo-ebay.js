@@ -1,7 +1,7 @@
 // =============================================================================
 //  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-holo?key=h1..h18 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/) | y1..y8 (Yu-Gi-Oh!, /yugioh/)
+//  GET /api/ebay-holo?key=p1..p7 (Pokémon) | h1..h18 (Pokémon by name, until Holo has moved to the p keys) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/) | y1..y8 (Yu-Gi-Oh!, /yugioh/)
 //    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
 //        listed_at, img, url }] }
 //
@@ -26,6 +26,15 @@
 const E = require('./_ebay');
 
 const HOLO = {
+  // Pokémon: Holo follows every one of them, so these read the whole category one price band at a time and ask eBay only
+  // for auctions that have a bid (the h keys below asked by name and threw the lots without bids away)
+  p1: { q: 'pokemon', cat: '183454', price: '50..60', bids: 1, pages: 10 },
+  p2: { q: 'pokemon', cat: '183454', price: '60.01..75', bids: 1, pages: 10 },
+  p3: { q: 'pokemon', cat: '183454', price: '75.01..100', bids: 1, pages: 10 },
+  p4: { q: 'pokemon', cat: '183454', price: '100.01..150', bids: 1, pages: 10 },
+  p5: { q: 'pokemon', cat: '183454', price: '150.01..250', bids: 1, pages: 10 },
+  p6: { q: 'pokemon', cat: '183454', price: '250.01..500', bids: 1, pages: 10 },
+  p7: { q: 'pokemon', cat: '183454', price: '500.01..', bids: 1, pages: 10 },
   h1: { q: 'pokemon pikachu', cat: '183454', pages: 10 },
   h2: { q: 'pokemon (charizard, charmander)', cat: '183454', pages: 10 },
   h3: { q: 'pokemon (gengar, blastoise, dragonite, eternatus)', cat: '183454' },
@@ -82,8 +91,9 @@ const take = async n => {
 };
 
 async function sweep(key) {
-  const base = { q: HOLO[key].q, category_ids: HOLO[key].cat, sort: 'endingSoonest', limit: String(LIMIT),
-                 filter: 'buyingOptions:{AUCTION},price:[50..],priceCurrency:USD' };
+  const K = HOLO[key];
+  const base = { q: K.q, category_ids: K.cat, sort: 'endingSoonest', limit: String(LIMIT),
+                 filter: `buyingOptions:{AUCTION},price:[${K.price || '50..'}],priceCurrency:USD${K.bids ? `,bidCount:[${K.bids}..]` : ''}` };
   const first = await E.search({ ...base, offset: '0' });
   const total = first.total || 0;
   const pages = Math.min(HOLO[key].pages || MAX_PAGES, Math.max(1, Math.ceil(total / LIMIT)));
