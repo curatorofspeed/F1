@@ -22,13 +22,33 @@
   const tc = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#8a968f';
   const GRADE = /\b(PSA|BGS|SGC|CGC|TAG|HGA|CSG)\b[^0-9]{0,14}?(\d{1,2}(?:\.5)?)\b/i;
 
-  /* the homepage's "same sale" test (mergeTop10): same driver, and the same listing URL, or the
-     same price with the same title or the same day */
+  /* the homepage's "same sale" test (sameSale in index.html), kept the same here. A sale's own link tells it apart: two
+     copies of a card can go for the same price on the same day. A record entered by hand often has no link, and dates an
+     evening auction a day before the database does, so those are matched by price and day, unless the year, print run, card
+     number or copy number says they are different cards. */
+  const linkKey = u => String(u || '').split(/[?#]/)[0].replace(/\/+$/, '').toLowerCase();
+  const dateKey = d => { d = String(d || ''); return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : /^\d{4}$/.test(d) ? d + '-00-00' : '0000'; };
+  function marks(title) {                      /* what a title says about which card it is: cardSpec in index.html */
+    const t = fixNames(norm(title)), head = t.split(/\s+-\s+(?=(?:PSA|BGS|SGC|CGC|TAG|HGA|CSG|Topps Encased|Pop\b))/i)[0].trim();
+    const n = head.match(/\(#?(\d{1,4})\s*\/\s*(\d{1,4})\)/) || head.match(/(?:^|\s)#?(\d{1,4})\/(\d{1,4})(?=\s|$|\))/);
+    return {
+      year: (t.match(/^(?:19|20)\d{2}\b/) || [''])[0],
+      num: ((head.match(/#([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\/\d])/) || ['', ''])[1]).toUpperCase(),
+      run: n ? +n[2] : 0,
+      copy: n ? +n[1] + '/' + +n[2] : ''
+    };
+  }
   function sameSale(a, b) {
     if (a.d !== b.d) return false;
-    if (a.u && b.u && a.u === b.u) return true;
-    return Math.round(a.p) === Math.round(b.p) &&
-      (fixNames(norm(a.t)).toLowerCase() === fixNames(norm(b.t)).toLowerCase() || (!!a.dt && !!b.dt && day(a.dt) === day(b.dt)));
+    const x = linkKey(a.u), y = linkKey(b.u), p = dateKey(a.dt), q = dateKey(b.dt);
+    const equal = Math.round(a.p) === Math.round(b.p), days = Math.abs(Date.parse(p) - Date.parse(q)) / 864e5;
+    if (x && x === y) return equal || !(days > 7);     /* at another price on another day, the link was copied from the other sale */
+    if (!equal || x && y && !(Math.min(x.length, y.length) > 40 && (x.startsWith(y) || y.startsWith(x)))) return false;   /* a link cut short is still that link */
+    const A = marks(a.t), B = marks(b.t), no = (k) => A[k] && B[k] && A[k] !== B[k];
+    if (no('year') || no('run') || no('num') || no('copy')) return false;
+    if (isNaN(days)) return fixNames(norm(a.t)).toLowerCase() === fixNames(norm(b.t)).toLowerCase();
+    const first = /-01$/;                              /* by hand, the 1st can stand for the month */
+    return days <= (A.copy && B.copy ? 7 : 2) || !x && !y && (first.test(p) || first.test(q)) && p.slice(0, 7) === q.slice(0, 7);
   }
   /* one entry per sale, the higher price kept, highest first */
   function mergeTop(lists, n) {
