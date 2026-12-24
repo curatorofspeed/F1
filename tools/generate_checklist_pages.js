@@ -205,7 +205,7 @@ const DRIVERS=[
   prov:"seeded from Topps official checklists and odds sheets (2020, 2024, 2025 verified Jul 2026) plus recorded auction sales. 2020 Chrome is the first Topps Chrome F1 set — Verstappen base #6, auto #F1A-MV. 2021–2023 sets are seeded with sale-confirmed grails only; expand via <b>+ Add</b>. Top Values mirrors the F1 Card Index homepage Top 10 — update both from one array.",
   topsales:[
 {card:'2020 Chrome F1 Auto SuperFractor #F1A-MV · 1/1',grade:'PSA 9',price:534000,date:'2022-08-06',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-superfractor-f1a-mv-max-verstappen-signed-rookiep1eai'},
-{card:'2020 Chrome F1 Sapphire Padparadscha #6 · 1/1',grade:'PSA 9',price:336000,date:'2023-03-16',source:'Fanatics',url:'https://goldin.co/item/2020-topps-chrome-formula-1-sapphire-edition-padparadscha-1-1-6-max-vejpien'},
+{card:'2020 Chrome F1 Sapphire Padparadscha #6 · 1/1',grade:'PSA 9',price:336000,date:'2023-03-16',source:'Fanatics'},
 {card:'2020 Dynasty F1 Auto Patch Gold #DAP-MV · 1/1',grade:'PSA 10',price:170400,date:'2022-08-06',source:'Goldin',url:'https://goldin.co/item/2020-topps-f1-dynasty-gold-dap-mv-max-verstappen-signed-rookie-patch-cteusz'},
 {card:'2020 Chrome F1 Auto Red Refractor #F1A-MV',grade:'PSA 9',price:90000,date:'2022-06-25',source:'Goldin',url:'https://goldin.co/item/2020-topps-chrome-f1-autographs-red-refractor-f1a-mv-max-verstappen-sirim4i'},
 {card:'2025 Dynasty F1 Triple Relic Auto Gold #SDTRA-MVE · 1/1',grade:'Raw',price:79301.22,date:'2026-03-07',source:'Goldin',url:'https://goldin.co/item/2025-topps-dynasty-f1-triple-relic-autographs-gold-sdtra-mve-max-versth6akw'},
@@ -634,7 +634,7 @@ const DRIVERS=[
   prov:"seeded from Topps official checklists and odds sheets (2025 verified Jul 2026) plus recorded auction sales. Includes the pre-Topps 2006 Futera Grand Prix era. 2024 card number inferred from team-pair order — verify. Expand via <b>+ Add</b>. Top Values mirrors the F1 Card Index homepage Top 10.",
   topsales:[
 {card:'2021 Dynasty F1 Auto Patch Gold #DAP-FAII 1/1',grade:'Raw',price:12240,date:'2022-08-06',source:'Goldin',url:'https://goldin.co/item/2021-topps-dynasty-f1-dap-faii-fernando-alonso-signed-patch-card-1-1-t82xje'},
-{card:'2022 Chrome F1 Auto SuperFractor #CAC-FA 1/1',grade:'PSA 10',price:12000,date:'2023-06-21',source:'Goldin',url:'https://goldin.co/item/2022-topps-chrome-f1-autograph-superfractor-cac-fa-fernando-alonso-sigo0ia1'},
+{card:'2022 Chrome F1 Auto SuperFractor #CAC-FA 1/1',grade:'PSA 10',price:12000,date:'2023-06-21',source:'Goldin'},
 {card:'2025 Topps F1 Liquid Gold Silver 1/1',grade:'Raw',price:5655,date:'2025-11-28',source:'eBay',url:'https://ebay.com/itm/297792437215?nordt=true'},
 {card:'2006 Futera Grand Prix Racing Gloves Auto 1/1',grade:'PSA 6',price:3660,date:'2025-09-27',source:'Goldin',url:'https://goldin.co/item/2006-futera-grand-prix-f1-fernando-alonso-signed-card-1-1c0770'},
 {card:'2022 Dynasty F1 Flags Patch Auto #DAF-FA 1/2',grade:'Raw',price:3240,date:'2024-03-24',source:'Fanatics'},
