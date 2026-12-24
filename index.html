@@ -511,8 +511,11 @@ a.media:hover img{transform:scale(1.03)}
 .dcard .who a{text-decoration:none}
 .dcard .go{color:var(--muted);font-size:14px}
 .stretch::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
-.dlinks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;position:relative;z-index:1;border-top:1px dashed var(--line);padding-top:10px}
-.dlinks a{display:inline-flex;align-items:center;min-height:24px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.dlinks{grid-column:1/-1;container-type:inline-size;display:flex;flex-wrap:wrap;gap:6px 9px;position:relative;z-index:1;border-top:1px dashed var(--line);padding-top:10px}
+/* the letters close up on a narrow card, so the three links (33 characters) stay on one line */
+.dlinks a{display:inline-flex;align-items:center;min-height:24px;font:600 10px var(--mono);letter-spacing:0;letter-spacing:clamp(0px,calc((100cqi - 210px)/33),1.4px);word-spacing:-.3em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.dlinks a+a{margin-left:clamp(0px,calc((100cqi - 257px)/2),5px)}
+.dlinks a:last-child{margin-right:-5px}   /* the arrow isn't in the web font and is wider on some devices: it may lean into the card's padding */
 .dlinks a:hover{text-decoration:underline}
 
 .back{display:inline-flex;align-items:center;gap:7px;min-height:24px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:16px}
@@ -3326,7 +3329,7 @@ function driverCard(d,mode){
   if(mode!=='compact'){
     if(cl)links.push('<a href="/'+esc(cl)+'">Checklist</a>');
     if(guide)links.push('<a href="/drivers/'+esc(d.id)+'">Price guide</a>');
-    links.push('<a href="'+esc(ebayShortcuts(d,{tag:'grid'})[0][2])+'" target="_blank" rel="noopener sponsored">eBay &nearr;</a>');   /* "Ending soon", same wording as the board panel */
+    links.push('<a href="'+esc(ebayShortcuts(d,{tag:'grid'})[0][2])+'" target="_blank" rel="noopener sponsored">Ending soon &nearr;</a>');   /* on eBay; same wording as the board panel */
   }
   /* the driver's most valuable card with a photo; else a photo of one of their cards (tools/data/driver-photos.js);
      initials if there's neither (or it fails to load) */
