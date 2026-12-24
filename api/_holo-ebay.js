@@ -1,23 +1,22 @@
 // =============================================================================
 //  api/_holo-ebay.js (served at /api/ebay-holo)  —  live eBay auctions for Holo Card Index (holocardindex.com)
 // -----------------------------------------------------------------------------
-//  GET /api/ebay-holo?key=p1..p7 (Pokémon) | h1..h18 (Pokémon by name, until Holo has moved to the p keys) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/) | y1..y8 (Yu-Gi-Oh!, /yugioh/)
+//  GET /api/ebay-holo?key=p1..p7 (Pokémon) | o1..o8 (One Piece, holocardindex.com/one-piece/) | m1..m8 (Magic, /magic/) | y1..y8 (Yu-Gi-Oh!, /yugioh/)
 //    → { key, total, pages, partial, fetched_at, items: [{ id, title, price, currency, auction, bids, ends_at,
 //        listed_at, img, url }] }
 //
 //  Same design as api/_pro-ebay.js: this project holds the eBay keys, the token cache and the shared daily call
 //  budget, so Holo Card Index's api/live.js reads eBay through here.
 //
-//  Fixed searches only. Each key is "pokemon" plus a group of the Pokémon / trainers Holo follows (eBay keeps a
-//  query to 100 characters; groups sized by how much each one trades, Pikachu and Charizard on their own) in CCG
-//  Individual Cards (183454), auctions at $50+, closing soonest first. Only the first MAX_PAGES pages are read (10 for
-//  Pikachu and Charizard, ~3,500 and ~2,300 such auctions at a time) and only listings with bids are kept.
-//  The groups mirror HoloIndex/tools/data/pokemon.json: change both together. The o keys are "one piece" plus groups of
-//  the One Piece characters in HoloIndex/tools/data/onepiece.json (Luffy on his own), same category and rules.
+//  Fixed searches only, in CCG Individual Cards (183454), auctions at $50+, closing soonest first. Holo follows every
+//  Pokémon, so the p keys read the whole category one price band at a time and ask eBay only for auctions with a bid.
+//  The o, m and y keys are the game's name plus groups of the names Holo follows there (eBay keeps a query to 100
+//  characters), as in HoloIndex/tools/data/onepiece.json, magic.json and yugioh.json: change both together. Only the
+//  first MAX_PAGES pages are read (more where a key says so) and only listings with bids are kept.
 //
-//  Quota: at most 16 keys x 4 pages + 2 x 10 every 3 hours (~670 calls a day when the site is busy), plus One Piece's
-//  7 x 4 + 1 x 6 (~270), plus Magic's and Yu-Gi-Oh!'s 8 keys each at 1-3 pages (~280). Calls draw on the
-//  shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
+//  Quota: Pokémon's 7 keys take about 42 calls every 3 hours (~340 a day when the site is busy; 10 pages each at most,
+//  560), plus One Piece's 7 x 4 + 1 x 6 (~270), plus Magic's and Yu-Gi-Oh!'s 8 keys each at 1-3 pages (~280). Calls draw
+//  on the shared daily budget (ebay_budget_take) with a ceiling of 2,800: on a heavy day Pro stops at 2,600 and Holo at
 //  2,800, so Pop (3,000) and F1 (4,200) always keep their share of eBay's 5,000.
 //
 //  Listing data only (title, price, photo, link); no seller or buyer information.
@@ -26,8 +25,6 @@
 const E = require('./_ebay');
 
 const HOLO = {
-  // Pokémon: Holo follows every one of them, so these read the whole category one price band at a time and ask eBay only
-  // for auctions that have a bid (the h keys below asked by name and threw the lots without bids away)
   p1: { q: 'pokemon', cat: '183454', price: '50..60', bids: 1, pages: 10 },
   p2: { q: 'pokemon', cat: '183454', price: '60.01..75', bids: 1, pages: 10 },
   p3: { q: 'pokemon', cat: '183454', price: '75.01..100', bids: 1, pages: 10 },
@@ -35,24 +32,6 @@ const HOLO = {
   p5: { q: 'pokemon', cat: '183454', price: '150.01..250', bids: 1, pages: 10 },
   p6: { q: 'pokemon', cat: '183454', price: '250.01..500', bids: 1, pages: 10 },
   p7: { q: 'pokemon', cat: '183454', price: '500.01..', bids: 1, pages: 10 },
-  h1: { q: 'pokemon pikachu', cat: '183454', pages: 10 },
-  h2: { q: 'pokemon (charizard, charmander)', cat: '183454', pages: 10 },
-  h3: { q: 'pokemon (gengar, blastoise, dragonite, eternatus)', cat: '183454' },
-  h4: { q: 'pokemon (umbreon, mewtwo, venusaur, sabrina)', cat: '183454' },
-  h5: { q: 'pokemon (gyarados, mew, lugia, rayquaza, decidueye)', cat: '183454' },
-  h6: { q: 'pokemon (raichu, zapdos, alakazam, snorlax, vaporeon)', cat: '183454' },
-  h7: { q: 'pokemon (moltres, machamp, tyranitar, eevee, espeon, zacian)', cat: '183454' },
-  h8: { q: 'pokemon (flareon, articuno, squirtle, magikarp, jolteon, ninetales, acerola)', cat: '183454' },
-  h9: { q: 'pokemon (suicune, giratina, typhlosion, celebi, ditto, arcanine, clefairy)', cat: '183454' },
-  h10: { q: 'pokemon (gardevoir, ho-oh, bulbasaur, raikou, entei, scizor, lapras, togekiss)', cat: '183454' },
-  h11: { q: 'pokemon (feraligatr, slowpoke, kyogre, garchomp, greninja, groudon, latias, yveltal)', cat: '183454' },
-  h12: { q: 'pokemon (reshiram, metagross, psyduck, ampharos, arceus, blaziken, lillie, scyther)', cat: '183454' },
-  h13: { q: 'pokemon (lucario, togepi, victini, jigglypuff, jirachi, meganium, shaymin, sceptile, mimikyu)', cat: '183454' },
-  h14: { q: 'pokemon (milotic, absol, leafeon, glaceon, sylveon, iono, misty, salamence, kyurem)', cat: '183454' },
-  h15: { q: 'pokemon (marnie, dialga, marshadow, hydreigon, palkia, swampert, solgaleo, latios, infernape, erika)', cat: '183454' },
-  h16: { q: 'pokemon (darkrai, xerneas, genesect, cynthia, calyrex, zekrom, zoroark, dragapult, deoxys, miraidon)', cat: '183454' },
-  h17: { q: 'pokemon (terapagos, zamazenta, serena, koraidon, lusamine, lycanroc, necrozma, meowscarada, lunala)', cat: '183454' },
-  h18: { q: 'pokemon (gholdengo, ogerpon, penny, cinderace, pecharunt, nemona, mudkip)', cat: '183454' },
   o1: { q: 'one piece luffy', cat: '183454', pages: 6 },
   o2: { q: 'one piece (shanks, zoro, nami, robin)', cat: '183454' },
   o3: { q: 'one piece (ace, sabo, law, hancock, yamato, uta, sanji)', cat: '183454' },
